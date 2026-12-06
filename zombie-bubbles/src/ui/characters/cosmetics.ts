@@ -1,12 +1,22 @@
 /** Cute SVG cosmetics — shared anchor conventions for all characters. */
 
+import type { CharacterId } from './registry';
+import { kidHatSvg, kidScarfSvg, scarfSlugFromId } from './kidWearables';
+
 function hatId(id: string): string {
   return id.replace(/^hat-/, '');
 }
 
-export function hatSvg(id: string, anchorY: number): string {
+export function hatSvg(
+  id: string,
+  anchorY: number,
+  character?: CharacterId,
+): string {
   const y = anchorY;
   const h = hatId(id);
+  if (h.startsWith('kid-')) {
+    return kidHatSvg(h, anchorY, character);
+  }
   switch (h) {
     case 'bow':
       return `<g transform="translate(0,${y + 2})"><ellipse cx="-14" cy="0" rx="10" ry="7" fill="#ff8fab"/><ellipse cx="14" cy="0" rx="10" ry="7" fill="#ff8fab"/><circle cx="0" cy="0" r="5" fill="#ff6b9d"/></g>`;
@@ -48,6 +58,22 @@ export function hatSvg(id: string, anchorY: number): string {
       }
       return '';
   }
+}
+
+export function scarfSvg(
+  id: string,
+  neckY: number,
+  _character?: CharacterId,
+): string {
+  if (id === 'scarf-none' || !id.startsWith('scarf-')) return '';
+  const slug = scarfSlugFromId(id);
+  if (slug === 'kid-polka' || slug === 'kid-striped') {
+    return kidScarfSvg(slug, neckY);
+  }
+  if (slug.startsWith('proc') || id.startsWith('proc')) {
+    return `<g class="zombie-scarf" transform="translate(0,${neckY})"><rect x="-30" y="-4" width="60" height="10" rx="3" fill="#74b9ff" stroke="#2d3436" stroke-width="2"/></g>`;
+  }
+  return '';
 }
 
 export function extraSvg(id: string): string {

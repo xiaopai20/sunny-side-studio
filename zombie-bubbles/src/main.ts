@@ -298,6 +298,7 @@ function syncQuestionPanelDom(): void {
 function renderWardrobe(p: ProfileState): string {
   const tabs: { id: RewardCategory; label: string }[] = [
     { id: 'hat', label: 'Hats' },
+    { id: 'scarf', label: 'Scarves' },
     { id: 'extra', label: 'Extras' },
     { id: 'colour', label: 'Colours' },
     { id: 'pet', label: 'Pets' },
@@ -321,7 +322,7 @@ function renderWardrobe(p: ProfileState): string {
         ${items
           .map(
             (r) =>
-              `<button type="button" class="wardrobe-item ${equippedId === r.id ? 'on' : ''}" data-reward-id="${r.id}" title="${escapeHtml(r.label)}" aria-label="${escapeHtml(r.label)}"><span class="wardrobe-emoji" aria-hidden="true">${r.emoji}</span></button>`,
+              `<button type="button" class="wardrobe-item ${equippedId === r.id ? 'on' : ''}${r.designedByKids ? ' wardrobe-item--kid-design' : ''}" data-reward-id="${r.id}" title="${escapeHtml(r.label)}${r.designedByKids ? ' — Designed by Ellie & Youmi' : ''}" aria-label="${escapeHtml(r.label)}${r.designedByKids ? ' — Designed by Ellie & Youmi' : ''}"><span class="wardrobe-emoji" aria-hidden="true">${r.emoji}</span>${r.designedByKids ? '<span class="wardrobe-kid-badge" aria-hidden="true" title="Designed by Ellie & Youmi">✦</span>' : ''}</button>`,
           )
           .join('')}
       </div>
@@ -364,6 +365,13 @@ function onUserGesture(): void {
 }
 
 function mount(): void {
+  if (new URLSearchParams(location.search).get('qa') === 'kid-contact') {
+    preventZoomAndSelect();
+    import('./qa/kidWearablesContact').then(({ mountKidWearablesContact }) => {
+      mountKidWearablesContact(app);
+    });
+    return;
+  }
   preventZoomAndSelect();
   warmupVoices();
   const gesture = () => onUserGesture();
@@ -796,7 +804,7 @@ function renderCelebrate(): string {
         <p>You helped your zombie grow smarter!</p>
         ${
           reward
-            ? `<p class="reward-reveal" role="status"><span class="reward-reveal-emoji" aria-hidden="true">${reward.emoji}</span> New: <strong>${escapeHtml(reward.label)}</strong>!</p>`
+            ? `<p class="reward-reveal" role="status"><span class="reward-reveal-emoji" aria-hidden="true">${reward.emoji}</span> New: <strong>${escapeHtml(reward.label)}</strong>${reward.designedByKids ? ' — designed by Ellie &amp; Youmi' : ''}!</p>`
             : ''
         }
         <div class="celebrate-zombie">${renderZombie({

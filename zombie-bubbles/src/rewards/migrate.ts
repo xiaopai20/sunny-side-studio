@@ -45,6 +45,7 @@ export function normalizeProfile(raw: LegacyProfileState): {
     ...defaultEquipped(),
     ...(s.equipped ?? {}),
   };
+  if (!equipped.scarf) equipped.scarf = NONE_IDS.scarf;
   if (s.equippedHat) {
     equipped.hat = legacyHatId(s.equippedHat);
   }
@@ -78,6 +79,7 @@ const STARTER_META: Reward[] = [
   { id: 'hat-none', category: 'hat', label: 'No hat', emoji: '👶', level: 1 },
   { id: 'hat-bow', category: 'hat', label: 'Pink bow', emoji: '🎀', level: 1 },
   { id: 'extra-none', category: 'extra', label: 'No extra', emoji: '➖', level: 1 },
+  { id: 'scarf-none', category: 'scarf', label: 'No scarf', emoji: '➖', level: 1 },
   {
     id: 'colour-default',
     category: 'colour',

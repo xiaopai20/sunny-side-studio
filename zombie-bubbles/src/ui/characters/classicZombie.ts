@@ -5,6 +5,7 @@ import {
   extraSvg,
   hatSvg,
   petSvg,
+  scarfSvg,
 } from './cosmetics';
 import {
   CLASSIC_OUTLINE,
@@ -150,7 +151,8 @@ export function renderClassicZombie(opts: ZombieRenderOpts): string {
           ${cheeks}
           ${mouthOpen}${mouthBlow}
         </g>
-        <g class="zombie-hat">${equipped.hat !== 'hat-none' ? hatSvg(equipped.hat, meta.hatAnchorY) : ''}</g>
+        ${equipped.scarf !== 'scarf-none' ? scarfSvg(equipped.scarf, meta.scarfAnchorY, 'classic') : ''}
+        <g class="zombie-hat">${equipped.hat !== 'hat-none' ? hatSvg(equipped.hat, meta.hatAnchorY, 'classic') : ''}</g>
       </g>
     </svg>`;
 

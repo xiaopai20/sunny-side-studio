@@ -1359,16 +1359,16 @@ body {
 
 .wardrobe-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.2rem;
   margin-bottom: 0.35rem;
 }
 
 .wardrobe-tab {
   font-family: inherit;
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   font-weight: 800;
-  padding: 0.28rem 0.1rem;
+  padding: 0.24rem 0.08rem;
   border-radius: 8px;
   border: 2px solid rgba(90, 130, 95, 0.35);
   background: rgba(255, 255, 255, 0.75);
@@ -1412,6 +1412,60 @@ body {
 .wardrobe-emoji {
   font-size: 1.15rem;
   line-height: 1;
+}
+
+.wardrobe-item--kid-design {
+  position: relative;
+}
+
+.wardrobe-kid-badge {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-size: 0.55rem;
+  line-height: 1;
+  color: #e84393;
+  text-shadow: 0 0 2px #fff;
+  pointer-events: none;
+}
+
+.qa-kid-contact-sheet {
+  padding: 1rem;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.qa-kid-contact-sheet h1 {
+  font-size: 1.1rem;
+  text-align: center;
+  margin-bottom: 0.75rem;
+}
+
+.qa-kid-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+}
+
+.qa-kid-cell {
+  margin: 0;
+  text-align: center;
+  background: #f4fff6;
+  border-radius: 12px;
+  padding: 0.35rem;
+  border: 2px solid rgba(90, 130, 95, 0.25);
+}
+
+.qa-wearable-icon {
+  width: 100%;
+  height: 110px;
+  display: block;
+}
+
+.qa-kid-cell figcaption {
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .celebrate-scene {

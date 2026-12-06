@@ -5,6 +5,7 @@ import {
   extraSvg,
   hatSvg,
   petSvg,
+  scarfSvg,
 } from './cosmetics';
 import {
   CUTE_OUTLINE,
@@ -137,7 +138,8 @@ export function renderEllieCuteZombie(opts: ZombieRenderOpts): string {
         </g>
         ${mouth}
       </g>
-      <g class="zombie-hat">${equipped.hat !== 'hat-none' ? hatSvg(equipped.hat, meta.hatAnchorY) : ''}</g>
+      ${equipped.scarf !== 'scarf-none' ? scarfSvg(equipped.scarf, meta.scarfAnchorY, 'ellie-cute') : ''}
+      <g class="zombie-hat">${equipped.hat !== 'hat-none' ? hatSvg(equipped.hat, meta.hatAnchorY, 'ellie-cute') : ''}</g>
     </g>
   </svg>`;
 

@@ -26,6 +26,7 @@ const defaultProfile = (): ProfileState => ({
     'hat-none',
     'hat-bow',
     'extra-none',
+    'scarf-none',
     'colour-default',
     'pet-none',
   ],

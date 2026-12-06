@@ -5,6 +5,7 @@ import {
   extraSvg,
   hatSvg,
   petSvg,
+  scarfSvg,
 } from './cosmetics';
 import {
   figureWrap,
@@ -139,8 +140,9 @@ export function renderYoumiSpikyZombie(opts: ZombieRenderOpts): string {
         </g>
         ${mouth}
       </g>
+      ${equipped.scarf !== 'scarf-none' ? scarfSvg(equipped.scarf, meta.scarfAnchorY, 'youmi-spiky') : ''}
       ${stickLegs()}
-      <g class="zombie-hat">${equipped.hat !== 'hat-none' ? hatSvg(equipped.hat, meta.hatAnchorY) : ''}</g>
+      <g class="zombie-hat">${equipped.hat !== 'hat-none' ? hatSvg(equipped.hat, meta.hatAnchorY, 'youmi-spiky') : ''}</g>
     </g>
   </svg>`;
 

@@ -17,6 +17,7 @@ const SPARKLES = ['', 'Sparkly', 'Shiny', 'Glitter', 'Magic'] as const;
 const BASES: Record<RewardCategory, string[]> = {
   hat: ['Crown', 'Beanie', 'Party Hat', 'Top Hat', 'Flower Crown'],
   extra: ['Bow Tie', 'Scarf', 'Glasses', 'Necklace', 'Badge'],
+  scarf: ['Dotty Scarf', 'Stripy Scarf', 'Fluffy Scarf', 'Rainbow Scarf', 'Cozy Scarf'],
   colour: ['Stripes', 'Dots', 'Rainbow', 'Swirl', 'Stars'],
   pet: ['Kitten', 'Birdie', 'Snail', 'Bunny', 'Starfish'],
 };
@@ -24,6 +25,7 @@ const BASES: Record<RewardCategory, string[]> = {
 const EMOJI: Record<RewardCategory, string[]> = {
   hat: ['👑', '🧢', '🎉', '🎩', '🌸'],
   extra: ['🎀', '🧣', '👓', '💎', '⭐'],
+  scarf: ['🧣', '🧶', '🎀', '🌈', '⭐'],
   colour: ['🎨', '✨', '🌈', '💫', '🩷'],
   pet: ['🐱', '🐦', '🐌', '🐰', '⭐'],
 };
@@ -39,7 +41,7 @@ function mulberry32(seed: number): () => number {
 
 export function proceduralReward(level: number): Reward {
   const rng = mulberry32(level * 97_031 + 524_287);
-  const categories: RewardCategory[] = ['hat', 'extra', 'colour', 'pet'];
+  const categories: RewardCategory[] = ['hat', 'extra', 'scarf', 'colour', 'pet'];
   const category = categories[Math.floor(rng() * categories.length)]!;
   const palette = PALETTES[Math.floor(rng() * PALETTES.length)]!;
   const sparkle = SPARKLES[Math.floor(rng() * SPARKLES.length)]!;
