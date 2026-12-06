@@ -70,3 +70,7 @@ Enable **Settings → Pages → Build and deployment → GitHub Actions** on the
 ## Baby Zombie Bubbles
 
 See [zombie-bubbles/README.md](zombie-bubbles/README.md) for game details, profiles (Ellie / Youmi), and how to swap art and sounds.
+## Deploying (current setup)
+
+The site is published from the `gh-pages` branch. Run `./scripts/deploy.sh` from the repo root to build every project and push the combined site.
+`docs/deploy-pages.workflow.yml` is a GitHub Actions version of the same deploy; move it to `.github/workflows/` once the pushing token has the `workflow` scope to deploy automatically on every push.
