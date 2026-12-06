@@ -10,6 +10,7 @@ import {
   CUTE_OUTLINE,
   figureWrap,
   sneezeCloudHtml,
+  zombieSvgOpen,
   type ZombieRenderOpts,
 } from './shared';
 
@@ -99,7 +100,7 @@ export function renderEllieCuteZombie(opts: ZombieRenderOpts): string {
       ? mouthBlow
       : smileWithTeeth(mood === 'munch');
 
-  const svg = `<svg class="zombie-svg" viewBox="${meta.viewBox}" aria-hidden="true">
+  const svg = `${zombieSvgOpen(meta.viewBox)}
     ${patternDefs}
     <defs>
       <clipPath id="ellie-face-clip">

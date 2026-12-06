@@ -10,6 +10,7 @@ import {
   CLASSIC_OUTLINE,
   figureWrap,
   sneezeCloudHtml,
+  zombieSvgOpen,
   type ZombieRenderOpts,
 } from './shared';
 
@@ -120,7 +121,7 @@ export function renderClassicZombie(opts: ZombieRenderOpts): string {
          <ellipse class="zombie-cheek" cx="32" cy="30" rx="7" ry="5" fill="#ffb3c6" opacity="0.55"/>`
       : '';
 
-  const svg = `<svg class="zombie-svg" viewBox="${meta.viewBox}" aria-hidden="true">
+  const svg = `${zombieSvgOpen(meta.viewBox)}
     ${patternDefs}
       <g class="zombie-body-stack">
         ${scratch ? armsScratch : armsUp}

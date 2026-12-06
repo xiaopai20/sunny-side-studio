@@ -178,9 +178,21 @@ body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  flex: 1 1 auto;
+  align-self: stretch;
   height: 100%;
+  max-height: 100%;
   width: min(100%, 540px);
   min-width: 0;
+  min-height: 0;
+}
+
+.zombie-dock .zombie-dock-layout > .zombie-figure {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-height: 7.5rem;
+  max-height: 100%;
+  width: 100%;
 }
 
 .youmi-side-chatter {
@@ -727,9 +739,10 @@ body {
   z-index: 2;
   flex-shrink: 0;
   height: clamp(200px, 32vh, 280px);
+  min-height: clamp(200px, 32vh, 280px);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   justify-content: flex-end;
   padding-bottom: 0.15rem;
   pointer-events: none;
@@ -743,7 +756,9 @@ body {
 
 .zombie-figure {
   position: relative;
+  z-index: 2;
   height: 100%;
+  max-height: 100%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -985,10 +1000,26 @@ body {
 }
 
 .zombie-svg {
+  display: block;
+  flex: 0 1 auto;
   height: 100%;
+  max-height: 100%;
   width: auto;
   max-width: 92vw;
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.15));
+}
+
+.zombie-char-classic .zombie-svg {
+  aspect-ratio: 144 / 156;
+}
+
+.zombie-char-ellie-cute .zombie-svg {
+  aspect-ratio: 144 / 162;
+}
+
+.zombie-char-youmi-spiky .zombie-svg {
+  aspect-ratio: 160 / 200;
+  min-width: 6rem;
 }
 
 .zombie-dock .speech-bubble {

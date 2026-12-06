@@ -22,6 +22,17 @@ export function sneezeCloudHtml(reaction: WrongReactionId | null): string {
     .join('')}</div>`;
 }
 
+export function parseViewBox(viewBox: string): { w: number; h: number } {
+  const parts = viewBox.trim().split(/\s+/).map(Number);
+  return { w: parts[2] ?? 144, h: parts[3] ?? 156 };
+}
+
+/** WebKit needs intrinsic SVG width/height plus viewBox or flex-sized parents collapse to 0. */
+export function zombieSvgOpen(viewBox: string): string {
+  const { w, h } = parseViewBox(viewBox);
+  return `<svg class="zombie-svg" viewBox="${viewBox}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">`;
+}
+
 export function figureWrap(
   classes: string,
   style: string,

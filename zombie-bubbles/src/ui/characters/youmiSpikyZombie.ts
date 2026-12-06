@@ -6,7 +6,12 @@ import {
   hatSvg,
   petSvg,
 } from './cosmetics';
-import { figureWrap, sneezeCloudHtml, type ZombieRenderOpts } from './shared';
+import {
+  figureWrap,
+  sneezeCloudHtml,
+  zombieSvgOpen,
+  type ZombieRenderOpts,
+} from './shared';
 
 const OUTLINE = '#5b9a5e';
 const SKIN_DARK = '#a8ddb0';
@@ -100,7 +105,7 @@ export function renderYoumiSpikyZombie(opts: ZombieRenderOpts): string {
         ? `<g class="zombie-mouth-group youmi-mouth-munch"><ellipse class="zombie-mouth-hole" cx="0" cy="15" rx="6.5" ry="5.5" fill="#4a6a52" stroke="${OUTLINE}" stroke-width="2"/></g>`
         : `<path class="zombie-mouth-group youmi-mouth" d="M-17,16 Q-11,21 -5,17 Q1,13 7,17 Q13,21 17,16" fill="none" stroke="${OUTLINE}" stroke-width="2.8" stroke-linecap="round"/>`;
 
-  const svg = `<svg class="zombie-svg" viewBox="${meta.viewBox}" aria-hidden="true">
+  const svg = `${zombieSvgOpen(meta.viewBox)}
     ${patternDefs}
     <g class="zombie-body-stack">
       ${mitten('left')}
