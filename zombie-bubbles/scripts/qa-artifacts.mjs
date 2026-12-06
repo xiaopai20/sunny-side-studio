@@ -138,6 +138,23 @@ await page.setViewportSize({ width: 1024, height: 768 });
 await page.screenshot({ path: path.join(ART, 'youmi-landscape.png') });
 await assertNoUiOverlap(page, 'youmi-landscape-1024x768');
 await waitBzb(page);
+await page.evaluate(
+  ([k, root]) => {
+    root.youmi.brainPieces = 2;
+    localStorage.setItem(k, JSON.stringify(root));
+  },
+  [STORAGE_KEY, defaultRoot()],
+);
+await page.reload();
+await page.waitForSelector('.start-scene');
+await page.click('[data-profile="youmi"]');
+await waitGame(page);
+await waitBzb(page);
+await page.evaluate(() => window.__BZB.tapWrong());
+await page.waitForTimeout(500);
+await page.waitForSelector('.wrong-reaction-active', { timeout: 3000 });
+await page.screenshot({ path: path.join(ART, 'youmi-wrong-answer-reaction.png') });
+await page.waitForTimeout(900);
 await page.evaluate(() => window.__BZB.tapCorrect());
 await page.waitForTimeout(1000);
 

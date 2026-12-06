@@ -59,9 +59,12 @@ export function speakQuestion(text: string): void {
 }
 
 /** Silly wrong-answer line — respects SFX mute. */
-export function speakGoofyLine(text: string): Promise<void> {
+export function speakGoofyLine(
+  text: string,
+  spokenText?: string,
+): Promise<void> {
   if (isMuted()) return Promise.resolve();
-  return speakUtterance(text, { rate: 1.14, pitch: 1.68 });
+  return speakUtterance(spokenText ?? text, { rate: 1.14, pitch: 1.68 });
 }
 
 export function warmupVoices(): void {

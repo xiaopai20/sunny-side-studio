@@ -54,6 +54,7 @@ import {
 import { brainChunkMarkup } from './ui/brain';
 import { spawnBrainDropFx } from './ui/brainDropFx';
 import { characterForProfile, renderZombie } from './ui/zombie';
+import { pickCorrectCelebration } from './ui/celebrationLines';
 import {
   pickWrongReaction,
   type WrongReactionId,
@@ -340,9 +341,13 @@ function onBubbleTap(clientX: number, clientY: number): void {
     spawnConfetti(hit.x, hit.y, particles);
     mood = 'munch';
     scratch = false;
-    speechText = 'Yum!';
+    const celebrate = pickCorrectCelebration(profileId);
+    speechText = celebrate.line;
     speechVisible = true;
     playYum();
+    if (celebrate.speak) {
+      void speakGoofyLine(celebrate.line, celebrate.spoken);
+    }
     const result = applyBrainPiece(profileId);
     profile = result.state;
     saveProfile(profileId, { ...profile, missStreakOnQuestion: 0 });
@@ -367,7 +372,7 @@ function onBubbleTap(clientX: number, clientY: number): void {
     wrongBubbleHitId = hit.id;
     playPop(false);
     questionMisses += 1;
-    const react = pickWrongReaction();
+    const react = pickWrongReaction(profileId);
     wrongReaction = react.id;
     wrongDismissAfter = performance.now() + 1000;
     mood = 'confused';
@@ -392,7 +397,7 @@ function onBubbleTap(clientX: number, clientY: number): void {
     updateHud();
     updateZombieDom();
 
-    const speechDone = speakGoofyLine(react.line);
+    const speechDone = speakGoofyLine(react.line, react.spoken);
     const minHold = new Promise<void>((r) => {
       wrongEndTimer = window.setTimeout(() => r(), 3000);
     });
@@ -462,9 +467,15 @@ function renderStart(): string {
           })
           .join('')}
       </div>
-      <figure class="designer-credit">
-        <img src="${designerArtUrl()}" width="80" height="80" alt="" loading="lazy" decoding="async" />
-        <figcaption>Zombie designed by Ellie</figcaption>
+      <figure class="designer-credits" aria-label="Zombie character art by Ellie and Youmi">
+        <div class="designer-credit-item">
+          <img src="${designerArtUrl('ellie')}" width="72" height="72" alt="" loading="lazy" decoding="async" />
+          <figcaption>Zombie designed by Ellie</figcaption>
+        </div>
+        <div class="designer-credit-item">
+          <img src="${designerArtUrl('youmi')}" width="72" height="72" alt="" loading="lazy" decoding="async" />
+          <figcaption>Zombie designed by Youmi</figcaption>
+        </div>
       </figure>
       ${renderAudioToggles(muted, musicOn)}
     </div>`;

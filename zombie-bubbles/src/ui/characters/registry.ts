@@ -1,7 +1,7 @@
 import type { ProfileId } from '../../assets/config';
 
 /** Add new playable character art here, then map a profile in PROFILE_CHARACTER. */
-export type CharacterId = 'classic' | 'ellie-cute';
+export type CharacterId = 'classic' | 'ellie-cute' | 'youmi-spiky';
 
 export const CHARACTERS: Record<
   CharacterId,
@@ -17,11 +17,16 @@ export const CHARACTERS: Record<
     hatAnchorY: -50,
     viewBox: '-72 -84 144 162',
   },
+  'youmi-spiky': {
+    label: "Youmi's spiky zombie",
+    hatAnchorY: -58,
+    viewBox: '-80 -88 160 200',
+  },
 };
 
 export const PROFILE_CHARACTER: Record<ProfileId, CharacterId> = {
   ellie: 'ellie-cute',
-  youmi: 'classic',
+  youmi: 'youmi-spiky',
 };
 
 export function characterForProfile(profile: ProfileId): CharacterId {

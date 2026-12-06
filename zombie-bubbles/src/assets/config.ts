@@ -14,6 +14,7 @@ export const ASSET_CONFIG = {
     designerArt: 'assets/zombie/ellie-zombie-cute.png',
     /** Earlier Ellie drawing kept in repo for reference. */
     designerArtLegacy: 'assets/zombie/ellie-zombie.png',
+    designerArtYoumi: 'assets/zombie/youmi-zombie.png',
   },
   // Future: map hat id -> image path under public/assets/hats/
   hatImages: {} as Record<string, string>,
@@ -51,14 +52,18 @@ export const PROFILE_META = {
   youmi: {
     displayName: 'Youmi',
     subtitle: 'Kindergarten · Count & add!',
-    zombieTint: '#c5f0b8',
+    zombieTint: '#c8f5b0',
     accent: '#ffd166',
   },
 } as const;
 
 export type ProfileId = keyof typeof PROFILE_META;
 
-export function designerArtUrl(): string {
+export function designerArtUrl(which: 'ellie' | 'youmi'): string {
   const base = import.meta.env.BASE_URL;
-  return `${base}${ASSET_CONFIG.zombie.designerArt}`;
+  const path =
+    which === 'ellie'
+      ? ASSET_CONFIG.zombie.designerArt
+      : ASSET_CONFIG.zombie.designerArtYoumi;
+  return `${base}${path}`;
 }

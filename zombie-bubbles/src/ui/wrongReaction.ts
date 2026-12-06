@@ -1,60 +1,85 @@
+import type { ProfileId } from '../assets/config';
+
 export type WrongReactionId = 'dizzy' | 'sneeze' | 'hair-boing' | 'goofy';
 
 export type WrongReactionSound = 'boing' | 'wah';
 
-const REACTIONS: {
+export type WrongReactionPick = {
   id: WrongReactionId;
-  lines: string[];
+  line: string;
+  spoken?: string;
   sound: WrongReactionSound;
-}[] = [
+};
+
+const GENERIC: WrongReactionPick[] = [
   {
     id: 'dizzy',
-    lines: [
-      'Brain wobble!',
-      'Whoa, spinny brain!',
-      'My head went whoooo!',
-      'Round and round go my thoughts!',
-    ],
+    line: 'Brain wobble!',
+    sound: 'wah',
+  },
+  {
+    id: 'dizzy',
+    line: 'Whoa, spinny brain!',
     sound: 'wah',
   },
   {
     id: 'sneeze',
-    lines: [
-      'Ah-ah-achoo!',
-      'Oopsie, my brain fell out!',
-      'Sneeze power!',
-      'Bless my bouncy brain!',
-    ],
+    line: 'Oopsie, my brain fell out!',
     sound: 'boing',
   },
   {
     id: 'hair-boing',
-    lines: [
-      'Boing!',
-      'My hair bounced my brain away!',
-      'Boingy-boing brain day!',
-      'Up went my hair, out went my brain!',
-    ],
+    line: 'Boing! My brain bounced away!',
     sound: 'boing',
   },
   {
     id: 'goofy',
-    lines: [
-      'Oopsie, my brain fell out!',
-      'Silly zombie moment!',
-      'Hehe, brain go splat!',
-      'Whoops! Brain on the loose!',
-    ],
+    line: 'Silly zombie moment!',
+    sound: 'wah',
+  },
+  {
+    id: 'goofy',
+    line: 'Whoops! Brain on the loose!',
     sound: 'wah',
   },
 ];
 
-export function pickWrongReaction(): {
-  id: WrongReactionId;
-  line: string;
-  sound: WrongReactionSound;
-} {
-  const r = REACTIONS[Math.floor(Math.random() * REACTIONS.length)]!;
-  const line = r.lines[Math.floor(Math.random() * r.lines.length)]!;
-  return { id: r.id, line, sound: r.sound };
+const YOUMI_LINES: WrongReactionPick[] = [
+  {
+    id: 'goofy',
+    line: 'Meow! My brain went meow-t!',
+    spoken: 'Meow! My brain went meow tee!',
+    sound: 'wah',
+  },
+  {
+    id: 'dizzy',
+    line: "Bla bla bla... where's my brain?",
+    sound: 'wah',
+  },
+  {
+    id: 'goofy',
+    line: 'Bla bla bla!',
+    sound: 'boing',
+  },
+  {
+    id: 'hair-boing',
+    line: 'Moew moew!',
+    spoken: 'Meow meow!',
+    sound: 'boing',
+  },
+  ...GENERIC,
+];
+
+function pickFrom(pool: WrongReactionPick[]): WrongReactionPick {
+  return pool[Math.floor(Math.random() * pool.length)]!;
+}
+
+export function pickWrongReaction(profile: ProfileId): WrongReactionPick {
+  if (profile === 'youmi') {
+    if (Math.random() < 0.55) {
+      return pickFrom(YOUMI_LINES.slice(0, 4));
+    }
+    return pickFrom(YOUMI_LINES);
+  }
+  return pickFrom(GENERIC);
 }

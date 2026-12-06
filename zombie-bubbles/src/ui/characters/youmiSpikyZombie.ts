@@ -1,0 +1,120 @@
+import { CHARACTERS } from './registry';
+import { hatSvg } from './hats';
+import { figureWrap, sneezeCloudHtml, type ZombieRenderOpts } from './shared';
+
+const OUTLINE = '#5b9a5e';
+const SKIN_DARK = '#a8ddb0';
+
+function spikeHair(): string {
+  const spikes = [
+    [-14, -44, -12, -62],
+    [-5, -46, -3, -64],
+    [5, -46, 7, -64],
+    [14, -44, 16, -62],
+  ];
+  return spikes
+    .map(
+      ([x1, y1, x2, y2]) =>
+        `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${OUTLINE}" stroke-width="2.4" stroke-linecap="round"/>`,
+    )
+    .join('');
+}
+
+function ear(side: 'left' | 'right'): string {
+  const x = side === 'left' ? -48 : 48;
+  return `<g class="youmi-ear">
+    <circle cx="${x}" cy="4" r="9" fill="#b8e8b0" stroke="${OUTLINE}" stroke-width="2"/>
+    <line x1="${x - 3}" y1="2" x2="${x + 3}" y2="6" stroke="${OUTLINE}" stroke-width="1.4" stroke-linecap="round"/>
+    <line x1="${x + 3}" y1="2" x2="${x - 3}" y2="6" stroke="${OUTLINE}" stroke-width="1.4" stroke-linecap="round"/>
+  </g>`;
+}
+
+function mitten(side: 'left' | 'right'): string {
+  const x = side === 'left' ? -50 : 50;
+  const cls =
+    side === 'left'
+      ? 'zombie-arm zombie-arm-left youmi-hand'
+      : 'zombie-arm zombie-arm-right youmi-hand';
+  const fingers = [-3, -1, 1, 3]
+    .map(
+      (dx) =>
+        `<line x1="${x + dx}" y1="18" x2="${x + dx}" y2="24" stroke="${OUTLINE}" stroke-width="1.2" stroke-linecap="round"/>`,
+    )
+    .join('');
+  return `<g class="${cls}">
+    <ellipse cx="${x}" cy="22" rx="11" ry="9" fill="#b8e8b0" stroke="${OUTLINE}" stroke-width="2"/>
+    ${fingers}
+  </g>`;
+}
+
+function stickLegs(): string {
+  const legs = [
+    [-18, 44, -28, 82],
+    [-6, 46, -6, 86],
+    [8, 46, 10, 84],
+    [20, 44, 32, 80],
+  ];
+  return `<g class="youmi-legs">${legs
+    .map(
+      ([x1, y1, x2, y2], i) =>
+        `<line class="youmi-leg youmi-leg-${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${OUTLINE}" stroke-width="3" stroke-linecap="round"/>`,
+    )
+    .join('')}</g>`;
+}
+
+export function renderYoumiSpikyZombie(opts: ZombieRenderOpts): string {
+  const { tint, hat, scale, mood, scratch, animate = true, reaction = null } =
+    opts;
+  const meta = CHARACTERS['youmi-spiky'];
+  const anim = animate ? ' zombie-animate' : '';
+  const moodClass = ` zombie-mood-${mood}`;
+  const scratchClass = scratch ? ' zombie-scratch-pose' : '';
+  const reactionClass = reaction ? ` reaction-${reaction}` : '';
+
+  const leftEyeR = 11;
+  const rightEyeR = 9;
+  const leftPupilX = reaction === 'goofy' ? -20 : -17;
+  const leftPupilY = reaction === 'goofy' ? -6 : -8;
+  const rightPupilX = reaction === 'goofy' ? 18 : 15;
+  const rightPupilY = reaction === 'goofy' ? -5 : -7;
+
+  const wavyMouth =
+    mood === 'blow'
+      ? `<ellipse class="zombie-mouth-hole" cx="0" cy="14" rx="8" ry="7" fill="#4a6a52" stroke="${OUTLINE}" stroke-width="2"/>`
+      : `<path class="zombie-mouth-group youmi-mouth" d="M-16,${mood === 'munch' ? 18 : 14} Q-8,${mood === 'munch' ? 22 : 18} 0,${mood === 'munch' ? 16 : 14} T16,${mood === 'munch' ? 18 : 14}" fill="none" stroke="${OUTLINE}" stroke-width="2.8" stroke-linecap="round"/>`;
+
+  const svg = `<svg class="zombie-svg" viewBox="${meta.viewBox}" aria-hidden="true">
+    <g class="zombie-body-stack">
+      ${mitten('left')}
+      ${mitten('right')}
+      <circle class="zombie-body" cx="0" cy="2" r="46" fill="${tint}" stroke="${OUTLINE}" stroke-width="2.8"/>
+      ${ear('left')}
+      ${ear('right')}
+      <g class="youmi-hair-spikes zombie-hair-tuft">
+        ${spikeHair()}
+      </g>
+      <g class="zombie-face">
+        <g class="zombie-eye zombie-eye-left">
+          <circle cx="-18" cy="-8" r="${leftEyeR}" fill="white" stroke="${OUTLINE}" stroke-width="2"/>
+          <circle class="zombie-pupil zombie-pupil-left" cx="${leftPupilX}" cy="${leftPupilY}" r="2.8" fill="#2d3e32"/>
+          <ellipse class="zombie-eyelid" cx="-18" cy="-8" rx="${leftEyeR}" ry="${leftEyeR}" fill="${tint}"/>
+        </g>
+        <g class="zombie-eye zombie-eye-right">
+          <circle cx="16" cy="-6" r="${rightEyeR}" fill="white" stroke="${OUTLINE}" stroke-width="2"/>
+          <circle class="zombie-pupil zombie-pupil-right" cx="${rightPupilX}" cy="${rightPupilY}" r="2.5" fill="#2d3e32"/>
+          <ellipse class="zombie-eyelid" cx="16" cy="-6" rx="${rightEyeR}" ry="${rightEyeR}" fill="${tint}"/>
+        </g>
+        ${wavyMouth}
+      </g>
+      ${stickLegs()}
+      <g class="zombie-hat">${hatSvg(hat, meta.hatAnchorY)}</g>
+    </g>
+  </svg>`;
+
+  return figureWrap(
+    `zombie-figure zombie-char-youmi-spiky${anim}${moodClass}${scratchClass}${reactionClass}`,
+    `--zs: ${scale}; --zt: ${tint}; --zd: ${SKIN_DARK}`,
+    sneezeCloudHtml(reaction),
+    svg,
+  );
+}
