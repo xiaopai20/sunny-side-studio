@@ -997,12 +997,12 @@ body {
 
 .zombie-char-youmi-spiky.zombie-animate .zombie-arm-left {
   transform-box: fill-box;
-  transform-origin: -38px 24px;
+  transform-origin: -42px 26px;
 }
 
 .zombie-char-youmi-spiky.zombie-animate .zombie-arm-right {
   transform-box: fill-box;
-  transform-origin: 38px 24px;
+  transform-origin: 42px 26px;
 }
 
 .zombie-animate .zombie-arm-scratch {

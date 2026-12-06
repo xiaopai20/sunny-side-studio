@@ -43,21 +43,24 @@ function ear(side: 'left' | 'right'): string {
 
 function mitten(side: 'left' | 'right'): string {
   const isLeft = side === 'left';
-  const anchorX = isLeft ? -38 : 38;
-  const anchorY = 24;
-  const tilt = isLeft ? -30 : 30;
+  const centerX = isLeft ? -54 : 54;
+  const centerY = 36;
+  const outDx = isLeft ? -12 : 12;
+  const outDy = 10;
+  const tilt =
+    (Math.atan2(outDy, outDx) * 180) / Math.PI - 90;
   const cls = isLeft
     ? 'zombie-arm zombie-arm-left youmi-hand'
     : 'zombie-arm zombie-arm-right youmi-hand';
   const fingers = [-2, 0, 2]
     .map(
       (dx) =>
-        `<line x1="${dx}" y1="21" x2="${dx}" y2="27" stroke="${OUTLINE}" stroke-width="1.2" stroke-linecap="round"/>`,
+        `<line x1="${dx}" y1="10" x2="${dx}" y2="17" stroke="${OUTLINE}" stroke-width="1.3" stroke-linecap="round"/>`,
     )
     .join('');
   return `<g class="${cls}">
-    <g transform="translate(${anchorX} ${anchorY}) rotate(${tilt})">
-      <ellipse cx="0" cy="12" rx="8" ry="12" fill="#b8e8b0" stroke="${OUTLINE}" stroke-width="2"/>
+    <g transform="translate(${centerX} ${centerY}) rotate(${tilt.toFixed(2)})">
+      <ellipse cx="0" cy="0" rx="9" ry="13" fill="#b8e8b0" stroke="${OUTLINE}" stroke-width="2.2"/>
       ${fingers}
     </g>
   </g>`;
