@@ -144,3 +144,22 @@ export function warmupVoices(): void {
     window.speechSynthesis.getVoices();
   }
 }
+
+/** iOS Safari needs a user-gesture utterance before idle speech can run. */
+export function unlockSpeechFromUserGesture(): void {
+  if (!('speechSynthesis' in window)) return;
+  const voices = window.speechSynthesis.getVoices();
+  void voices;
+  window.speechSynthesis.resume?.();
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0.01;
+  u.rate = 10;
+  const done = () => {
+    if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+    }
+  };
+  u.onend = done;
+  u.onerror = done;
+  window.speechSynthesis.speak(u);
+}

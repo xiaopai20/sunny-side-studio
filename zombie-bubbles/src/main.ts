@@ -41,6 +41,7 @@ import {
   type Reward,
   type RewardCategory,
 } from './rewards';
+import { isPracticeSession } from './progress/levelMap';
 import {
   applyBrainPiece,
   clearRetroNotice,
@@ -49,16 +50,34 @@ import {
   isMuted,
   loseBrainPiece,
   saveProfile,
+  setProfileProgressLevel,
   zombieScale,
   type ProfileState,
 } from './storage/profile';
+import {
+  bindGrownupsGate,
+  renderGrownupsOverlay,
+} from './ui/grownupsGate';
+import {
+  bindLevelMapScreen,
+  renderLevelMapScreen,
+} from './ui/levelMapScreen';
 import {
   cancelSpeech,
   isPrioritySpeechActive,
   speakGoofyLine,
   speakQuestion,
+  unlockSpeechFromUserGesture,
   warmupVoices,
 } from './ui/speech';
+import {
+  getYoumiChatterLoopTicks,
+  startYoumiIdleChatter,
+  stopYoumiIdleChatter,
+  syncYoumiChatterDock,
+  youmiChatterCardMarkup,
+  youmiChatterGameMarkup,
+} from './ui/youmiIdleChatter';
 import { brainChunkMarkup } from './ui/brain';
 import { spawnBrainDropFx } from './ui/brainDropFx';
 import { characterForProfile, renderZombie } from './ui/zombie';
@@ -67,15 +86,7 @@ import {
   pickWrongReaction,
   type WrongReactionId,
 } from './ui/wrongReaction';
-import {
-  startYoumiIdleChatter,
-  stopYoumiIdleChatter,
-  syncYoumiChatterDock,
-  youmiChatterCardMarkup,
-  youmiChatterGameMarkup,
-} from './ui/youmiIdleChatter';
-
-type Screen = 'start' | 'game' | 'celebrate';
+type Screen = 'start' | 'game' | 'celebrate' | 'levelMap';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
@@ -107,6 +118,9 @@ let answerReserveZones: ReservedZone[] = [];
 let questionChatterQuietUntil = 0;
 let consecutiveCorrect = 0;
 let consecutiveWrong = 0;
+let levelMapProfile: ProfileId | null = null;
+/** Level used for questions this session (saved level = highest reached). */
+let sessionPlayLevel: number | null = null;
 
 function canvasCssSize(canvas: HTMLCanvasElement): { w: number; h: number } {
   const rect = canvas.getBoundingClientRect();
@@ -143,12 +157,27 @@ function triggerBlow(): void {
   }, ms + 30);
 }
 
-function youmiChatterSuppressed(): boolean {
+function youmiChatterSpeechDeferred(): boolean {
   return (
     wrongReaction != null ||
-    speechVisible ||
     isPrioritySpeechActive() ||
     performance.now() < questionChatterQuietUntil
+  );
+}
+
+function savedHighestLevel(): number {
+  return profile?.level ?? 1;
+}
+
+function activePlayLevel(): number {
+  if (sessionPlayLevel != null) return sessionPlayLevel;
+  return savedHighestLevel();
+}
+
+function practisingNow(): boolean {
+  return (
+    profile != null &&
+    isPracticeSession(activePlayLevel(), savedHighestLevel())
   );
 }
 
@@ -176,7 +205,7 @@ function syncZombieDockClasses(): void {
     dock.classList.toggle(`reaction-${id}`, wrongReaction === id);
   }
   dock.classList.toggle('wrong-reaction-active', wrongReaction != null);
-  syncYoumiChatterDock(youmiChatterSuppressed());
+  syncYoumiChatterDock(false);
 }
 
 function resetBubblesForQuestion(animate = true): void {
@@ -220,7 +249,7 @@ function buildQuestionContext(): QuestionContext {
     bandShift = 1;
     consecutiveCorrect = 0;
   }
-  return { level: profile!.level, bandShift };
+  return { level: activePlayLevel(), bandShift };
 }
 
 function syncQuestionPanelDom(): void {
@@ -311,6 +340,7 @@ function bindWardrobe(): void {
 
 function onUserGesture(): void {
   armMusicFromUserGesture();
+  unlockSpeechFromUserGesture();
 }
 
 function mount(): void {
@@ -322,6 +352,13 @@ function mount(): void {
   document.addEventListener('visibilitychange', () => {
     onTabVisibilityChange(document.hidden);
   });
+  if (new URLSearchParams(location.search).has('qa')) {
+    (window as unknown as { __BZB_QA: object }).__BZB_QA = {
+      get youmiChatterTicks() {
+        return getYoumiChatterLoopTicks();
+      },
+    };
+  }
   render();
 }
 
@@ -345,11 +382,13 @@ function preventZoomAndSelect(): void {
   );
 }
 
-function startGame(id: ProfileId): void {
+function startGame(id: ProfileId, atLevel?: number): void {
   onUserGesture();
   ensureAudio();
   profileId = id;
   profile = getProfile(id);
+  const p = profile;
+  sessionPlayLevel = atLevel ?? p.level;
   if (profile.retroNoticePending && profile.retroNoticePending > 0) {
     const n = profile.retroNoticePending;
     clearRetroNotice(id);
@@ -378,7 +417,7 @@ function newQuestion(): void {
   scratch = false;
   speechVisible = false;
   questionChatterQuietUntil = performance.now() + 2000;
-  syncYoumiChatterDock(youmiChatterSuppressed());
+  syncYoumiChatterDock(false);
   particles = [];
   const canvas = document.querySelector<HTMLCanvasElement>('#bubble-canvas');
   if (canvas && question) {
@@ -476,14 +515,22 @@ function onBubbleTap(clientX: number, clientY: number): void {
     if (celebrate.speak) {
       void speakGoofyLine(celebrate.line, celebrate.spoken);
     }
-    const result = applyBrainPiece(profileId);
-    profile = result.state;
-    saveProfile(profileId, { ...profile, missStreakOnQuestion: 0 });
-    updateHud();
+    let leveledUp = false;
+    let newReward: Reward | null = null;
+    if (!practisingNow()) {
+      const result = applyBrainPiece(profileId);
+      profile = result.state;
+      leveledUp = result.leveledUp;
+      newReward = result.newReward;
+      saveProfile(profileId, { ...profile, missStreakOnQuestion: 0 });
+      updateHud();
+    } else {
+      saveProfile(profileId, { ...profile, missStreakOnQuestion: 0 });
+    }
     setTimeout(() => {
       inputLocked = false;
-      if (result.leveledUp) {
-        celebrateReward = result.newReward;
+      if (leveledUp) {
+        celebrateReward = newReward;
         celebrateWearNew = true;
         screen = 'celebrate';
         playLevelUp();
@@ -513,13 +560,18 @@ function onBubbleTap(clientX: number, clientY: number): void {
     if (react.sound === 'boing') playCartoonBoing();
     else playCartoonWah();
 
-    if (profile.brainPieces > 0) spawnBrainDropFx();
-    const lost = loseBrainPiece(profileId);
-    profile = {
-      ...lost.state,
-      missStreakOnQuestion: questionMisses,
-    };
-    saveProfile(profileId, profile);
+    if (!practisingNow()) {
+      if (profile.brainPieces > 0) spawnBrainDropFx();
+      const lost = loseBrainPiece(profileId);
+      profile = {
+        ...lost.state,
+        missStreakOnQuestion: questionMisses,
+      };
+      saveProfile(profileId, profile);
+    } else {
+      profile = { ...profile, missStreakOnQuestion: questionMisses };
+      saveProfile(profileId, profile);
+    }
 
     if (questionMisses >= GAME_CONFIG.missesBeforeHint) {
       showHint = true;
@@ -548,12 +600,26 @@ function hideSpeechLater(): void {
 
 function render(): void {
   cancelAnimationFrame(raf);
-  if (screen !== 'game' || profileId !== 'youmi') {
-    stopYoumiIdleChatter();
-  }
+  stopYoumiIdleChatter();
   if (screen === 'start') {
     app.innerHTML = renderStart();
     bindStart();
+    return;
+  }
+  if (screen === 'levelMap' && levelMapProfile) {
+    app.innerHTML = renderLevelMapScreen(
+      levelMapProfile,
+      getProfile(levelMapProfile),
+    );
+    bindLevelMapScreen(
+      app,
+      (lv) => startGame(levelMapProfile!, lv),
+      () => {
+        levelMapProfile = null;
+        screen = 'start';
+        render();
+      },
+    );
     return;
   }
   if (screen === 'celebrate' && profile && profileId) {
@@ -604,12 +670,15 @@ function renderStart(): string {
                 ? `<div class="card-zombie card-zombie--youmi">${youmiChatterCardMarkup()}${zombiePreview}</div>`
                 : `<div class="card-zombie">${zombiePreview}</div>`;
             return `
-            <button class="profile-card" data-profile="${id}" type="button" aria-label="Play as ${m.displayName}">
-              ${cardZombie}
-              <span class="profile-name">${m.displayName}</span>
-              <span class="profile-sub">${m.subtitle}</span>
-              <span class="profile-level">Level ${p.level}</span>
-            </button>`;
+            <div class="profile-card-wrap">
+              <button class="profile-card" data-profile-play="${id}" type="button" aria-label="Play as ${m.displayName} at level ${p.level}">
+                ${cardZombie}
+                <span class="profile-name">${m.displayName}</span>
+                <span class="profile-sub">${m.subtitle}</span>
+                <span class="profile-level">Level ${p.level}</span>
+              </button>
+              <button class="level-map-btn" type="button" data-level-map="${id}" aria-label="Choose level for ${m.displayName}">🗺️ Choose level</button>
+            </div>`;
           })
           .join('')}
       </div>
@@ -623,7 +692,11 @@ function renderStart(): string {
           <figcaption>Zombie designed by Youmi</figcaption>
         </div>
       </figure>
-      ${renderAudioToggles(muted, musicOn)}
+      <div class="start-footer">
+        ${renderAudioToggles(muted, musicOn)}
+        <button class="grownups-hold-btn" type="button" aria-label="Grown-ups settings (press and hold)">Grown-ups</button>
+      </div>
+      ${renderGrownupsOverlay()}
     </div>`;
 }
 
@@ -647,7 +720,7 @@ function renderGame(): string {
     <div class="scene game-scene">
       <div class="top-bar">
         <button class="text-btn back-btn" type="button">← Home</button>
-        <span class="player-tag">${m.displayName}</span>
+        <span class="player-tag">${m.displayName}${practisingNow() ? ` · L${activePlayLevel()} practice` : ''}</span>
         ${renderAudioToggles(muted, musicOn)}
       </div>
       <header class="game-hud">
@@ -673,7 +746,7 @@ function renderGame(): string {
               character: characterForProfile(id),
               tint: m.zombieTint,
               equipped: p.equipped,
-              scale: zombieScale(p.level),
+              scale: zombieScale(activePlayLevel()),
               mood: displayMood(),
               scratch,
             }),
@@ -732,12 +805,31 @@ function escapeHtml(s: string): string {
 }
 
 function bindStart(): void {
-  app.querySelectorAll('[data-profile]').forEach((el) => {
+  app.querySelectorAll('[data-profile-play]').forEach((el) => {
     el.addEventListener('click', () => {
-      startGame((el as HTMLElement).dataset.profile as ProfileId);
+      onUserGesture();
+      startGame((el as HTMLElement).dataset.profilePlay as ProfileId);
     });
   });
+  app.querySelectorAll('[data-level-map]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onUserGesture();
+      levelMapProfile = (el as HTMLElement).dataset.levelMap as ProfileId;
+      screen = 'levelMap';
+      stopYoumiIdleChatter();
+      render();
+    });
+  });
+  bindGrownupsGate(app, {
+    getLevel: (id) => getProfile(id).level,
+    onSave: (id, lv) => {
+      setProfileProgressLevel(id, lv);
+      if (screen === 'start') render();
+    },
+  });
   bindAudioToggles();
+  startYoumiIdleChatter('home', youmiChatterSpeechDeferred);
 }
 
 function bindAudioToggles(): void {
@@ -820,6 +912,8 @@ function bindGame(): void {
     stopYoumiIdleChatter();
     screen = 'start';
     profileId = null;
+    profile = null;
+    sessionPlayLevel = null;
     render();
   });
   bindAudioToggles();
@@ -843,6 +937,12 @@ function bindGame(): void {
       get profile() {
         return profile;
       },
+      get youmiChatterTicks() {
+        return getYoumiChatterLoopTicks();
+      },
+      get playLevel() {
+        return activePlayLevel();
+      },
       tapCorrect: () => {
         const b = bubbles.find(
           (x) => x.value === question?.correctAnswer && !x.popping,
@@ -863,8 +963,8 @@ function bindGame(): void {
   }
 
   if (profileId === 'youmi') {
-    syncYoumiChatterDock(youmiChatterSuppressed());
-    startYoumiIdleChatter(() => youmiChatterSuppressed());
+    syncYoumiChatterDock(false);
+    startYoumiIdleChatter('game', youmiChatterSpeechDeferred);
   }
 }
 
@@ -893,7 +993,7 @@ function updateZombieDom(): void {
     character: characterForProfile(profileId),
     tint: m.zombieTint,
     equipped: profile.equipped,
-    scale: zombieScale(profile.level),
+    scale: zombieScale(activePlayLevel()),
     mood: displayMood(),
     scratch,
     reaction: wrongReaction,

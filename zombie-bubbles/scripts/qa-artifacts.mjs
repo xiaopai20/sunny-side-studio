@@ -99,7 +99,7 @@ async function checkYoumiChoices(page) {
     ([k, root]) => localStorage.setItem(k, JSON.stringify(root)),
     [STORAGE_KEY, defaultRoot()],
   );
-  await page.click('[data-profile="youmi"]');
+  await page.click('[data-profile-play="youmi"]');
   await page.waitForSelector('.game-scene');
   await page.waitForFunction(() => window.__BZB?.question);
   for (let i = 0; i < 40; i++) {
@@ -124,6 +124,17 @@ const page = await context.newPage();
 
 await checkYoumiChoices(page);
 
+async function checkYoumiChatterIdle(page, label) {
+  const before = await page.evaluate(() => window.__BZB_QA?.youmiChatterTicks ?? 0);
+  await page.waitForTimeout(20_000);
+  const after = await page.evaluate(() => window.__BZB_QA?.youmiChatterTicks ?? 0);
+  const delta = after - before;
+  if (delta < 3) {
+    console.error('Youmi chatter too slow on', label, { before, after, delta });
+    process.exitCode = 1;
+  }
+}
+
 // --- Start screen (1024x768) ---
 await page.setViewportSize({ width: 1024, height: 768 });
 await page.goto(BASE);
@@ -136,11 +147,20 @@ await page.reload();
 await page.waitForSelector('.start-scene');
 await page.waitForTimeout(400);
 await page.screenshot({ path: path.join(ART, 'start-screen.png') });
+await checkYoumiChatterIdle(page, 'home screen');
+
+// --- Level map ---
+await page.click('[data-level-map="youmi"]');
+await page.waitForSelector('.level-map-scene');
+await page.screenshot({ path: path.join(ART, 'youmi-level-map.png') });
+await page.click('.level-map-back');
+await page.waitForSelector('.start-scene');
 
 // --- Youmi dots ---
 await page.evaluate((k) => sessionStorage.setItem('bzb-force-kind', 'count_dots'), STORAGE_KEY);
-await page.click('[data-profile="youmi"]');
+await page.click('[data-profile-play="youmi"]');
 await waitGame(page);
+await checkYoumiChatterIdle(page, 'youmi game');
 await page.waitForSelector('.dots-row');
 await page.waitForTimeout(500);
 await page.setViewportSize({ width: 1024, height: 768 });
@@ -157,7 +177,7 @@ await page.evaluate(
 );
 await page.reload();
 await page.waitForSelector('.start-scene');
-await page.click('[data-profile="youmi"]');
+await page.click('[data-profile-play="youmi"]');
 await waitGame(page);
 await waitBzb(page);
 await page.evaluate(() => window.__BZB.tapWrong());
@@ -171,7 +191,7 @@ await page.waitForTimeout(1000);
 // --- Ellie gameplay ---
 await page.click('.back-btn');
 await page.waitForSelector('.start-scene');
-await page.click('[data-profile="ellie"]');
+await page.click('[data-profile-play="ellie"]');
 await waitGame(page);
 await page.waitForTimeout(600);
 await page.setViewportSize({ width: 1024, height: 768 });
@@ -191,7 +211,7 @@ await page.evaluate(
 );
 await page.reload();
 await page.waitForSelector('.start-scene');
-await page.click('[data-profile="ellie"]');
+await page.click('[data-profile-play="ellie"]');
 await waitGame(page);
 await waitBzb(page);
 const beforeWrong = await page.evaluate(() => ({
@@ -231,7 +251,7 @@ await page.evaluate(
   [STORAGE_KEY, defaultRoot(), levelKeep],
 );
 await page.reload();
-await page.click('[data-profile="ellie"]');
+await page.click('[data-profile-play="ellie"]');
 await waitGame(page);
 await waitBzb(page);
 await page.evaluate(() => window.__BZB.tapWrong());
@@ -259,7 +279,7 @@ await page.evaluate(
 );
 await page.reload();
 await page.waitForSelector('.start-scene');
-await page.click('[data-profile="ellie"]');
+await page.click('[data-profile-play="ellie"]');
 await waitGame(page);
 await waitBzb(page);
 await page.evaluate(() => window.__BZB.tapCorrect());
@@ -283,7 +303,7 @@ await page.evaluate(
 );
 await page.reload();
 await page.waitForSelector('.start-scene');
-await page.click('[data-profile="ellie"]');
+await page.click('[data-profile-play="ellie"]');
 await waitGame(page);
 await page.waitForTimeout(500);
 await page.screenshot({ path: path.join(ART, 'wardrobe.png') });
@@ -305,7 +325,7 @@ await page.evaluate(
 );
 await page.reload();
 await page.waitForSelector('.start-scene');
-await page.click('[data-profile="youmi"]');
+await page.click('[data-profile-play="youmi"]');
 await waitGame(page);
 await waitYoumiWavyMouth(page);
 await page.waitForSelector('.wardrobe-tabs');
@@ -318,7 +338,7 @@ const levelBefore = await page.evaluate((k) => {
 }, STORAGE_KEY);
 await page.reload();
 await page.waitForSelector('.start-scene');
-const levelCard = await page.locator('[data-profile="ellie"] .profile-level').textContent();
+const levelCard = await page.locator('[data-profile-play="ellie"]').locator('.profile-level').textContent();
 if (!levelCard?.includes(String(levelBefore))) {
   console.error('Persistence mismatch', levelBefore, levelCard);
   process.exitCode = 1;
@@ -326,7 +346,7 @@ if (!levelCard?.includes(String(levelBefore))) {
 
 // --- Portrait iPad ---
 await page.setViewportSize({ width: 768, height: 1024 });
-await page.click('[data-profile="youmi"]');
+await page.click('[data-profile-play="youmi"]');
 await waitGame(page);
 await waitYoumiWavyMouth(page);
 await page.screenshot({ path: path.join(ART, 'youmi-portrait.png') });
@@ -341,7 +361,7 @@ for (const [w, h] of [
 ]) {
   await page.setViewportSize({ width: w, height: h });
   await page.goto(BASE);
-  await page.click('[data-profile="ellie"]');
+  await page.click('[data-profile-play="ellie"]');
   await waitGame(page);
   await waitBzb(page);
   await page.waitForTimeout(w <= 420 ? 1200 : 400);

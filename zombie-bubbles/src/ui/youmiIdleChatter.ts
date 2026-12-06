@@ -1,7 +1,13 @@
-/** Youmi moew / Bla Bla Bla bubbles + paced silly speech (game only). */
+/** Youmi Meeow / Bla bla bla bubbles + paced silly speech (home + game). */
 
 import { playMouthBlub } from '../audio/sounds';
-import { cancelYoumiChatterSpeech, speakYoumiChatter } from './speech';
+import { isMuted } from '../storage/profile';
+import {
+  cancelYoumiChatterSpeech,
+  speakYoumiChatter,
+} from './speech';
+
+export type YoumiChatterSurface = 'home' | 'game';
 
 let visualTimer = 0;
 let speakTimeout = 0;
@@ -9,8 +15,10 @@ let activeLeft = true;
 let nextLine: 'moew' | 'bla' = 'moew';
 let resizeHandler: (() => void) | null = null;
 let visibilityHandler: (() => void) | null = null;
-let suppressedFn: (() => boolean) | null = null;
+let speechDeferredFn: (() => boolean) | null = null;
+let surface: YoumiChatterSurface = 'game';
 let speaking = false;
+let loopTickCount = 0;
 
 const STROKE = '#58a85c';
 const FILL = '#fffef6';
@@ -57,9 +65,8 @@ function gameBubble(side: 'left' | 'right', labelHtml: string): string {
     </div>`;
 }
 
-export function youmiChatterGameMarkup(): string {
-  const moew = `<span class="youmi-moew-label">moew</span>`;
-  const bla = `<span class="youmi-bla-cycle" aria-hidden="true">
+const MOEW_LABEL = `<span class="youmi-moew-label">Meeow!</span>`;
+const BLA_LABEL = `<span class="youmi-bla-cycle" aria-hidden="true">
     <span class="youmi-bla-frame"><span class="youmi-bla-line">Bla</span></span>
     <span class="youmi-bla-frame"><span class="youmi-bla-line">Bla Bla</span></span>
     <span class="youmi-bla-frame youmi-bla-frame--full">
@@ -67,25 +74,27 @@ export function youmiChatterGameMarkup(): string {
       <span class="youmi-bla-line">Bla</span>
     </span>
   </span>`;
+
+export function youmiChatterGameMarkup(): string {
   return `
-    <div class="youmi-side-chatter youmi-chatter-active-left" data-youmi-chatter aria-hidden="true">
+    <div class="youmi-side-chatter youmi-chatter-active-left" data-youmi-chatter="game" aria-hidden="true">
       <div class="youmi-chatter-slot youmi-chatter-slot--left">
-        ${gameBubble('left', moew)}
+        ${gameBubble('left', MOEW_LABEL)}
       </div>
       <div class="youmi-chatter-slot youmi-chatter-slot--right">
-        ${gameBubble('right', bla)}
+        ${gameBubble('right', BLA_LABEL)}
       </div>
     </div>`;
 }
 
 export function youmiChatterCardMarkup(): string {
   return `
-    <div class="youmi-card-chatter" aria-hidden="true">
-      <div class="youmi-chatter-card-pair youmi-chatter-card-pair--left">
+    <div class="youmi-card-chatter youmi-chatter-active-left" data-youmi-chatter="home" aria-hidden="true">
+      <div class="youmi-chatter-card-pair youmi-chatter-card-pair--left youmi-chatter-slot--left">
         ${chatterSvg('left', true)}
-        <span class="youmi-chatter-card-text">moew</span>
+        <span class="youmi-chatter-card-text">Meeow!</span>
       </div>
-      <div class="youmi-chatter-card-pair youmi-chatter-card-pair--right">
+      <div class="youmi-chatter-card-pair youmi-chatter-card-pair--right youmi-chatter-slot--right">
         ${chatterSvg('right', true)}
         <span class="youmi-chatter-card-text">Bla Bla<br/>Bla</span>
       </div>
@@ -93,11 +102,12 @@ export function youmiChatterCardMarkup(): string {
 }
 
 function chatterEl(): HTMLElement | null {
-  return document.querySelector('[data-youmi-chatter]');
+  return document.querySelector(`[data-youmi-chatter="${surface}"]`);
 }
 
-function dockEl(): HTMLElement | null {
-  return document.getElementById('zombie-dock');
+function mouthHost(): HTMLElement | null {
+  if (surface === 'game') return document.getElementById('zombie-dock');
+  return document.querySelector('.card-zombie--youmi');
 }
 
 function applyActiveSide(): void {
@@ -119,35 +129,46 @@ function emphasizeSpeakingLine(line: 'moew' | 'bla'): void {
 function clearSpeakEmphasis(): void {
   const wrap = chatterEl();
   wrap?.classList.remove('youmi-chatter-speak-moew', 'youmi-chatter-speak-bla');
-  dockEl()?.classList.remove('youmi-chatter-talking');
+  mouthHost()?.classList.remove('youmi-chatter-talking');
 }
 
 async function runSpeakLine(line: 'moew' | 'bla'): Promise<void> {
-  if (speaking || suppressedFn?.()) return;
+  if (speaking || speechDeferredFn?.()) return;
   speaking = true;
   emphasizeSpeakingLine(line);
-  const dock = dockEl();
-  dock?.classList.add('youmi-chatter-talking');
-  playMouthBlub();
-  try {
-    await speakYoumiChatter(line);
-  } finally {
-    clearSpeakEmphasis();
-    speaking = false;
+  const host = mouthHost();
+  if (!isMuted()) {
+    host?.classList.add('youmi-chatter-talking');
+    playMouthBlub();
+    try {
+      await speakYoumiChatter(line);
+    } finally {
+      clearSpeakEmphasis();
+      speaking = false;
+    }
+    return;
   }
+  await new Promise<void>((r) => {
+    window.setTimeout(r, 450);
+  });
+  clearSpeakEmphasis();
+  speaking = false;
 }
 
 function scheduleSpeakLoop(): void {
   window.clearTimeout(speakTimeout);
   const wait = 4000 + Math.random() * 2000;
   speakTimeout = window.setTimeout(async () => {
-    if (document.hidden || suppressedFn?.()) {
+    loopTickCount += 1;
+    if (document.hidden) {
       scheduleSpeakLoop();
       return;
     }
     const line = nextLine;
     nextLine = line === 'moew' ? 'bla' : 'moew';
-    await runSpeakLine(line);
+    if (!speechDeferredFn?.()) {
+      await runSpeakLine(line);
+    }
     scheduleSpeakLoop();
   }, wait);
 }
@@ -155,47 +176,51 @@ function scheduleSpeakLoop(): void {
 function scheduleVisualPulse(): void {
   window.clearInterval(visualTimer);
   visualTimer = window.setInterval(() => {
-    if (suppressedFn?.()) return;
     activeLeft = !activeLeft;
     applyActiveSide();
   }, 1500);
 }
 
-export function syncYoumiChatterDock(suppressed: boolean): void {
-  const dock = dockEl();
-  const wrap = chatterEl();
-  if (!dock || !wrap) return;
-  dock.classList.toggle('youmi-chatter-suppressed', suppressed);
-  wrap.classList.toggle('youmi-chatter-hidden', suppressed);
-  if (suppressed) {
-    cancelYoumiChatterSpeech();
-    clearSpeakEmphasis();
-  }
+export function syncYoumiChatterLayout(): void {
   updateChatterCompact();
-  if (!suppressed) applyActiveSide();
+  applyActiveSide();
 }
 
 function updateChatterCompact(): void {
   const wrap = chatterEl();
-  const dock = dockEl();
-  if (!wrap || !dock) return;
-  const portrait = window.matchMedia('(orientation: portrait)').matches;
-  const tight =
-    window.innerWidth < 420 ||
-    (portrait && window.innerWidth < 560) ||
-    window.innerHeight < 640;
-  wrap.classList.toggle('youmi-chatter-compact', tight);
-  dock.classList.toggle('youmi-chatter-compact', tight);
+  const dock = document.getElementById('zombie-dock');
+  if (wrap && dock) {
+    const portrait = window.matchMedia('(orientation: portrait)').matches;
+    const tight =
+      window.innerWidth < 420 ||
+      (portrait && window.innerWidth < 560) ||
+      window.innerHeight < 640;
+    wrap.classList.toggle('youmi-chatter-compact', tight);
+    dock.classList.toggle('youmi-chatter-compact', tight);
+  }
 }
 
-export function startYoumiIdleChatter(suppressed: () => boolean): void {
+/** @deprecated kept for call sites; bubbles are never hidden for speech overlap. */
+export function syncYoumiChatterDock(_suppressed: boolean): void {
+  syncYoumiChatterLayout();
+}
+
+export function getYoumiChatterLoopTicks(): number {
+  return loopTickCount;
+}
+
+export function startYoumiIdleChatter(
+  surfaceMode: YoumiChatterSurface,
+  speechDeferred: () => boolean,
+): void {
   stopYoumiIdleChatter();
-  suppressedFn = suppressed;
+  surface = surfaceMode;
+  speechDeferredFn = speechDeferred;
+  loopTickCount = 0;
   activeLeft = true;
   nextLine = Math.random() < 0.5 ? 'moew' : 'bla';
-  applyActiveSide();
-  updateChatterCompact();
-  resizeHandler = () => updateChatterCompact();
+  syncYoumiChatterLayout();
+  resizeHandler = () => syncYoumiChatterLayout();
   window.addEventListener('resize', resizeHandler);
   visibilityHandler = () => {
     if (document.hidden) {
@@ -213,7 +238,7 @@ export function stopYoumiIdleChatter(): void {
   window.clearTimeout(speakTimeout);
   visualTimer = 0;
   speakTimeout = 0;
-  suppressedFn = null;
+  speechDeferredFn = null;
   speaking = false;
   cancelYoumiChatterSpeech();
   clearSpeakEmphasis();

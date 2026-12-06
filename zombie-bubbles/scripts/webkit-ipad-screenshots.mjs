@@ -60,7 +60,7 @@ async function openYoumiGame(page) {
     ([k, root]) => localStorage.setItem(k, JSON.stringify(root)),
     [STORAGE_KEY, defaultRoot()],
   );
-  await page.click('[data-profile="youmi"]');
+  await page.click('[data-profile-play="youmi"]');
   await page.waitForSelector('.game-scene');
   await page.waitForSelector('#zombie-dock .zombie-char-youmi-spiky');
   await page.waitForTimeout(800);
@@ -72,7 +72,7 @@ async function openYoumiHome(page) {
     ([k, root]) => localStorage.setItem(k, JSON.stringify(root)),
     [STORAGE_KEY, defaultRoot()],
   );
-  await page.waitForSelector('[data-profile="youmi"]');
+  await page.waitForSelector('[data-profile-play="youmi"]');
   await page.waitForTimeout(300);
 }
 
@@ -82,7 +82,7 @@ async function openEllieGame(page) {
     ([k, root]) => localStorage.setItem(k, JSON.stringify(root)),
     [STORAGE_KEY, defaultRoot()],
   );
-  await page.click('[data-profile="ellie"]');
+  await page.click('[data-profile-play="ellie"]');
   await page.waitForSelector('.game-scene');
   await page.waitForSelector('#zombie-dock .zombie-char-ellie-cute');
   await page.waitForTimeout(600);
@@ -109,7 +109,14 @@ try {
     reports.push({ screen: 'youmi-game', vp: vp.name, box: youmiGameBox, file: gamePath });
 
     await page.click('.back-btn');
-    await page.waitForSelector('[data-profile="youmi"]');
+    await page.waitForSelector('[data-profile-play="youmi"]');
+    await page.click('[data-level-map="youmi"]');
+    await page.waitForSelector('.level-map-scene');
+    const mapPath = path.join(ART, `webkit-youmi-level-map-${vp.name}.png`);
+    await shot(page, mapPath);
+    reports.push({ screen: 'youmi-level-map', vp: vp.name, file: mapPath });
+    await page.click('.level-map-back');
+    await page.waitForSelector('.start-scene');
     const homePath = path.join(ART, `webkit-youmi-home-${vp.name}.png`);
     await shot(page, homePath);
     const youmiHomeBox = await figureBox(page);
