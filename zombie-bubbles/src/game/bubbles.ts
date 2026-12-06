@@ -1,5 +1,3 @@
-import { GAME_CONFIG } from '../assets/config';
-
 export interface Bubble {
   x: number;
   y: number;
@@ -12,9 +10,13 @@ export interface Bubble {
   popT: number;
   homeX: number;
   homeY: number;
+  anchorX: number;
+  anchorY: number;
   spawnX: number;
   spawnY: number;
   birth: number;
+  bobPhase: number;
+  floatSpeed: number;
 }
 
 export interface Particle {
@@ -75,6 +77,11 @@ let nextId = 0;
 
 const MIN_TOUCH_RADIUS = 46;
 const BUBBLE_GAP = 10;
+/** Max position change per ~60fps frame while floating (prevents teleports). */
+export const BUBBLE_MAX_FRAME_STEP = 6;
+const HIT_PAD_EXTRA = 14;
+const FLOAT_SPEED_BASE = 26;
+const FLOAT_SPEED_PER_LEVEL = 2.5;
 
 function bubbleRadius(width: number, height: number): number {
   return Math.max(Math.min(width, height) * 0.11, MIN_TOUCH_RADIUS);
@@ -92,25 +99,30 @@ export function createBubbles(
   spawn: SpawnOrigin,
   reserved: ReservedZone[] = [],
 ): Bubble[] {
-  const speed =
-    GAME_CONFIG.baseBubbleSpeed + (level - 1) * GAME_CONFIG.speedPerLevel;
   const radius = bubbleRadius(width, height);
   const top = height * 0.06 + radius;
   const bottom = height * 0.88 - radius;
+  const floatSpeed =
+    FLOAT_SPEED_BASE + Math.min(24, (level - 1) * FLOAT_SPEED_PER_LEVEL);
   const bubbles: Bubble[] = values.map((value, i) => {
     const homeX = width * 0.12 + ((i + 1) / (values.length + 1)) * width * 0.76;
     const homeY = top + ((bottom - top) * (i + 1)) / (values.length + 1);
-    const angle = (i / values.length) * Math.PI * 2 + Math.random() * 0.4;
+    const angle = (i / values.length) * Math.PI * 2 + Math.random() * 0.45;
+    const spd = floatSpeed * (0.55 + Math.random() * 0.4);
     return {
       x: spawn.x,
       y: spawn.y,
+      vx: Math.cos(angle) * spd,
+      vy: Math.sin(angle) * spd,
       homeX,
       homeY,
+      anchorX: homeX,
+      anchorY: homeY,
       spawnX: spawn.x,
       spawnY: spawn.y,
       birth: 0,
-      vx: Math.cos(angle) * speed * (0.6 + Math.random() * 0.4),
-      vy: Math.sin(angle) * speed * (0.6 + Math.random() * 0.4),
+      bobPhase: Math.random() * Math.PI * 2,
+      floatSpeed,
       radius,
       value,
       id: nextId++,
@@ -124,6 +136,8 @@ export function createBubbles(
   }
   separateBubbles(bubbles, width, top, bottom, reserved);
   for (const b of bubbles) {
+    b.anchorX = b.x;
+    b.anchorY = b.y;
     b.homeX = b.x;
     b.homeY = b.y;
     b.spawnX = spawn.x;
@@ -133,6 +147,81 @@ export function createBubbles(
     b.birth = 0;
   }
   return bubbles;
+}
+
+/** Scale anchored positions when the playfield size changes (no re-roll). */
+export function rescaleBubblesForViewport(
+  bubbles: Bubble[],
+  oldW: number,
+  oldH: number,
+  newW: number,
+  newH: number,
+): void {
+  if (oldW <= 0 || oldH <= 0 || newW <= 0 || newH <= 0) return;
+  const sx = newW / oldW;
+  const sy = newH / oldH;
+  const rScale = Math.min(sx, sy);
+  for (const b of bubbles) {
+    b.anchorX *= sx;
+    b.anchorY *= sy;
+    b.homeX = b.anchorX;
+    b.homeY = b.anchorY;
+    b.spawnX *= sx;
+    b.spawnY *= sy;
+    b.radius *= rScale;
+    b.x *= sx;
+    b.y *= sy;
+    b.vx *= rScale;
+    b.vy *= rScale;
+  }
+}
+
+function clampSpeed(b: Bubble): void {
+  const cap = b.floatSpeed * 1.15;
+  const s = Math.hypot(b.vx, b.vy);
+  if (s > cap) {
+    b.vx = (b.vx / s) * cap;
+    b.vy = (b.vy / s) * cap;
+  }
+}
+
+function applyStepCap(b: Bubble, nx: number, ny: number): void {
+  let dx = nx - b.x;
+  let dy = ny - b.y;
+  const d = Math.hypot(dx, dy);
+  if (d > BUBBLE_MAX_FRAME_STEP) {
+    dx = (dx / d) * BUBBLE_MAX_FRAME_STEP;
+    dy = (dy / d) * BUBBLE_MAX_FRAME_STEP;
+  }
+  b.x += dx;
+  b.y += dy;
+}
+
+/** Gentle separation via velocity only (no position teleport). */
+function softRepulseVelocity(bubbles: Bubble[], dt: number): void {
+  const impulseCap = 42 * dt;
+  for (let i = 0; i < bubbles.length; i++) {
+    for (let j = i + 1; j < bubbles.length; j++) {
+      const a = bubbles[i]!;
+      const c = bubbles[j]!;
+      if (a.popping || c.popping || a.birth < 1 || c.birth < 1) continue;
+      const dx = c.x - a.x;
+      const dy = c.y - a.y;
+      const d = Math.hypot(dx, dy) || 0.01;
+      const minDist = a.radius + c.radius + BUBBLE_GAP;
+      if (d >= minDist) continue;
+      const push = Math.min((minDist - d) * 0.35, impulseCap);
+      const nx = dx / d;
+      const ny = dy / d;
+      a.vx -= nx * push;
+      a.vy -= ny * push;
+      c.vx += nx * push;
+      c.vy += ny * push;
+    }
+  }
+  for (const b of bubbles) {
+    if (b.birth >= 1) clampSpeed(b);
+  }
 }
 
 function separateBubbles(
@@ -155,7 +244,7 @@ function separateBubbles(
     if (!moved && iter > 4) {
       const overlaps = bubbles.some((a, i) =>
         bubbles.some(
-          (b, j) => i < j && dist(a, b) < a.radius + b.radius + BUBBLE_GAP,
+          (c, j) => i < j && dist(a, c) < a.radius + c.radius + BUBBLE_GAP,
         ),
       );
       if (!overlaps) break;
@@ -200,32 +289,24 @@ function repulseBubbles(
   for (let i = 0; i < bubbles.length; i++) {
     for (let j = i + 1; j < bubbles.length; j++) {
       const a = bubbles[i]!;
-      const b = bubbles[j]!;
-      if (a.popping || b.popping) continue;
-      if (a.birth < 1 || b.birth < 1) continue;
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const dist = Math.hypot(dx, dy) || 0.01;
-      const minDist = a.radius + b.radius + BUBBLE_GAP;
-      if (dist < minDist) {
-        const push = (minDist - dist) / 2;
-        const nx = dx / dist;
-        const ny = dy / dist;
+      const c = bubbles[j]!;
+      const dx = c.x - a.x;
+      const dy = c.y - a.y;
+      const d = Math.hypot(dx, dy) || 0.01;
+      const minDist = a.radius + c.radius + BUBBLE_GAP;
+      if (d < minDist) {
+        const push = (minDist - d) / 2;
+        const nx = dx / d;
+        const ny = dy / d;
         a.x -= nx * push;
         a.y -= ny * push;
-        b.x += nx * push;
-        b.y += ny * push;
-        const sep = 0.15;
-        a.vx -= nx * sep;
-        a.vy -= ny * sep;
-        b.vx += nx * sep;
-        b.vy += ny * sep;
+        c.x += nx * push;
+        c.y += ny * push;
       }
     }
   }
   const pad = 12;
   for (const b of bubbles) {
-    if (b.popping || b.birth < 1) continue;
     clampBubble(b, width, top, bottom, pad);
     nudgeOutOfReserved(b, reserved, width);
   }
@@ -237,10 +318,11 @@ export function updateBubbles(
   width: number,
   height: number,
   pad: number,
-  reserved: ReservedZone[] = [],
+  timeSec: number,
 ): void {
   const minY = height * 0.05 + pad;
   const maxY = height * 0.9 - pad;
+  softRepulseVelocity(bubbles, dt);
   for (const b of bubbles) {
     if (b.popping) {
       b.popT += dt;
@@ -249,34 +331,34 @@ export function updateBubbles(
     if (b.birth < 1) {
       b.birth = Math.min(1, b.birth + dt * 1.35);
       const t = easeOutBack(b.birth);
-      b.x = lerp(b.spawnX, b.homeX, t);
-      b.y = lerp(b.spawnY, b.homeY, t);
-      if (b.birth >= 1) {
-        b.x = b.homeX;
-        b.y = b.homeY;
-      }
+      const tx = lerp(b.spawnX, b.anchorX, t);
+      const ty = lerp(b.spawnY, b.anchorY, t);
+      applyStepCap(b, tx, ty);
       continue;
     }
-    b.x += b.vx * dt;
-    b.y += b.vy * dt;
-    if (b.x - b.radius < pad) {
-      b.x = pad + b.radius;
+    b.vx += Math.sin(timeSec * 0.65 + b.bobPhase) * 6 * dt;
+    b.vy += Math.cos(timeSec * 0.52 + b.bobPhase * 1.1) * 5 * dt;
+    clampSpeed(b);
+    let nx = b.x + b.vx * dt;
+    let ny = b.y + b.vy * dt;
+    if (nx - b.radius < pad) {
+      nx = pad + b.radius;
       b.vx = Math.abs(b.vx);
     }
-    if (b.x + b.radius > width - pad) {
-      b.x = width - pad - b.radius;
+    if (nx + b.radius > width - pad) {
+      nx = width - pad - b.radius;
       b.vx = -Math.abs(b.vx);
     }
-    if (b.y - b.radius < minY) {
-      b.y = minY + b.radius;
+    if (ny - b.radius < minY) {
+      ny = minY + b.radius;
       b.vy = Math.abs(b.vy);
     }
-    if (b.y + b.radius > maxY) {
-      b.y = maxY - b.radius;
+    if (ny + b.radius > maxY) {
+      ny = maxY - b.radius;
       b.vy = -Math.abs(b.vy);
     }
+    applyStepCap(b, nx, ny);
   }
-  repulseBubbles(bubbles, width, minY, maxY, reserved);
 }
 
 function lerp(a: number, b: number, t: number): number {
@@ -296,13 +378,9 @@ export function drawBubbles(
 ): void {
   for (const b of bubbles) {
     if (b.popping && b.popT > 0.35) continue;
-    let drawX = b.x;
-    let drawY = b.y;
     let sizeScale = 1;
     if (b.birth < 1) {
       const t = easeOutBack(b.birth);
-      drawX = b.x;
-      drawY = b.y;
       sizeScale = 0.35 + t * 0.65;
     }
     const scale = b.popping ? 1 + b.popT * 3 : sizeScale;
@@ -311,11 +389,11 @@ export function drawBubbles(
     ctx.globalAlpha = alpha;
     const r = b.radius * scale;
     const g = ctx.createRadialGradient(
-      drawX - r * 0.3,
-      drawY - r * 0.3,
+      b.x - r * 0.3,
+      b.y - r * 0.3,
       r * 0.1,
-      drawX,
-      drawY,
+      b.x,
+      b.y,
       r,
     );
     g.addColorStop(0, 'rgba(255,255,255,0.95)');
@@ -324,7 +402,7 @@ export function drawBubbles(
     g.addColorStop(1, 'rgba(180,255,200,0.25)');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(drawX, drawY, r, 0, Math.PI * 2);
+    ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.7)';
     ctx.lineWidth = 2;
@@ -339,7 +417,7 @@ export function drawBubbles(
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.globalAlpha = alpha * Math.min(1, (b.birth - 0.25) * 3);
-      ctx.fillText(String(b.value), drawX, drawY + r * 0.05);
+      ctx.fillText(String(b.value), b.x, b.y + r * 0.05);
     }
     ctx.restore();
   }
@@ -389,10 +467,10 @@ export function drawParticles(
 export function hitTest(bubbles: Bubble[], px: number, py: number): Bubble | null {
   for (let i = bubbles.length - 1; i >= 0; i--) {
     const b = bubbles[i]!;
-    if (b.popping || b.birth < 1) continue;
+    if (b.popping || b.birth < 0.85) continue;
+    const hitR = b.radius + HIT_PAD_EXTRA;
     const dx = px - b.x;
     const dy = py - b.y;
-    const hitR = b.radius * 1.12;
     if (dx * dx + dy * dy <= hitR * hitR) return b;
   }
   return null;

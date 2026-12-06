@@ -135,6 +135,43 @@ async function checkYoumiChatterIdle(page, label) {
   }
 }
 
+async function checkYoumiGameIdleWithStableBubbles(page) {
+  const chatterBefore = await page.evaluate(() => window.__BZB_QA?.youmiChatterTicks ?? 0);
+  await page.waitForFunction(
+    () =>
+      window.__BZB?.getBubblePositions?.()?.length > 0 &&
+      window.__BZB.getBubblePositions().every((b) => b.birth >= 1),
+    undefined,
+    { timeout: 8000 },
+  );
+  let prev = await page.evaluate(() =>
+    window.__BZB.getBubblePositions().map((b) => ({ id: b.id, x: b.x, y: b.y })),
+  );
+  let maxSampleMove = 0;
+  for (let i = 0; i < 80; i++) {
+    await page.waitForTimeout(250);
+    const pos = await page.evaluate(() => window.__BZB.getBubblePositions());
+    for (const p of pos) {
+      const last = prev.find((b) => b.id === p.id);
+      if (!last) continue;
+      maxSampleMove = Math.max(
+        maxSampleMove,
+        Math.hypot(p.x - last.x, p.y - last.y),
+      );
+    }
+    prev = pos.map((p) => ({ id: p.id, x: p.x, y: p.y }));
+  }
+  const chatterAfter = await page.evaluate(() => window.__BZB_QA?.youmiChatterTicks ?? 0);
+  if (chatterAfter - chatterBefore < 3) {
+    console.error('Youmi chatter too slow on game idle', { chatterBefore, chatterAfter });
+    process.exitCode = 1;
+  }
+  if (maxSampleMove > 40) {
+    console.error('Answer bubble jumped between samples', { maxSampleMove });
+    process.exitCode = 1;
+  }
+}
+
 // --- Start screen (1024x768) ---
 await page.setViewportSize({ width: 1024, height: 768 });
 await page.goto(BASE);
@@ -160,7 +197,7 @@ await page.waitForSelector('.start-scene');
 await page.evaluate((k) => sessionStorage.setItem('bzb-force-kind', 'count_dots'), STORAGE_KEY);
 await page.click('[data-profile-play="youmi"]');
 await waitGame(page);
-await checkYoumiChatterIdle(page, 'youmi game');
+await checkYoumiGameIdleWithStableBubbles(page);
 await page.waitForSelector('.dots-row');
 await page.waitForTimeout(500);
 await page.setViewportSize({ width: 1024, height: 768 });

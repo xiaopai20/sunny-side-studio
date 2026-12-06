@@ -21,6 +21,7 @@ import {
 } from './audio/sounds';
 import {
   createBubbles,
+  rescaleBubblesForViewport,
   answerBubbleReserveZones,
   type ReservedZone,
   drawBubbles,
@@ -115,6 +116,9 @@ let wrongDismissAfter = 0;
 let wrongBubbleHitId: number | null = null;
 let wrongEndTimer = 0;
 let answerReserveZones: ReservedZone[] = [];
+let playfieldW = 0;
+let playfieldH = 0;
+let playfieldResizeHandler: (() => void) | null = null;
 let questionChatterQuietUntil = 0;
 let consecutiveCorrect = 0;
 let consecutiveWrong = 0;
@@ -210,10 +214,12 @@ function syncZombieDockClasses(): void {
 
 function resetBubblesForQuestion(animate = true): void {
   const canvas = document.querySelector<HTMLCanvasElement>('#bubble-canvas');
-  if (!canvas || !question || !profile) return;
+  if (!canvas || !question || !profile || !profileId) return;
   const { w, h } = canvasCssSize(canvas);
+  playfieldW = w;
+  playfieldH = h;
   bubbleSpawn = mouthOrigin(w, h);
-  answerReserveZones = answerBubbleReserveZones(profileId!, w, h);
+  answerReserveZones = answerBubbleReserveZones(profileId, w, h);
   bubbles = createBubbles(
     question.choices,
     w,
@@ -226,6 +232,21 @@ function resetBubblesForQuestion(animate = true): void {
     triggerBlow();
     updateZombieDom();
   }
+}
+
+function handlePlayfieldResize(canvas: HTMLCanvasElement): void {
+  if (screen !== 'game' || !question || !profileId) return;
+  const prevW = playfieldW;
+  const prevH = playfieldH;
+  resizeCanvas(canvas);
+  const { w, h } = canvasCssSize(canvas);
+  if (bubbles.length > 0 && prevW > 0 && prevH > 0) {
+    rescaleBubblesForViewport(bubbles, prevW, prevH, w, h);
+    bubbleSpawn = mouthOrigin(w, h);
+    answerReserveZones = answerBubbleReserveZones(profileId, w, h);
+  }
+  playfieldW = w;
+  playfieldH = h;
 }
 
 function dotsMarkup(q: Question): string {
@@ -450,7 +471,7 @@ function loop(t: number): void {
   const rect = canvas.getBoundingClientRect();
   const w = rect.width;
   const h = rect.height;
-  updateBubbles(bubbles, dt, w, h, 12, answerReserveZones);
+  updateBubbles(bubbles, dt, w, h, 12, t / 1000);
   updateParticles(particles, dt);
   if (performance.now() < blowUntil) updateZombieDom();
   const ctx = canvas.getContext('2d');
@@ -895,15 +916,9 @@ function bindGame(): void {
   const canvas = app.querySelector<HTMLCanvasElement>('#bubble-canvas')!;
   resizeCanvas(canvas);
   if (question) resetBubblesForQuestion();
-  const tap = (e: MouseEvent | TouchEvent) => {
-    const pt =
-      'touches' in e ? e.changedTouches[0]! : (e as MouseEvent);
-    onBubbleTap(pt.clientX, pt.clientY);
-  };
-  canvas.addEventListener('click', tap);
-  canvas.addEventListener('touchend', (e) => {
-    e.preventDefault();
-    tap(e);
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    onBubbleTap(e.clientX, e.clientY);
   });
 
   app.querySelector('.back-btn')?.addEventListener('click', () => {
@@ -920,10 +935,16 @@ function bindGame(): void {
     if (question) speakQuestion(question.speechText);
   });
   bindWardrobe();
-  window.addEventListener('resize', () => {
-    resizeCanvas(canvas);
-    resetBubblesForQuestion(false);
-  });
+  const onPlayfieldResize = () => handlePlayfieldResize(canvas);
+  if (playfieldResizeHandler) {
+    window.removeEventListener('resize', playfieldResizeHandler);
+    window.visualViewport?.removeEventListener('resize', playfieldResizeHandler);
+    window.visualViewport?.removeEventListener('scroll', playfieldResizeHandler);
+  }
+  playfieldResizeHandler = onPlayfieldResize;
+  window.addEventListener('resize', onPlayfieldResize);
+  window.visualViewport?.addEventListener('resize', onPlayfieldResize);
+  window.visualViewport?.addEventListener('scroll', onPlayfieldResize);
 
   if (new URLSearchParams(location.search).has('qa')) {
     (window as unknown as { __BZB: object }).__BZB = {
@@ -933,6 +954,16 @@ function bindGame(): void {
       get bubbles() {
         return bubbles;
       },
+      getBubblePositions: () =>
+        bubbles.map((b) => ({
+          id: b.id,
+          value: b.value,
+          x: b.x,
+          y: b.y,
+          anchorX: b.anchorX,
+          anchorY: b.anchorY,
+          birth: b.birth,
+        })),
       get profile() {
         return profile;
       },
