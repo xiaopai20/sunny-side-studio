@@ -1,13 +1,20 @@
-/** Decorative moew / Bla Bla Bla bubbles (Youmi only) — always on in play, never spoken. */
+/** Youmi moew / Bla Bla Bla bubbles + paced silly speech (game only). */
 
-let activeTimer = 0;
+import { playMouthBlub } from '../audio/sounds';
+import { cancelYoumiChatterSpeech, speakYoumiChatter } from './speech';
+
+let visualTimer = 0;
+let speakTimeout = 0;
 let activeLeft = true;
+let nextLine: 'moew' | 'bla' = 'moew';
 let resizeHandler: (() => void) | null = null;
+let visibilityHandler: (() => void) | null = null;
+let suppressedFn: (() => boolean) | null = null;
+let speaking = false;
 
 const STROKE = '#58a85c';
 const FILL = '#fffef6';
 
-/** Puffy crayon bubble + tail toward the zombie (viewBox 0 0 170 115). */
 const BUBBLE_LEFT = `M 44,16
   C 24,12 10,28 10,48
   C 10,66 26,82 48,86
@@ -89,6 +96,10 @@ function chatterEl(): HTMLElement | null {
   return document.querySelector('[data-youmi-chatter]');
 }
 
+function dockEl(): HTMLElement | null {
+  return document.getElementById('zombie-dock');
+}
+
 function applyActiveSide(): void {
   const wrap = chatterEl();
   if (!wrap) return;
@@ -96,19 +107,77 @@ function applyActiveSide(): void {
   wrap.classList.toggle('youmi-chatter-active-right', !activeLeft);
 }
 
+function emphasizeSpeakingLine(line: 'moew' | 'bla'): void {
+  const wrap = chatterEl();
+  if (!wrap) return;
+  activeLeft = line === 'moew';
+  applyActiveSide();
+  wrap.classList.toggle('youmi-chatter-speak-moew', line === 'moew');
+  wrap.classList.toggle('youmi-chatter-speak-bla', line === 'bla');
+}
+
+function clearSpeakEmphasis(): void {
+  const wrap = chatterEl();
+  wrap?.classList.remove('youmi-chatter-speak-moew', 'youmi-chatter-speak-bla');
+  dockEl()?.classList.remove('youmi-chatter-talking');
+}
+
+async function runSpeakLine(line: 'moew' | 'bla'): Promise<void> {
+  if (speaking || suppressedFn?.()) return;
+  speaking = true;
+  emphasizeSpeakingLine(line);
+  const dock = dockEl();
+  dock?.classList.add('youmi-chatter-talking');
+  playMouthBlub();
+  try {
+    await speakYoumiChatter(line);
+  } finally {
+    clearSpeakEmphasis();
+    speaking = false;
+  }
+}
+
+function scheduleSpeakLoop(): void {
+  window.clearTimeout(speakTimeout);
+  const wait = 4000 + Math.random() * 2000;
+  speakTimeout = window.setTimeout(async () => {
+    if (document.hidden || suppressedFn?.()) {
+      scheduleSpeakLoop();
+      return;
+    }
+    const line = nextLine;
+    nextLine = line === 'moew' ? 'bla' : 'moew';
+    await runSpeakLine(line);
+    scheduleSpeakLoop();
+  }, wait);
+}
+
+function scheduleVisualPulse(): void {
+  window.clearInterval(visualTimer);
+  visualTimer = window.setInterval(() => {
+    if (suppressedFn?.()) return;
+    activeLeft = !activeLeft;
+    applyActiveSide();
+  }, 1500);
+}
+
 export function syncYoumiChatterDock(suppressed: boolean): void {
-  const dock = document.getElementById('zombie-dock');
+  const dock = dockEl();
   const wrap = chatterEl();
   if (!dock || !wrap) return;
   dock.classList.toggle('youmi-chatter-suppressed', suppressed);
   wrap.classList.toggle('youmi-chatter-hidden', suppressed);
+  if (suppressed) {
+    cancelYoumiChatterSpeech();
+    clearSpeakEmphasis();
+  }
   updateChatterCompact();
   if (!suppressed) applyActiveSide();
 }
 
 function updateChatterCompact(): void {
   const wrap = chatterEl();
-  const dock = document.getElementById('zombie-dock');
+  const dock = dockEl();
   if (!wrap || !dock) return;
   const portrait = window.matchMedia('(orientation: portrait)').matches;
   const tight =
@@ -121,24 +190,39 @@ function updateChatterCompact(): void {
 
 export function startYoumiIdleChatter(suppressed: () => boolean): void {
   stopYoumiIdleChatter();
+  suppressedFn = suppressed;
   activeLeft = true;
+  nextLine = Math.random() < 0.5 ? 'moew' : 'bla';
   applyActiveSide();
   updateChatterCompact();
   resizeHandler = () => updateChatterCompact();
   window.addEventListener('resize', resizeHandler);
-
-  activeTimer = window.setInterval(() => {
-    if (suppressed()) return;
-    activeLeft = !activeLeft;
-    applyActiveSide();
-  }, 1500);
+  visibilityHandler = () => {
+    if (document.hidden) {
+      cancelYoumiChatterSpeech();
+      clearSpeakEmphasis();
+    }
+  };
+  document.addEventListener('visibilitychange', visibilityHandler);
+  scheduleVisualPulse();
+  scheduleSpeakLoop();
 }
 
 export function stopYoumiIdleChatter(): void {
-  window.clearInterval(activeTimer);
-  activeTimer = 0;
+  window.clearInterval(visualTimer);
+  window.clearTimeout(speakTimeout);
+  visualTimer = 0;
+  speakTimeout = 0;
+  suppressedFn = null;
+  speaking = false;
+  cancelYoumiChatterSpeech();
+  clearSpeakEmphasis();
   if (resizeHandler) {
     window.removeEventListener('resize', resizeHandler);
     resizeHandler = null;
+  }
+  if (visibilityHandler) {
+    document.removeEventListener('visibilitychange', visibilityHandler);
+    visibilityHandler = null;
   }
 }

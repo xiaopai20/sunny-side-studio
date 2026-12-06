@@ -99,6 +99,23 @@ export function playCartoonBoing(): void {
 }
 
 /** Cartoon wah-wah slide for dizzy / goofy moments. */
+/** Tiny mouth pop when Youmi chatter speaks. */
+export function playMouthBlub(): void {
+  if (isMuted()) return;
+  const c = ac();
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(520, c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(280, c.currentTime + 0.07);
+  g.gain.setValueAtTime(0.09, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.1);
+  o.connect(g);
+  g.connect(c.destination);
+  o.start();
+  o.stop(c.currentTime + 0.11);
+}
+
 export function playCartoonWah(): void {
   if (isMuted()) return;
   const c = ac();

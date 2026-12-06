@@ -2,6 +2,8 @@ import { isMuted } from '../storage/profile';
 import { setMusicDucked } from '../audio/music';
 
 let duckCount = 0;
+let prioritySpeechUntil = 0;
+let chatterUtterance: SpeechSynthesisUtterance | null = null;
 
 function beginDuck(): void {
   duckCount += 1;
@@ -16,13 +18,43 @@ function endDuck(): void {
 export function cancelSpeech(): void {
   if (!('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
+  chatterUtterance = null;
   duckCount = 0;
   setMusicDucked(false);
+  prioritySpeechUntil = 0;
+}
+
+export function markPrioritySpeech(durationMs = 3200): void {
+  prioritySpeechUntil = performance.now() + durationMs;
+}
+
+export function isPrioritySpeechActive(): boolean {
+  if (performance.now() < prioritySpeechUntil) return true;
+  if (!('speechSynthesis' in window)) return false;
+  return window.speechSynthesis.speaking;
 }
 
 function pickVoice(langPrefix = 'en'): SpeechSynthesisVoice | undefined {
   const voices = window.speechSynthesis.getVoices();
   return voices.find((v) => v.lang.startsWith(langPrefix));
+}
+
+function pickPlayfulVoice(): SpeechSynthesisVoice | undefined {
+  const voices = window.speechSynthesis.getVoices();
+  const prefs = [
+    'Samantha',
+    'Karen',
+    'Moira',
+    'Tessa',
+    'Google UK English Female',
+    'Junior',
+    'Google US English',
+  ];
+  for (const name of prefs) {
+    const v = voices.find((x) => x.name.includes(name));
+    if (v) return v;
+  }
+  return pickVoice();
 }
 
 function speakUtterance(
@@ -35,8 +67,10 @@ function speakUtterance(
       return;
     }
     window.speechSynthesis.cancel();
+    chatterUtterance = null;
     duckCount = 0;
     setMusicDucked(false);
+    markPrioritySpeech(2800);
     beginDuck();
     const u = new SpeechSynthesisUtterance(text);
     u.rate = opts.rate;
@@ -55,6 +89,7 @@ function speakUtterance(
 
 /** Question read-aloud (always available from the 🔈 button). */
 export function speakQuestion(text: string): void {
+  markPrioritySpeech(Math.max(2800, text.length * 55));
   void speakUtterance(text, { rate: 0.92, pitch: 1.05 });
 }
 
@@ -64,7 +99,44 @@ export function speakGoofyLine(
   spokenText?: string,
 ): Promise<void> {
   if (isMuted()) return Promise.resolve();
+  markPrioritySpeech(3200);
   return speakUtterance(spokenText ?? text, { rate: 1.14, pitch: 1.68 });
+}
+
+/** Youmi idle chatter — respects SFX mute; ducks music, does not cancel question speech. */
+export function speakYoumiChatter(line: 'moew' | 'bla'): Promise<void> {
+  if (isMuted() || isPrioritySpeechActive()) return Promise.resolve();
+  const text = line === 'moew' ? 'Meeow!' : 'Bla bla bla!';
+  const rate = 1.02 + Math.random() * 0.14;
+  const pitch = 1.82 + Math.random() * 0.18;
+  return new Promise((resolve) => {
+    if (!('speechSynthesis' in window)) {
+      resolve();
+      return;
+    }
+    beginDuck();
+    const u = new SpeechSynthesisUtterance(text);
+    chatterUtterance = u;
+    u.rate = rate;
+    u.pitch = pitch;
+    const voice = pickPlayfulVoice();
+    if (voice) u.voice = voice;
+    const done = () => {
+      if (chatterUtterance === u) chatterUtterance = null;
+      endDuck();
+      resolve();
+    };
+    u.onend = done;
+    u.onerror = done;
+    window.speechSynthesis.speak(u);
+  });
+}
+
+export function cancelYoumiChatterSpeech(): void {
+  if (!chatterUtterance || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  chatterUtterance = null;
+  endDuck();
 }
 
 export function warmupVoices(): void {
