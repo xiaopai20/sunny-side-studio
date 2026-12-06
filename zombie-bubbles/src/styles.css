@@ -995,6 +995,16 @@ body {
   animation: zombie-wave-right 2.4s ease-in-out 0.35s infinite;
 }
 
+.zombie-char-youmi-spiky.zombie-animate .zombie-arm-left {
+  transform-box: fill-box;
+  transform-origin: -38px 24px;
+}
+
+.zombie-char-youmi-spiky.zombie-animate .zombie-arm-right {
+  transform-box: fill-box;
+  transform-origin: 38px 24px;
+}
+
 .zombie-animate .zombie-arm-scratch {
   animation: none;
 }

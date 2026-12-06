@@ -12,11 +12,11 @@ describe('levelMapMaxStone', () => {
 });
 
 describe('stoneState', () => {
-  it('marks reached levels and next goal', () => {
+  it('marks practice, current sparkle level, and locked', () => {
     expect(stoneState(5, 9)).toBe('replay');
-    expect(stoneState(9, 9)).toBe('unlocked');
-    expect(stoneState(10, 9)).toBe('goal');
-    expect(stoneState(11, 9)).toBe('locked');
+    expect(stoneState(8, 9)).toBe('replay');
+    expect(stoneState(9, 9)).toBe('goal');
+    expect(stoneState(10, 9)).toBe('locked');
   });
 });
 

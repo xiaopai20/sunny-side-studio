@@ -53,7 +53,7 @@ export function renderLevelMapScreen(
       <header class="level-map-header">
         <button class="text-btn level-map-back" type="button">← Home</button>
         <h2>${meta.displayName}'s levels</h2>
-        <p class="level-map-sub">Tap a stone to play. Sparkle is your next level!</p>
+        <p class="level-map-sub">Tap a stone to play. ✨ Sparkle is your level!</p>
       </header>
       <div class="level-map-path" role="list">
         ${stones.join('')}

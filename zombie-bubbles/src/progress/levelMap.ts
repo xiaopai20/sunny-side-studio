@@ -16,8 +16,8 @@ export function stoneState(
   stoneLevel: number,
   highestLevel: number,
 ): LevelStoneState {
-  if (stoneLevel > highestLevel + 1) return 'locked';
-  if (stoneLevel === highestLevel + 1) return 'goal';
+  if (stoneLevel > highestLevel) return 'locked';
+  if (stoneLevel === highestLevel) return 'goal';
   if (stoneLevel < highestLevel) return 'replay';
   return 'unlocked';
 }

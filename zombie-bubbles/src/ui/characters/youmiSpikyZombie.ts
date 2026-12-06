@@ -33,28 +33,33 @@ function spikeHair(): string {
 
 function ear(side: 'left' | 'right'): string {
   const x = side === 'left' ? -48 : 48;
+  const y = 4;
   return `<g class="youmi-ear">
-    <circle cx="${x}" cy="4" r="9" fill="#b8e8b0" stroke="${OUTLINE}" stroke-width="2"/>
-    <line x1="${x - 3}" y1="2" x2="${x + 3}" y2="6" stroke="${OUTLINE}" stroke-width="1.4" stroke-linecap="round"/>
-    <line x1="${x + 3}" y1="2" x2="${x - 3}" y2="6" stroke="${OUTLINE}" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="${x}" cy="${y}" r="9" fill="#b8e8b0" stroke="${OUTLINE}" stroke-width="2"/>
+    <line x1="${x}" y1="${y - 3}" x2="${x}" y2="${y + 3}" stroke="${OUTLINE}" stroke-width="1.4" stroke-linecap="round"/>
+    <line x1="${x - 3}" y1="${y}" x2="${x + 3}" y2="${y}" stroke="${OUTLINE}" stroke-width="1.4" stroke-linecap="round"/>
   </g>`;
 }
 
 function mitten(side: 'left' | 'right'): string {
-  const x = side === 'left' ? -50 : 50;
-  const cls =
-    side === 'left'
-      ? 'zombie-arm zombie-arm-left youmi-hand'
-      : 'zombie-arm zombie-arm-right youmi-hand';
-  const fingers = [-3, -1, 1, 3]
+  const isLeft = side === 'left';
+  const anchorX = isLeft ? -38 : 38;
+  const anchorY = 24;
+  const tilt = isLeft ? -30 : 30;
+  const cls = isLeft
+    ? 'zombie-arm zombie-arm-left youmi-hand'
+    : 'zombie-arm zombie-arm-right youmi-hand';
+  const fingers = [-2, 0, 2]
     .map(
       (dx) =>
-        `<line x1="${x + dx}" y1="18" x2="${x + dx}" y2="24" stroke="${OUTLINE}" stroke-width="1.2" stroke-linecap="round"/>`,
+        `<line x1="${dx}" y1="21" x2="${dx}" y2="27" stroke="${OUTLINE}" stroke-width="1.2" stroke-linecap="round"/>`,
     )
     .join('');
   return `<g class="${cls}">
-    <ellipse cx="${x}" cy="22" rx="11" ry="9" fill="#b8e8b0" stroke="${OUTLINE}" stroke-width="2"/>
-    ${fingers}
+    <g transform="translate(${anchorX} ${anchorY}) rotate(${tilt})">
+      <ellipse cx="0" cy="12" rx="8" ry="12" fill="#b8e8b0" stroke="${OUTLINE}" stroke-width="2"/>
+      ${fingers}
+    </g>
   </g>`;
 }
 
