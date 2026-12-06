@@ -14,7 +14,8 @@ A cute, kid-friendly maths game for **Ellie** and **Youmi**. Teach a friendly ba
 - Wrong answers are gentle (no timer or red X): the zombie does a silly ~1s reaction and may drop one brain piece (never below 0, never a level-down); after two misses the question glows as a hint
 - 10 brain pieces → level up, zombie grows, new hats for the wardrobe
 - Calm looping **background music** (Web Audio, 🎵 toggle) plus synth SFX; **🔊/🔇** mutes pops, silly voice lines, and boings (pink **🔈** still reads the question)
-- Game zombie is a polished SVG based on **Ellie’s** hand-drawn character (`public/assets/zombie/ellie-zombie.png`, credited on the start screen)
+- Each profile has its own zombie character (see `src/ui/characters/registry.ts`): **Ellie** uses her new cute design; **Youmi** uses the classic zombie for now
+- Start screen credits **Ellie’s** latest drawing (`public/assets/zombie/ellie-zombie-cute.png`)
 - Art/sounds centralized in `src/assets/config.ts` and `public/assets/` for easy swaps later
 
 ## Run locally

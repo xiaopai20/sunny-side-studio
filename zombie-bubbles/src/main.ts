@@ -53,7 +53,7 @@ import {
 } from './ui/speech';
 import { brainChunkMarkup } from './ui/brain';
 import { spawnBrainDropFx } from './ui/brainDropFx';
-import { renderZombie } from './ui/zombie';
+import { characterForProfile, renderZombie } from './ui/zombie';
 import {
   pickWrongReaction,
   type WrongReactionId,
@@ -454,7 +454,7 @@ function renderStart(): string {
             const p = getProfile(id);
             return `
             <button class="profile-card" data-profile="${id}" type="button" aria-label="Play as ${m.displayName}">
-              <div class="card-zombie">${renderZombie({ tint: m.zombieTint, hat: p.equippedHat, scale: 0.85, mood: 'happy', scratch: false })}</div>
+              <div class="card-zombie">${renderZombie({ character: characterForProfile(id), tint: m.zombieTint, hat: p.equippedHat, scale: 0.85, mood: 'happy', scratch: false })}</div>
               <span class="profile-name">${m.displayName}</span>
               <span class="profile-sub">${m.subtitle}</span>
               <span class="profile-level">Level ${p.level}</span>
@@ -517,6 +517,7 @@ function renderGame(): string {
         </div>
         <div class="zombie-dock" id="zombie-dock">
           ${renderZombie({
+            character: characterForProfile(id),
             tint: m.zombieTint,
             hat: p.equippedHat,
             scale: zombieScale(p.level),
@@ -565,6 +566,7 @@ function renderCelebrate(): string {
         <p>You helped your zombie grow smarter!</p>
         ${hatLabel ? `<p class="new-hat">New hat: ${escapeHtml(hatLabel)}</p>` : ''}
         <div class="celebrate-zombie">${renderZombie({
+          character: characterForProfile(profileId!),
           tint: m.zombieTint,
           hat: profile!.equippedHat,
           scale: zombieScale(profile!.level),
@@ -714,6 +716,7 @@ function updateZombieDom(): void {
       : 'speech-bubble';
   const speechHtml = `<div class="${speechClass}" id="speech-bubble">${escapeHtml(speechText)}</div>`;
   const zombieHtml = renderZombie({
+    character: characterForProfile(profileId),
     tint: m.zombieTint,
     hat: profile.equippedHat,
     scale: zombieScale(profile.level),

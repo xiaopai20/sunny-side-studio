@@ -10,8 +10,10 @@ export const ASSET_CONFIG = {
     hmm: { type: 'synth' as const, id: 'hmm' },
   },
   zombie: {
-    /** Ellie's original hand-drawn zombie scan (start-screen credit). */
-    designerArt: 'assets/zombie/ellie-zombie.png',
+    /** Ellie's latest cute zombie drawing (start-screen credit). */
+    designerArt: 'assets/zombie/ellie-zombie-cute.png',
+    /** Earlier Ellie drawing kept in repo for reference. */
+    designerArtLegacy: 'assets/zombie/ellie-zombie.png',
   },
   // Future: map hat id -> image path under public/assets/hats/
   hatImages: {} as Record<string, string>,
