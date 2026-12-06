@@ -3,9 +3,11 @@ import type { WrongReactionId } from '../wrongReaction';
 export const CLASSIC_OUTLINE = '#4a8a55';
 export const CUTE_OUTLINE = '#5a9a62';
 
+import type { EquippedCosmetics } from '../../rewards/types';
+
 export interface ZombieRenderOpts {
   tint: string;
-  hat: import('../../assets/config').HatId;
+  equipped: EquippedCosmetics;
   scale: number;
   mood: 'happy' | 'confused' | 'munch' | 'blow';
   scratch: boolean;

@@ -1,5 +1,11 @@
 import { CHARACTERS } from './registry';
-import { hatSvg } from './hats';
+import {
+  bodyFill,
+  bodyPatternDefs,
+  extraSvg,
+  hatSvg,
+  petSvg,
+} from './cosmetics';
 import {
   CLASSIC_OUTLINE,
   figureWrap,
@@ -30,8 +36,17 @@ function handFingers(cx: number, cy: number): string {
 }
 
 export function renderClassicZombie(opts: ZombieRenderOpts): string {
-  const { tint, hat, scale, mood, scratch, animate = true, reaction = null } =
-    opts;
+  const {
+    tint,
+    equipped,
+    scale,
+    mood,
+    scratch,
+    animate = true,
+    reaction = null,
+  } = opts;
+  const bodyPaint = bodyFill(equipped.colour, tint);
+  const patternDefs = bodyPatternDefs(equipped.colour, tint);
   const meta = CHARACTERS.classic;
   const anim = animate ? ' zombie-animate' : '';
   const moodClass = ` zombie-mood-${mood}`;
@@ -106,9 +121,12 @@ export function renderClassicZombie(opts: ZombieRenderOpts): string {
       : '';
 
   const svg = `<svg class="zombie-svg" viewBox="${meta.viewBox}" aria-hidden="true">
+    ${patternDefs}
       <g class="zombie-body-stack">
         ${scratch ? armsScratch : armsUp}
-        <path class="zombie-body" d="M0,-44 C36,-40 50,-8 48,24 C44,56 22,68 0,70 C-22,68 -44,56 -48,24 C-50,-8 -36,-40 0,-44 Z" fill="${tint}" stroke="${OUTLINE}" stroke-width="${OUTLINE_W}" stroke-linejoin="round"/>
+        <path class="zombie-body" d="M0,-44 C36,-40 50,-8 48,24 C44,56 22,68 0,70 C-22,68 -44,56 -48,24 C-50,-8 -36,-40 0,-44 Z" fill="${bodyPaint}" stroke="${OUTLINE}" stroke-width="${OUTLINE_W}" stroke-linejoin="round"/>
+        ${equipped.extra !== 'extra-none' ? extraSvg(equipped.extra) : ''}
+        ${equipped.pet !== 'pet-none' ? petSvg(equipped.pet) : ''}
         ${stitches}
         <g class="zombie-hair-tuft">
           <path d="M0,-44 L0,-58" stroke="${OUTLINE}" stroke-width="2.5" stroke-linecap="round"/>
@@ -131,7 +149,7 @@ export function renderClassicZombie(opts: ZombieRenderOpts): string {
           ${cheeks}
           ${mouthOpen}${mouthBlow}
         </g>
-        <g class="zombie-hat">${hatSvg(hat, meta.hatAnchorY)}</g>
+        <g class="zombie-hat">${equipped.hat !== 'hat-none' ? hatSvg(equipped.hat, meta.hatAnchorY) : ''}</g>
       </g>
     </svg>`;
 

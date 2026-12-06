@@ -2,9 +2,7 @@ import './styles.css';
 import {
   designerArtUrl,
   GAME_CONFIG,
-  HATS,
   PROFILE_META,
-  type HatId,
   type ProfileId,
 } from './assets/config';
 import {
@@ -38,7 +36,14 @@ import {
 } from './game/bubbles';
 import { generateQuestion, type Question } from './questions';
 import {
+  equipReward,
+  lookupReward,
+  type Reward,
+  type RewardCategory,
+} from './rewards';
+import {
   applyBrainPiece,
+  clearRetroNotice,
   getProfile,
   isMusicEnabled,
   isMuted,
@@ -49,6 +54,7 @@ import {
 } from './storage/profile';
 import {
   cancelSpeech,
+  isPrioritySpeechActive,
   speakGoofyLine,
   speakQuestion,
   warmupVoices,
@@ -87,7 +93,9 @@ let bubbleSpawn: SpawnOrigin = { x: 0, y: 0 };
 let scratch = false;
 let speechText = '';
 let speechVisible = false;
-let celebrateHat: HatId | null = null;
+let celebrateReward: Reward | null = null;
+let celebrateWearNew = true;
+let wardrobeTab: RewardCategory = 'hat';
 let raf = 0;
 let lastT = 0;
 let inputLocked = false;
@@ -96,6 +104,7 @@ let wrongDismissAfter = 0;
 let wrongBubbleHitId: number | null = null;
 let wrongEndTimer = 0;
 let answerReserveZones: ReservedZone[] = [];
+let questionChatterQuietUntil = 0;
 
 function canvasCssSize(canvas: HTMLCanvasElement): { w: number; h: number } {
   const rect = canvas.getBoundingClientRect();
@@ -133,7 +142,12 @@ function triggerBlow(): void {
 }
 
 function youmiChatterSuppressed(): boolean {
-  return wrongReaction != null || speechVisible;
+  return (
+    wrongReaction != null ||
+    speechVisible ||
+    isPrioritySpeechActive() ||
+    performance.now() < questionChatterQuietUntil
+  );
 }
 
 function zombieDockInner(zombieHtml: string): string {
@@ -207,19 +221,64 @@ function syncQuestionPanelDom(): void {
   }
 }
 
-function bindHatButtons(): void {
-  app.querySelectorAll('.hat-btn').forEach((btn) => {
+function renderWardrobe(p: ProfileState): string {
+  const tabs: { id: RewardCategory; label: string }[] = [
+    { id: 'hat', label: 'Hats' },
+    { id: 'extra', label: 'Extras' },
+    { id: 'colour', label: 'Colours' },
+    { id: 'pet', label: 'Pets' },
+  ];
+  const items = p.unlocked
+    .map((id) => lookupReward(id))
+    .filter((r): r is Reward => r != null && r.category === wardrobeTab)
+    .sort((a, b) => a.level - b.level || a.label.localeCompare(b.label));
+  const equippedId = p.equipped[wardrobeTab];
+  return `
+    <aside class="wardrobe">
+      <div class="wardrobe-tabs" role="tablist" aria-label="Wardrobe categories">
+        ${tabs
+          .map(
+            (t) =>
+              `<button type="button" class="wardrobe-tab ${wardrobeTab === t.id ? 'on' : ''}" data-tab="${t.id}" role="tab" aria-selected="${wardrobeTab === t.id}">${t.label}</button>`,
+          )
+          .join('')}
+      </div>
+      <div class="wardrobe-items" role="tabpanel">
+        ${items
+          .map(
+            (r) =>
+              `<button type="button" class="wardrobe-item ${equippedId === r.id ? 'on' : ''}" data-reward-id="${r.id}" title="${escapeHtml(r.label)}" aria-label="${escapeHtml(r.label)}"><span class="wardrobe-emoji" aria-hidden="true">${r.emoji}</span></button>`,
+          )
+          .join('')}
+      </div>
+    </aside>`;
+}
+
+function bindWardrobe(): void {
+  app.querySelectorAll('.wardrobe-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      if (!profileId || !profile) return;
+      wardrobeTab = (tab as HTMLElement).dataset.tab as RewardCategory;
+      const aside = app.querySelector('.wardrobe');
+      if (aside) {
+        aside.outerHTML = renderWardrobe(profile);
+        bindWardrobe();
+      }
+    });
+  });
+  app.querySelectorAll('.wardrobe-item').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (!profileId || !profile) return;
-      const hat = (btn as HTMLElement).dataset.hat as HatId;
-      profile = { ...profile, equippedHat: hat };
+      const id = (btn as HTMLElement).dataset.rewardId!;
+      const reward = lookupReward(id);
+      if (!reward) return;
+      profile = { ...profile, equipped: equipReward(profile.equipped, reward) };
       saveProfile(profileId, profile);
-      app.querySelectorAll('.hat-btn').forEach((b) => {
-        b.classList.toggle(
-          'on',
-          (b as HTMLElement).dataset.hat === hat,
-        );
-      });
+      const aside = app.querySelector('.wardrobe');
+      if (aside) {
+        aside.outerHTML = renderWardrobe(profile);
+        bindWardrobe();
+      }
       updateZombieDom();
     });
   });
@@ -266,6 +325,16 @@ function startGame(id: ProfileId): void {
   ensureAudio();
   profileId = id;
   profile = getProfile(id);
+  if (profile.retroNoticePending && profile.retroNoticePending > 0) {
+    const n = profile.retroNoticePending;
+    clearRetroNotice(id);
+    profile = getProfile(id);
+    window.setTimeout(() => {
+      window.alert(
+        `You unlocked ${n} new thing${n === 1 ? '' : 's'}! Open the wardrobe to try them on.`,
+      );
+    }, 400);
+  }
   questionMisses = 0;
   screen = 'game';
   newQuestion();
@@ -281,6 +350,8 @@ function newQuestion(): void {
   mood = 'happy';
   scratch = false;
   speechVisible = false;
+  questionChatterQuietUntil = performance.now() + 2000;
+  syncYoumiChatterDock(youmiChatterSuppressed());
   particles = [];
   const canvas = document.querySelector<HTMLCanvasElement>('#bubble-canvas');
   if (canvas && question) {
@@ -383,7 +454,8 @@ function onBubbleTap(clientX: number, clientY: number): void {
     setTimeout(() => {
       inputLocked = false;
       if (result.leveledUp) {
-        celebrateHat = result.newHat;
+        celebrateReward = result.newReward;
+        celebrateWearNew = true;
         screen = 'celebrate';
         playLevelUp();
         cancelAnimationFrame(raf);
@@ -491,7 +563,7 @@ function renderStart(): string {
             const zombiePreview = renderZombie({
               character: characterForProfile(id),
               tint: m.zombieTint,
-              hat: p.equippedHat,
+              equipped: p.equipped,
               scale: 0.85,
               mood: 'happy',
               scratch: false,
@@ -574,7 +646,7 @@ function renderGame(): string {
             renderZombie({
               character: characterForProfile(id),
               tint: m.zombieTint,
-              hat: p.equippedHat,
+              equipped: p.equipped,
               scale: zombieScale(p.level),
               mood: displayMood(),
               scratch,
@@ -582,53 +654,45 @@ function renderGame(): string {
           )}
           <div class="${speechClass}" id="speech-bubble">${escapeHtml(speechText)}</div>
         </div>
-        <aside class="wardrobe">
-          <p class="wardrobe-title">Hats</p>
-          <div class="hat-row">
-            ${p.hatsUnlocked
-              .map((hid) => {
-                const h = HATS.find((x) => x.id === hid);
-                const on = p.equippedHat === hid;
-                return `<button class="hat-btn ${on ? 'on' : ''}" data-hat="${hid}" type="button" title="${h?.label ?? hid}">${hatEmoji(hid)}</button>`;
-              })
-              .join('')}
-          </div>
-        </aside>
+        ${renderWardrobe(p)}
       </div>
     </div>`;
 }
 
-function hatEmoji(id: HatId): string {
-  const map: Record<string, string> = {
-    none: '👶',
-    bow: '🎀',
-    party: '🎉',
-    flower: '🌸',
-    crown: '👑',
-    wizard: '🧙',
-    star: '⭐',
-  };
-  return map[id] ?? '🎩';
+function celebrateEquipped(): ProfileState['equipped'] {
+  if (!profile || !celebrateReward || !celebrateWearNew) {
+    return profile!.equipped;
+  }
+  return equipReward(profile.equipped, celebrateReward);
 }
 
 function renderCelebrate(): string {
   const m = PROFILE_META[profileId!];
-  const hatLabel =
-    celebrateHat && HATS.find((h) => h.id === celebrateHat)?.label;
+  const reward = celebrateReward;
+  const previewEquipped = celebrateEquipped();
   return `
     <div class="scene celebrate-scene">
-      <div class="celebrate-card">
+      <div class="celebrate-card celebrate-card--reward">
         <h2>Level ${profile!.level}!</h2>
         <p>You helped your zombie grow smarter!</p>
-        ${hatLabel ? `<p class="new-hat">New hat: ${escapeHtml(hatLabel)}</p>` : ''}
+        ${
+          reward
+            ? `<p class="reward-reveal" role="status"><span class="reward-reveal-emoji" aria-hidden="true">${reward.emoji}</span> New: <strong>${escapeHtml(reward.label)}</strong>!</p>`
+            : ''
+        }
         <div class="celebrate-zombie">${renderZombie({
           character: characterForProfile(profileId!),
           tint: m.zombieTint,
-          hat: profile!.equippedHat,
+          equipped: previewEquipped,
           scale: zombieScale(profile!.level),
           mood: 'happy',
           scratch: false,
         })}</div>
+        ${
+          reward
+            ? `<label class="wear-now"><input type="checkbox" class="wear-now-input" ${celebrateWearNew ? 'checked' : ''}/> Wear it now!</label>`
+            : ''
+        }
         <button class="primary-btn continue-btn" type="button">Keep playing!</button>
       </div>
     </div>`;
@@ -679,8 +743,30 @@ function bindAudioToggles(): void {
 }
 
 function bindCelebrate(): void {
+  app.querySelector('.wear-now-input')?.addEventListener('change', (e) => {
+    celebrateWearNew = (e.target as HTMLInputElement).checked;
+    const card = app.querySelector('.celebrate-zombie');
+    if (card && profileId && profile) {
+      const m = PROFILE_META[profileId];
+      card.innerHTML = renderZombie({
+        character: characterForProfile(profileId),
+        tint: m.zombieTint,
+        equipped: celebrateEquipped(),
+        scale: zombieScale(profile.level),
+        mood: 'happy',
+        scratch: false,
+      });
+    }
+  });
   app.querySelector('.continue-btn')?.addEventListener('click', () => {
-    celebrateHat = null;
+    if (celebrateReward && celebrateWearNew && profileId && profile) {
+      profile = {
+        ...profile,
+        equipped: equipReward(profile.equipped, celebrateReward),
+      };
+      saveProfile(profileId, profile);
+    }
+    celebrateReward = null;
     screen = 'game';
     newQuestion();
     render();
@@ -714,7 +800,7 @@ function bindGame(): void {
   app.querySelector('.speaker-btn')?.addEventListener('click', () => {
     if (question) speakQuestion(question.speechText);
   });
-  bindHatButtons();
+  bindWardrobe();
   window.addEventListener('resize', () => {
     resizeCanvas(canvas);
     resetBubblesForQuestion(false);
@@ -780,7 +866,7 @@ function updateZombieDom(): void {
   const zombieHtml = renderZombie({
     character: characterForProfile(profileId),
     tint: m.zombieTint,
-    hat: profile.equippedHat,
+    equipped: profile.equipped,
     scale: zombieScale(profile.level),
     mood: displayMood(),
     scratch,

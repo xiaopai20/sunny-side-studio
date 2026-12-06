@@ -1,5 +1,11 @@
 import { CHARACTERS } from './registry';
-import { hatSvg } from './hats';
+import {
+  bodyFill,
+  bodyPatternDefs,
+  extraSvg,
+  hatSvg,
+  petSvg,
+} from './cosmetics';
 import {
   CUTE_OUTLINE,
   figureWrap,
@@ -51,8 +57,17 @@ function smileWithTeeth(munch: boolean): string {
 }
 
 export function renderEllieCuteZombie(opts: ZombieRenderOpts): string {
-  const { tint, hat, scale, mood, scratch, animate = true, reaction = null } =
-    opts;
+  const {
+    tint,
+    equipped,
+    scale,
+    mood,
+    scratch,
+    animate = true,
+    reaction = null,
+  } = opts;
+  const bodyPaint = bodyFill(equipped.colour, tint);
+  const patternDefs = bodyPatternDefs(equipped.colour, tint);
   const meta = CHARACTERS['ellie-cute'];
   const anim = animate ? ' zombie-animate' : '';
   const moodClass = ` zombie-mood-${mood}`;
@@ -85,6 +100,7 @@ export function renderEllieCuteZombie(opts: ZombieRenderOpts): string {
       : smileWithTeeth(mood === 'munch');
 
   const svg = `<svg class="zombie-svg" viewBox="${meta.viewBox}" aria-hidden="true">
+    ${patternDefs}
     <defs>
       <clipPath id="ellie-face-clip">
         <circle cx="0" cy="6" r="46"/>
@@ -92,7 +108,9 @@ export function renderEllieCuteZombie(opts: ZombieRenderOpts): string {
     </defs>
     <g class="zombie-body-stack">
       ${arms}
-      <circle class="zombie-body" cx="0" cy="6" r="50" fill="${tint}" stroke="${OUTLINE}" stroke-width="2.8"/>
+      <circle class="zombie-body" cx="0" cy="6" r="50" fill="${bodyPaint}" stroke="${OUTLINE}" stroke-width="2.8"/>
+      ${equipped.extra !== 'extra-none' ? extraSvg(equipped.extra) : ''}
+      ${equipped.pet !== 'pet-none' ? petSvg(equipped.pet) : ''}
       <g class="zombie-hair-tuft">
         <line x1="0" y1="-44" x2="0" y2="-58" stroke="${OUTLINE}" stroke-width="2.2" stroke-linecap="round"/>
         <line x1="0" y1="-52" x2="-3" y2="-62" stroke="${OUTLINE}" stroke-width="2.2" stroke-linecap="round"/>
@@ -118,7 +136,7 @@ export function renderEllieCuteZombie(opts: ZombieRenderOpts): string {
         </g>
         ${mouth}
       </g>
-      <g class="zombie-hat">${hatSvg(hat, meta.hatAnchorY)}</g>
+      <g class="zombie-hat">${equipped.hat !== 'hat-none' ? hatSvg(equipped.hat, meta.hatAnchorY) : ''}</g>
     </g>
   </svg>`;
 

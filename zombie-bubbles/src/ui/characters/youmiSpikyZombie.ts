@@ -1,5 +1,11 @@
 import { CHARACTERS } from './registry';
-import { hatSvg } from './hats';
+import {
+  bodyFill,
+  bodyPatternDefs,
+  extraSvg,
+  hatSvg,
+  petSvg,
+} from './cosmetics';
 import { figureWrap, sneezeCloudHtml, type ZombieRenderOpts } from './shared';
 
 const OUTLINE = '#5b9a5e';
@@ -63,8 +69,17 @@ function stickLegs(): string {
 }
 
 export function renderYoumiSpikyZombie(opts: ZombieRenderOpts): string {
-  const { tint, hat, scale, mood, scratch, animate = true, reaction = null } =
-    opts;
+  const {
+    tint,
+    equipped,
+    scale,
+    mood,
+    scratch,
+    animate = true,
+    reaction = null,
+  } = opts;
+  const bodyPaint = bodyFill(equipped.colour, tint);
+  const patternDefs = bodyPatternDefs(equipped.colour, tint);
   const meta = CHARACTERS['youmi-spiky'];
   const anim = animate ? ' zombie-animate' : '';
   const moodClass = ` zombie-mood-${mood}`;
@@ -86,10 +101,13 @@ export function renderYoumiSpikyZombie(opts: ZombieRenderOpts): string {
         : `<path class="zombie-mouth-group youmi-mouth" d="M-17,16 Q-11,21 -5,17 Q1,13 7,17 Q13,21 17,16" fill="none" stroke="${OUTLINE}" stroke-width="2.8" stroke-linecap="round"/>`;
 
   const svg = `<svg class="zombie-svg" viewBox="${meta.viewBox}" aria-hidden="true">
+    ${patternDefs}
     <g class="zombie-body-stack">
       ${mitten('left')}
       ${mitten('right')}
-      <circle class="zombie-body" cx="0" cy="2" r="46" fill="${tint}" stroke="${OUTLINE}" stroke-width="2.8"/>
+      <circle class="zombie-body" cx="0" cy="2" r="46" fill="${bodyPaint}" stroke="${OUTLINE}" stroke-width="2.8"/>
+      ${equipped.extra !== 'extra-none' ? extraSvg(equipped.extra) : ''}
+      ${equipped.pet !== 'pet-none' ? petSvg(equipped.pet) : ''}
       ${ear('left')}
       ${ear('right')}
       <g class="youmi-hair-spikes zombie-hair-tuft">
@@ -109,7 +127,7 @@ export function renderYoumiSpikyZombie(opts: ZombieRenderOpts): string {
         ${mouth}
       </g>
       ${stickLegs()}
-      <g class="zombie-hat">${hatSvg(hat, meta.hatAnchorY)}</g>
+      <g class="zombie-hat">${equipped.hat !== 'hat-none' ? hatSvg(equipped.hat, meta.hatAnchorY) : ''}</g>
     </g>
   </svg>`;
 

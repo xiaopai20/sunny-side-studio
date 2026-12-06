@@ -286,6 +286,29 @@ await page.click('[data-profile="ellie"]');
 await waitGame(page);
 await page.waitForTimeout(500);
 await page.screenshot({ path: path.join(ART, 'wardrobe.png') });
+await page.click('.wardrobe-tab[data-tab="extra"]');
+await page.waitForTimeout(300);
+await page.screenshot({ path: path.join(ART, 'wardrobe-tabs.png') });
+await page.click('.wardrobe-tab[data-tab="hat"]');
+
+// --- Youmi level 9 retroactive unlocks (migration) ---
+await page.evaluate(
+  ([k, root]) => {
+    root.youmi.level = 9;
+    root.youmi.brainPieces = 4;
+    root.youmi.hatsUnlocked = ['none', 'bow', 'party', 'flower', 'crown', 'wizard', 'star'];
+    root.youmi.equippedHat = 'bow';
+    localStorage.setItem(k, JSON.stringify(root));
+  },
+  [STORAGE_KEY, defaultRoot()],
+);
+await page.reload();
+await page.waitForSelector('.start-scene');
+await page.click('[data-profile="youmi"]');
+await waitGame(page);
+await waitYoumiWavyMouth(page);
+await page.waitForSelector('.wardrobe-tabs');
+await page.screenshot({ path: path.join(ART, 'youmi-level-9-wardrobe.png') });
 
 // --- Persistence check ---
 const levelBefore = await page.evaluate((k) => {

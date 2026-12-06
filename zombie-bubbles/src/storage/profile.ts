@@ -1,25 +1,48 @@
+import { GAME_CONFIG, type ProfileId } from '../assets/config';
 import {
-  GAME_CONFIG,
-  HATS,
-  type HatId,
-  type ProfileId,
-} from '../assets/config';
+  defaultEquipped,
+  equipReward,
+  normalizeProfile,
+  rewardForLevel,
+  type EquippedCosmetics,
+  type Reward,
+} from '../rewards';
 
 export interface ProfileState {
   level: number;
   brainPieces: number;
-  hatsUnlocked: HatId[];
-  equippedHat: HatId;
   missStreakOnQuestion: number;
+  unlocked: string[];
+  equipped: EquippedCosmetics;
+  retroNoticePending?: number;
+  rewardsRetroShown?: boolean;
 }
 
 const defaultProfile = (): ProfileState => ({
   level: 1,
   brainPieces: 0,
-  hatsUnlocked: ['none', 'bow'],
-  equippedHat: 'bow',
   missStreakOnQuestion: 0,
+  unlocked: [
+    'hat-none',
+    'hat-bow',
+    'extra-none',
+    'colour-default',
+    'pet-none',
+  ],
+  equipped: defaultEquipped(),
 });
+
+interface LegacyProfile {
+  level?: number;
+  brainPieces?: number;
+  missStreakOnQuestion?: number;
+  hatsUnlocked?: string[];
+  equippedHat?: string;
+  unlocked?: string[];
+  equipped?: EquippedCosmetics;
+  retroNoticePending?: number;
+  rewardsRetroShown?: boolean;
+}
 
 interface SaveRoot {
   ellie: ProfileState;
@@ -28,14 +51,30 @@ interface SaveRoot {
   musicEnabled: boolean;
 }
 
+function normalizeLoaded(p: LegacyProfile): ProfileState {
+  const legacy = {
+    ...defaultProfile(),
+    level: p.level ?? 1,
+    brainPieces: p.brainPieces ?? 0,
+    missStreakOnQuestion: p.missStreakOnQuestion ?? 0,
+    unlocked: p.unlocked ?? [],
+    equipped: p.equipped ?? defaultEquipped(),
+    retroNoticePending: p.retroNoticePending,
+    rewardsRetroShown: p.rewardsRetroShown,
+    hatsUnlocked: p.hatsUnlocked,
+    equippedHat: p.equippedHat,
+  };
+  return normalizeProfile(legacy as ProfileState).state;
+}
+
 function loadRoot(): SaveRoot {
   try {
     const raw = localStorage.getItem(GAME_CONFIG.storageKey);
     if (!raw) return freshRoot();
     const parsed = JSON.parse(raw) as Partial<SaveRoot>;
     return {
-      ellie: { ...defaultProfile(), ...parsed.ellie },
-      youmi: { ...defaultProfile(), ...parsed.youmi },
+      ellie: normalizeLoaded(parsed.ellie ?? {}),
+      youmi: normalizeLoaded(parsed.youmi ?? {}),
       muted: parsed.muted ?? false,
       musicEnabled: parsed.musicEnabled ?? true,
     };
@@ -65,6 +104,12 @@ export function saveProfile(id: ProfileId, state: ProfileState): void {
   persist();
 }
 
+export function clearRetroNotice(id: ProfileId): void {
+  const s = { ...root[id], retroNoticePending: 0, rewardsRetroShown: true };
+  root[id] = s;
+  persist();
+}
+
 export function isMuted(): boolean {
   return root.muted;
 }
@@ -89,31 +134,31 @@ function persist(): void {
 
 export function applyBrainPiece(id: ProfileId): {
   leveledUp: boolean;
-  newHat: HatId | null;
+  newReward: Reward | null;
   state: ProfileState;
 } {
   const s = { ...root[id] };
   s.brainPieces += 1;
   let leveledUp = false;
-  let newHat: HatId | null = null;
+  let newReward: Reward | null = null;
 
   if (s.brainPieces >= GAME_CONFIG.brainsPerLevel) {
     leveledUp = true;
     s.brainPieces = 0;
     s.level += 1;
-    const unlock = HATS.find(
-      (h) => h.unlockLevel === s.level && !s.hatsUnlocked.includes(h.id),
-    );
-    if (unlock) {
-      s.hatsUnlocked = [...s.hatsUnlocked, unlock.id];
-      s.equippedHat = unlock.id;
-      newHat = unlock.id;
+    const reward = rewardForLevel(s.level);
+    if (reward) {
+      if (!s.unlocked.includes(reward.id)) {
+        s.unlocked = [...s.unlocked, reward.id];
+      }
+      s.equipped = equipReward(s.equipped, reward);
+      newReward = reward;
     }
   }
 
   root[id] = s;
   persist();
-  return { leveledUp, newHat, state: s };
+  return { leveledUp, newReward, state: s };
 }
 
 export function loseBrainPiece(id: ProfileId): {
