@@ -178,3 +178,15 @@ export function loseBrainPiece(id: ProfileId): {
 export function zombieScale(level: number): number {
   return Math.min(1.75, 1.55 + (level - 1) * 0.03);
 }
+
+/** Parent override: set saved highest level (also clears brains for that step). */
+export function setProfileProgressLevel(
+  id: ProfileId,
+  level: number,
+): ProfileState {
+  const clamped = Math.max(1, Math.min(99, Math.floor(level)));
+  const s = { ...root[id], level: clamped, brainPieces: 0 };
+  root[id] = s;
+  persist();
+  return { ...s };
+}
