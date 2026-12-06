@@ -37,6 +37,15 @@ async function waitBzb(page) {
   await page.waitForFunction(() => window.__BZB?.question);
 }
 
+async function waitYoumiWavyMouth(page) {
+  await page.waitForFunction(() => {
+    const dock = document.querySelector('.zombie-dock');
+    if (!dock || dock.classList.contains('blowing')) return false;
+    return !!dock.querySelector('.youmi-mouth');
+  });
+  await page.waitForTimeout(250);
+}
+
 async function assertNoUiOverlap(page, label) {
   const overlaps = await page.evaluate(() => {
     const pick = (sel) => {
@@ -135,7 +144,7 @@ await waitGame(page);
 await page.waitForSelector('.dots-row');
 await page.waitForTimeout(500);
 await page.setViewportSize({ width: 1024, height: 768 });
-await page.waitForTimeout(800);
+await waitYoumiWavyMouth(page);
 await page.screenshot({ path: path.join(ART, 'youmi-landscape.png') });
 await assertNoUiOverlap(page, 'youmi-landscape-1024x768');
 await waitBzb(page);
@@ -295,7 +304,7 @@ if (!levelCard?.includes(String(levelBefore))) {
 await page.setViewportSize({ width: 768, height: 1024 });
 await page.click('[data-profile="youmi"]');
 await waitGame(page);
-await page.waitForTimeout(1400);
+await waitYoumiWavyMouth(page);
 await page.screenshot({ path: path.join(ART, 'youmi-portrait.png') });
 await assertNoUiOverlap(page, 'youmi-portrait-768x1024');
 

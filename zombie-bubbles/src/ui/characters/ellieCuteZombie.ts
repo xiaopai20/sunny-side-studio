@@ -15,7 +15,7 @@ const CHEEK_FILL = '#f2a4b2';
 /** Solid blush with a faint crayon spiral on top (Ellie's drawing). */
 function spiralCheek(cx: number, cy: number, mirror = 1): string {
   return `<g class="zombie-cheek-spiral" transform="translate(${cx},${cy}) scale(${mirror},1)">
-    <ellipse cx="0" cy="0" rx="11.5" ry="10.5" fill="${CHEEK_FILL}" opacity="0.95"/>
+    <ellipse cx="0" cy="0" rx="10" ry="9" fill="${CHEEK_FILL}" opacity="0.95"/>
     <path d="M 7,10
       C 12,9 13,4 9,1
       C 5,-2 -1,1 0,5
@@ -85,6 +85,11 @@ export function renderEllieCuteZombie(opts: ZombieRenderOpts): string {
       : smileWithTeeth(mood === 'munch');
 
   const svg = `<svg class="zombie-svg" viewBox="${meta.viewBox}" aria-hidden="true">
+    <defs>
+      <clipPath id="ellie-face-clip">
+        <circle cx="0" cy="6" r="46"/>
+      </clipPath>
+    </defs>
     <g class="zombie-body-stack">
       ${arms}
       <circle class="zombie-body" cx="0" cy="6" r="50" fill="${tint}" stroke="${OUTLINE}" stroke-width="2.8"/>
@@ -95,8 +100,10 @@ export function renderEllieCuteZombie(opts: ZombieRenderOpts): string {
         <path d="M-34,-42 Q-42,-52 -24,-50" fill="none" stroke="${OUTLINE}" stroke-width="2" stroke-linecap="round"/>
       </g>
       <g class="zombie-face" transform="translate(0,${eyeYOffset})">
-        ${spiralCheek(-44, 20, 1)}
-        ${spiralCheek(44, 20, -1)}
+        <g clip-path="url(#ellie-face-clip)">
+          ${spiralCheek(-39, 20, 1)}
+          ${spiralCheek(39, 20, -1)}
+        </g>
         <g class="zombie-eye zombie-eye-left">
           <ellipse cx="-22" cy="2" rx="13" ry="17" fill="white" stroke="${OUTLINE}" stroke-width="2"/>
           ${lashes('left', -22, 2)}

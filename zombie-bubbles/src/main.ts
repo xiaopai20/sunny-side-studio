@@ -122,11 +122,14 @@ function musicToggleLabel(on: boolean): string {
 }
 
 function triggerBlow(): void {
-  blowUntil = performance.now() + 800;
+  const ms = 520;
+  blowUntil = performance.now() + ms;
   syncZombieDockClasses();
+  updateZombieDom();
   window.setTimeout(() => {
     syncZombieDockClasses();
-  }, 800);
+    updateZombieDom();
+  }, ms + 30);
 }
 
 function youmiChatterSuppressed(): boolean {
