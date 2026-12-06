@@ -13,7 +13,7 @@ A cute, kid-friendly maths game for **Ellie** and **Youmi**. Teach a friendly ba
 - **Ellie:** add/subtract within 100, ×2/×5/×10, missing-number puzzles
 - Wrong answers are gentle (no timer or red X): the zombie does a silly ~1s reaction and may drop one brain piece (never below 0, never a level-down); after two misses the question glows as a hint
 - 10 brain pieces → level up, zombie grows, new hats for the wardrobe
-- Web Audio synth SFX + mute toggle
+- Web Audio synth SFX (pops, yum, boings — **no background music**) + top-right mute for those effects; the pink **🔈** on the question reads it aloud
 - Game zombie is a polished SVG based on **Ellie’s** hand-drawn character (`public/assets/zombie/ellie-zombie.png`, credited on the start screen)
 - Art/sounds centralized in `src/assets/config.ts` and `public/assets/` for easy swaps later
 
