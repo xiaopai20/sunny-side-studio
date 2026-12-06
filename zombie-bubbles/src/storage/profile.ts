@@ -104,6 +104,20 @@ export function applyBrainPiece(id: ProfileId): {
   return { leveledUp, newHat, state: s };
 }
 
+export function loseBrainPiece(id: ProfileId): {
+  lost: boolean;
+  state: ProfileState;
+} {
+  const s = { ...root[id] };
+  if (s.brainPieces <= 0) {
+    return { lost: false, state: s };
+  }
+  s.brainPieces -= 1;
+  root[id] = s;
+  persist();
+  return { lost: true, state: s };
+}
+
 export function zombieScale(level: number): number {
   return Math.min(1.75, 1.55 + (level - 1) * 0.03);
 }

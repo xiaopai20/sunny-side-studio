@@ -36,6 +36,51 @@ async function waitBzb(page) {
   await page.waitForFunction(() => window.__BZB?.question);
 }
 
+async function assertNoUiOverlap(page, label) {
+  const overlaps = await page.evaluate(() => {
+    const pick = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return null;
+      return { sel, left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    };
+    const overlapsPair = (a, b, gap = 4) => {
+      const separate =
+        a.right + gap < b.left ||
+        a.left - gap > b.right ||
+        a.bottom + gap < b.top ||
+        a.top - gap > b.bottom;
+      return !separate;
+    };
+    const mustSeparate = [
+      ['.brain-meter', '#question-panel'],
+      ['#question-panel', '.wardrobe'],
+      ['#zombie-dock .zombie-figure', '.wardrobe'],
+    ];
+    const hits = [];
+    for (const [selA, selB] of mustSeparate) {
+      const a = pick(selA);
+      const b = pick(selB);
+      if (a && b && overlapsPair(a, b)) hits.push([selA, selB]);
+    }
+  const q = pick('#question-panel');
+  const dots = document.querySelector('.dots-row');
+  if (q && dots) {
+    const d = dots.getBoundingClientRect();
+    const brain = pick('.brain-meter');
+    if (brain && overlapsPair(brain, { sel: '.dots-row', left: d.left, right: d.right, top: d.top, bottom: d.bottom })) {
+      hits.push(['.brain-meter', '.dots-row']);
+    }
+  }
+    return hits;
+  });
+  if (overlaps.length) {
+    console.error('UI overlap', label, overlaps);
+    process.exitCode = 1;
+  }
+}
+
 await mkdir(ART, { recursive: true });
 
 async function checkYoumiChoices(page) {
@@ -88,7 +133,9 @@ await page.click('[data-profile="youmi"]');
 await waitGame(page);
 await page.waitForSelector('.dots-row');
 await page.waitForTimeout(500);
-await page.screenshot({ path: path.join(ART, 'youmi-dots-gameplay.png') });
+await page.setViewportSize({ width: 1024, height: 768 });
+await page.screenshot({ path: path.join(ART, 'youmi-landscape.png') });
+await assertNoUiOverlap(page, 'youmi-landscape-1024x768');
 await waitBzb(page);
 await page.evaluate(() => window.__BZB.tapCorrect());
 await page.waitForTimeout(1000);
@@ -99,8 +146,67 @@ await page.waitForSelector('.start-scene');
 await page.click('[data-profile="ellie"]');
 await waitGame(page);
 await page.waitForTimeout(600);
-await page.screenshot({ path: path.join(ART, 'ellie-gameplay.png') });
+await page.setViewportSize({ width: 1024, height: 768 });
+await page.screenshot({ path: path.join(ART, 'ellie-landscape.png') });
+await assertNoUiOverlap(page, 'ellie-landscape-1024x768');
 await waitBzb(page);
+await page.evaluate(
+  ([k, root]) => {
+    root.ellie.brainPieces = 3;
+    root.ellie.level = 2;
+    localStorage.setItem(k, JSON.stringify(root));
+  },
+  [STORAGE_KEY, defaultRoot()],
+);
+await page.reload();
+await page.waitForSelector('.start-scene');
+await page.click('[data-profile="ellie"]');
+await waitGame(page);
+await waitBzb(page);
+const beforeWrong = await page.evaluate(() => ({
+  brains: window.__BZB.profile.brainPieces,
+  level: window.__BZB.profile.level,
+  q: window.__BZB.question.prompt,
+}));
+await page.evaluate(() => window.__BZB.tapWrong());
+await page.waitForTimeout(1100);
+const afterWrong = await page.evaluate(() => ({
+  brains: window.__BZB.profile.brainPieces,
+  level: window.__BZB.profile.level,
+  q: window.__BZB.question.prompt,
+}));
+if (afterWrong.brains !== beforeWrong.brains - 1) {
+  console.error('Wrong tap should lose 1 brain', beforeWrong, afterWrong);
+  process.exitCode = 1;
+}
+if (afterWrong.level !== beforeWrong.level) {
+  console.error('Wrong tap must not drop level', beforeWrong, afterWrong);
+  process.exitCode = 1;
+}
+if (afterWrong.q !== beforeWrong.q) {
+  console.error('Wrong tap should keep same question', beforeWrong.q, afterWrong.q);
+  process.exitCode = 1;
+}
+const levelKeep = beforeWrong.level;
+await page.evaluate(
+  ([k, root, lvl]) => {
+    root.ellie.brainPieces = 0;
+    root.ellie.level = lvl;
+    localStorage.setItem(k, JSON.stringify(root));
+  },
+  [STORAGE_KEY, defaultRoot(), levelKeep],
+);
+await page.reload();
+await page.click('[data-profile="ellie"]');
+await waitGame(page);
+await waitBzb(page);
+await page.evaluate(() => window.__BZB.tapWrong());
+await page.waitForTimeout(1100);
+const atZero = await page.evaluate(() => window.__BZB.profile.brainPieces);
+if (atZero !== 0) {
+  console.error('Brains should not go below 0', atZero);
+  process.exitCode = 1;
+}
 await page.evaluate(() => window.__BZB.tapWrong());
 await page.waitForTimeout(400);
 await page.evaluate(() => window.__BZB.tapWrong());
@@ -125,7 +231,7 @@ await waitBzb(page);
 await page.evaluate(() => window.__BZB.tapCorrect());
 await page.waitForSelector('.celebrate-scene', { timeout: 5000 });
 await page.waitForTimeout(500);
-await page.screenshot({ path: path.join(ART, 'level-up-celebration.png') });
+await page.screenshot({ path: path.join(ART, 'level-up.png') });
 await page.click('.continue-btn');
 await waitGame(page);
 await page.waitForTimeout(400);
@@ -165,18 +271,23 @@ await page.setViewportSize({ width: 768, height: 1024 });
 await page.click('[data-profile="youmi"]');
 await waitGame(page);
 await page.waitForTimeout(1400);
-await page.screenshot({ path: path.join(ART, 'ipad-portrait-youmi.png') });
+await page.screenshot({ path: path.join(ART, 'youmi-portrait.png') });
+await assertNoUiOverlap(page, 'youmi-portrait-768x1024');
 
 // --- Extra viewports smoke ---
 for (const [w, h] of [
   [1024, 768],
   [1440, 900],
+  [768, 1024],
+  [390, 844],
 ]) {
   await page.setViewportSize({ width: w, height: h });
   await page.goto(BASE);
   await page.click('[data-profile="ellie"]');
   await waitGame(page);
   await waitBzb(page);
+  await page.waitForTimeout(w <= 420 ? 1200 : 400);
+  await assertNoUiOverlap(page, `ellie-${w}x${h}`);
   const bounds = await page.evaluate(() => {
     const canvas = document.getElementById('bubble-canvas');
     const r = canvas.getBoundingClientRect();
