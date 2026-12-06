@@ -18,6 +18,8 @@ A cute, kid-friendly maths game for **Ellie** and **Youmi**. Teach a friendly ba
 
 ## Run locally
 
+From this folder (`zombie-bubbles/`):
+
 ```bash
 npm install
 npm run dev
@@ -25,16 +27,18 @@ npm run dev
 
 Open the URL Vite prints (usually http://localhost:5173).
 
-Production build + preview:
+Production build + preview (matches GitHub Pages base path):
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Deploy (static hosting)
+**Live on GitHub Pages:** [https://xiaopai20.github.io/sunny-side-studio/zombie-bubbles/](https://xiaopai20.github.io/sunny-side-studio/zombie-bubbles/) — deployed from the [Sunny Side Studio](https://github.com/xiaopai20/sunny-side-studio) monorepo on push to `main`.
 
-Build output is in `dist/`. Any static host works.
+## Deploy (standalone static hosting)
+
+Build output is in `dist/`. For hosts other than GitHub Pages, set `base` in `vite.config.ts` to match your URL prefix (or `./` for a dedicated domain).
 
 ### Vercel
 
