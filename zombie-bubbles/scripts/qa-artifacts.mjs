@@ -135,6 +135,8 @@ await waitGame(page);
 await page.waitForSelector('.dots-row');
 await page.waitForTimeout(500);
 await page.setViewportSize({ width: 1024, height: 768 });
+await page.evaluate(() => window.__BZB?.forceYoumiIdleChatter('left'));
+await page.waitForTimeout(450);
 await page.screenshot({ path: path.join(ART, 'youmi-landscape.png') });
 await assertNoUiOverlap(page, 'youmi-landscape-1024x768');
 await waitBzb(page);
@@ -166,6 +168,9 @@ await waitGame(page);
 await page.waitForTimeout(600);
 await page.setViewportSize({ width: 1024, height: 768 });
 await page.screenshot({ path: path.join(ART, 'ellie-landscape.png') });
+await page.locator('.zombie-char-ellie-cute').screenshot({
+  path: path.join(ART, 'ellie-landscape-face.png'),
+});
 await assertNoUiOverlap(page, 'ellie-landscape-1024x768');
 await waitBzb(page);
 await page.evaluate(

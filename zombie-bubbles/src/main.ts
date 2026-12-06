@@ -59,6 +59,14 @@ import {
   pickWrongReaction,
   type WrongReactionId,
 } from './ui/wrongReaction';
+import {
+  forceYoumiIdleChatter,
+  startYoumiIdleChatter,
+  stopYoumiIdleChatter,
+  syncYoumiChatterDock,
+  youmiChatterCardMarkup,
+  youmiChatterGameMarkup,
+} from './ui/youmiIdleChatter';
 
 type Screen = 'start' | 'game' | 'celebrate';
 
@@ -119,6 +127,17 @@ function triggerBlow(): void {
   }, 800);
 }
 
+function youmiChatterSuppressed(): boolean {
+  return wrongReaction != null || speechVisible;
+}
+
+function zombieDockInner(zombieHtml: string): string {
+  if (profileId !== 'youmi' || screen !== 'game') {
+    return zombieHtml;
+  }
+  return `<div class="zombie-dock-layout">${youmiChatterGameMarkup()}${zombieHtml}</div>`;
+}
+
 function syncZombieDockClasses(): void {
   const dock = document.getElementById('zombie-dock');
   if (!dock) return;
@@ -136,6 +155,7 @@ function syncZombieDockClasses(): void {
     dock.classList.toggle(`reaction-${id}`, wrongReaction === id);
   }
   dock.classList.toggle('wrong-reaction-active', wrongReaction != null);
+  syncYoumiChatterDock(youmiChatterSuppressed());
 }
 
 function resetBubblesForQuestion(animate = true): void {
@@ -417,6 +437,9 @@ function hideSpeechLater(): void {
 
 function render(): void {
   cancelAnimationFrame(raf);
+  if (screen !== 'game' || profileId !== 'youmi') {
+    stopYoumiIdleChatter();
+  }
   if (screen === 'start') {
     app.innerHTML = renderStart();
     bindStart();
@@ -457,9 +480,21 @@ function renderStart(): string {
           .map((id) => {
             const m = PROFILE_META[id];
             const p = getProfile(id);
+            const zombiePreview = renderZombie({
+              character: characterForProfile(id),
+              tint: m.zombieTint,
+              hat: p.equippedHat,
+              scale: 0.85,
+              mood: 'happy',
+              scratch: false,
+            });
+            const cardZombie =
+              id === 'youmi'
+                ? `<div class="card-zombie card-zombie--youmi">${youmiChatterCardMarkup()}${zombiePreview}</div>`
+                : `<div class="card-zombie">${zombiePreview}</div>`;
             return `
             <button class="profile-card" data-profile="${id}" type="button" aria-label="Play as ${m.displayName}">
-              <div class="card-zombie">${renderZombie({ character: characterForProfile(id), tint: m.zombieTint, hat: p.equippedHat, scale: 0.85, mood: 'happy', scratch: false })}</div>
+              ${cardZombie}
               <span class="profile-name">${m.displayName}</span>
               <span class="profile-sub">${m.subtitle}</span>
               <span class="profile-level">Level ${p.level}</span>
@@ -527,14 +562,16 @@ function renderGame(): string {
           <canvas id="bubble-canvas" class="bubble-canvas"></canvas>
         </div>
         <div class="zombie-dock" id="zombie-dock">
-          ${renderZombie({
-            character: characterForProfile(id),
-            tint: m.zombieTint,
-            hat: p.equippedHat,
-            scale: zombieScale(p.level),
-            mood: displayMood(),
-            scratch,
-          })}
+          ${zombieDockInner(
+            renderZombie({
+              character: characterForProfile(id),
+              tint: m.zombieTint,
+              hat: p.equippedHat,
+              scale: zombieScale(p.level),
+              mood: displayMood(),
+              scratch,
+            }),
+          )}
           <div class="${speechClass}" id="speech-bubble">${escapeHtml(speechText)}</div>
         </div>
         <aside class="wardrobe">
@@ -660,6 +697,7 @@ function bindGame(): void {
 
   app.querySelector('.back-btn')?.addEventListener('click', () => {
     cancelAnimationFrame(raf);
+    stopYoumiIdleChatter();
     screen = 'start';
     profileId = null;
     render();
@@ -701,7 +739,13 @@ function bindGame(): void {
         const r = canvas.getBoundingClientRect();
         onBubbleTap(r.left + b.x, r.top + b.y);
       },
+      forceYoumiIdleChatter,
     };
+  }
+
+  if (profileId === 'youmi') {
+    syncYoumiChatterDock(youmiChatterSuppressed());
+    startYoumiIdleChatter(() => youmiChatterSuppressed());
   }
 }
 
@@ -735,7 +779,7 @@ function updateZombieDom(): void {
     scratch,
     reaction: wrongReaction,
   });
-  dock.innerHTML = `${zombieHtml}${speechHtml}`;
+  dock.innerHTML = `${zombieDockInner(zombieHtml)}${speechHtml}`;
   syncZombieDockClasses();
 }
 

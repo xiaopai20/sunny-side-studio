@@ -9,11 +9,17 @@ import {
 
 const OUTLINE = CUTE_OUTLINE;
 const SKIN_DARK = '#a8ddb8';
+const CHEEK_SPIRAL = '#d07080';
 
-function spiralCheek(cx: number, cy: number): string {
-  return `<g class="zombie-cheek-spiral" transform="translate(${cx},${cy})">
-    <path d="M0,0 C3,1 4,5 0,8 C-4,10 -3,14 1,16" fill="none" stroke="#e8909f" stroke-width="2" stroke-linecap="round"/>
-    <path d="M1,4 C2.5,5 2.5,7 1,8" fill="none" stroke="#f0a8b4" stroke-width="1.3" stroke-linecap="round"/>
+/** Hand-drawn curl like Ellie's crayon spirals on the cheeks. */
+function spiralCheek(cx: number, cy: number, mirror = 1): string {
+  return `<g class="zombie-cheek-spiral" transform="translate(${cx},${cy}) scale(${mirror},1)">
+    <path d="M 8,12
+      C 14,11 15,5 11,2
+      C 7,-1 0,1 0,5
+      C 0,9 6,11 9,9
+      C 11,8 10,6 8,6
+      C 7,6 6.5,7 7,8" fill="none" stroke="${CHEEK_SPIRAL}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
   </g>`;
 }
 
@@ -32,21 +38,14 @@ function lashes(side: 'left' | 'right', cx: number, cy: number): string {
     .join('');
 }
 
-function tinyStitch(cx: number, cy: number): string {
-  return `<g class="zombie-stitch" transform="translate(${cx},${cy})">
-    <line x1="-5" y1="0" x2="5" y2="0" stroke="${OUTLINE}" stroke-width="1.6" stroke-linecap="round"/>
-    <line x1="-2" y1="-2.5" x2="-2" y2="2.5" stroke="#6eaf72" stroke-width="1.1" stroke-linecap="round"/>
-    <line x1="2" y1="-2.5" x2="2" y2="2.5" stroke="#6eaf72" stroke-width="1.1" stroke-linecap="round"/>
-  </g>`;
-}
-
 function smileWithTeeth(munch: boolean): string {
   const open = munch ? 8 : 0;
+  const y = 30 + open;
   return `<g class="zombie-mouth-group">
     <path class="zombie-smile" d="M-24,${34 + open} Q0,${48 + open * 2} 24,${34 + open}" fill="none" stroke="${OUTLINE}" stroke-width="2.8" stroke-linecap="round"/>
-    <rect x="-14" y="${30 + open}" width="6" height="9" rx="1.5" fill="white" stroke="${OUTLINE}" stroke-width="1.2" transform="rotate(-12,-11,34)"/>
-    <rect x="-4" y="${30 + open}" width="5" height="8" rx="1" fill="white" stroke="${OUTLINE}" stroke-width="1.2"/>
-    <rect x="6" y="${30 + open}" width="6" height="9" rx="1.5" fill="white" stroke="${OUTLINE}" stroke-width="1.2" transform="rotate(10,9,34)"/>
+    <rect x="-16" y="${y}" width="5" height="8" rx="1.2" fill="white" stroke="${OUTLINE}" stroke-width="1.2" transform="rotate(-14,-13.5,${y + 4})"/>
+    <rect x="-8" y="${y + 1}" width="5" height="7" rx="1" fill="white" stroke="${OUTLINE}" stroke-width="1.2" transform="rotate(-6,-5.5,${y + 4})"/>
+    <rect x="2" y="${y + 1}" width="5" height="8" rx="1.2" fill="white" stroke="${OUTLINE}" stroke-width="1.2"/>
   </g>`;
 }
 
@@ -70,14 +69,7 @@ export function renderEllieCuteZombie(opts: ZombieRenderOpts): string {
         <path d="M-46,14 Q-52,26 -48,36" fill="none" stroke="${tint}" stroke-width="7" stroke-linecap="round"/>
         <path d="M-46,14 Q-52,26 -48,36" fill="none" stroke="${OUTLINE}" stroke-width="2" stroke-linecap="round"/>
       </g>`
-    : `<g class="zombie-arm zombie-arm-left">
-        <path d="M-48,12 Q-54,-2 -50,-18" fill="none" stroke="${tint}" stroke-width="7" stroke-linecap="round"/>
-        <path d="M-48,12 Q-54,-2 -50,-18" fill="none" stroke="${OUTLINE}" stroke-width="2" stroke-linecap="round"/>
-      </g>
-      <g class="zombie-arm zombie-arm-right">
-        <path d="M48,12 Q54,-2 50,-18" fill="none" stroke="${tint}" stroke-width="7" stroke-linecap="round"/>
-        <path d="M48,12 Q54,-2 50,-18" fill="none" stroke="${OUTLINE}" stroke-width="2" stroke-linecap="round"/>
-      </g>`;
+    : '';
 
   const mouthBlow =
     mood === 'blow'
@@ -95,27 +87,25 @@ export function renderEllieCuteZombie(opts: ZombieRenderOpts): string {
     <g class="zombie-body-stack">
       ${arms}
       <circle class="zombie-body" cx="0" cy="6" r="50" fill="${tint}" stroke="${OUTLINE}" stroke-width="2.8"/>
-      ${tinyStitch(30, 22)}
       <g class="zombie-hair-tuft">
-        <path d="M0,-48 L-4,-60" stroke="${OUTLINE}" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M0,-48 L4,-60" stroke="${OUTLINE}" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="0" y1="-44" x2="0" y2="-58" stroke="${OUTLINE}" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="0" y1="-52" x2="-3" y2="-62" stroke="${OUTLINE}" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="0" y1="-52" x2="3" y2="-62" stroke="${OUTLINE}" stroke-width="2.2" stroke-linecap="round"/>
         <path d="M-34,-42 Q-42,-52 -24,-50" fill="none" stroke="${OUTLINE}" stroke-width="2" stroke-linecap="round"/>
       </g>
       <g class="zombie-face" transform="translate(0,${eyeYOffset})">
-        ${spiralCheek(-34, 22)}
-        ${spiralCheek(34, 22)}
+        ${spiralCheek(-32, 18, 1)}
+        ${spiralCheek(32, 18, -1)}
         <g class="zombie-eye zombie-eye-left">
           <ellipse cx="-22" cy="2" rx="13" ry="17" fill="white" stroke="${OUTLINE}" stroke-width="2"/>
           ${lashes('left', -22, 2)}
-          <ellipse class="zombie-pupil zombie-pupil-left" cx="${leftPupilX}" cy="${leftPupilY}" rx="5" ry="6.5" fill="#2d3e32"/>
-          <circle cx="-19" cy="0" r="2" fill="white" opacity="0.85"/>
+          <ellipse class="zombie-pupil zombie-pupil-left" cx="${leftPupilX}" cy="${leftPupilY}" rx="4.5" ry="5.5" fill="#2d3e32"/>
           <ellipse class="zombie-eyelid" cx="-22" cy="2" rx="13" ry="17" fill="${tint}"/>
         </g>
         <g class="zombie-eye zombie-eye-right">
           <ellipse cx="22" cy="3" rx="13" ry="17" fill="white" stroke="${OUTLINE}" stroke-width="2"/>
           ${lashes('right', 22, 3)}
-          <ellipse class="zombie-pupil zombie-pupil-right" cx="${rightPupilX}" cy="${rightPupilY}" rx="5" ry="6.5" fill="#2d3e32"/>
-          <circle cx="25" cy="1" r="2" fill="white" opacity="0.85"/>
+          <ellipse class="zombie-pupil zombie-pupil-right" cx="${rightPupilX}" cy="${rightPupilY}" rx="4.5" ry="5.5" fill="#2d3e32"/>
           <ellipse class="zombie-eyelid" cx="22" cy="3" rx="13" ry="17" fill="${tint}"/>
         </g>
         ${mouth}

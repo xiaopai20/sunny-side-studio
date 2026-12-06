@@ -122,6 +122,158 @@ body {
   align-items: flex-end;
   justify-content: center;
   overflow: visible;
+  position: relative;
+}
+
+.card-zombie--youmi {
+  width: 100%;
+}
+
+.youmi-card-chatter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.youmi-chatter-bubble--card {
+  position: absolute;
+  top: 18%;
+  font-size: 0.52rem;
+  padding: 0.22rem 0.42rem;
+  max-width: 4.2rem;
+  opacity: 0.95;
+  transform: scale(1);
+}
+
+.youmi-chatter-bubble--card.youmi-chatter-bubble--left {
+  left: 2%;
+}
+
+.youmi-chatter-bubble--card.youmi-chatter-bubble--right {
+  right: 2%;
+}
+
+.zombie-dock-layout {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  width: min(100%, 420px);
+  min-width: 0;
+}
+
+.youmi-side-chatter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.youmi-chatter-slot {
+  position: absolute;
+  bottom: 42%;
+  width: min(32vw, 118px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.youmi-chatter-slot--left {
+  left: 0;
+  justify-content: flex-start;
+}
+
+.youmi-chatter-slot--right {
+  right: 0;
+  justify-content: flex-end;
+}
+
+.youmi-chatter-bubble {
+  font-family: 'Fredoka', 'Comic Sans MS', 'Trebuchet MS', cursive;
+  font-size: clamp(0.62rem, 2.1vw, 0.82rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #2d4a30;
+  text-align: center;
+  padding: 0.35rem 0.55rem;
+  background: rgba(255, 255, 252, 0.94);
+  border: 2.5px solid #6eaf72;
+  border-radius: 14px 16px 14px 18px;
+  box-shadow: 0 3px 10px rgba(60, 100, 65, 0.14);
+  opacity: 0;
+  transform: scale(0.55);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+  max-width: min(30vw, 110px);
+}
+
+.youmi-chatter-slot--left .youmi-chatter-bubble::after,
+.youmi-chatter-slot--right .youmi-chatter-bubble::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+
+.youmi-chatter-slot--left .youmi-chatter-bubble {
+  position: relative;
+  margin-left: 0.1rem;
+}
+
+.youmi-chatter-slot--left .youmi-chatter-bubble::after {
+  right: -6px;
+  bottom: 8px;
+  border-width: 6px 0 6px 9px;
+  border-color: transparent transparent transparent #6eaf72;
+}
+
+.youmi-chatter-slot--right .youmi-chatter-bubble {
+  position: relative;
+  margin-right: 0.1rem;
+}
+
+.youmi-chatter-slot--right .youmi-chatter-bubble::after {
+  left: -6px;
+  bottom: 10px;
+  border-width: 6px 9px 6px 0;
+  border-color: transparent #6eaf72 transparent transparent;
+}
+
+.youmi-side-chatter.youmi-chatter-show-left .youmi-chatter-slot--left .youmi-chatter-bubble,
+.youmi-side-chatter.youmi-chatter-show-right .youmi-chatter-slot--right .youmi-chatter-bubble {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.youmi-side-chatter.youmi-chatter-hidden .youmi-chatter-bubble,
+.zombie-dock.youmi-chatter-suppressed .youmi-chatter-bubble {
+  opacity: 0 !important;
+  transform: scale(0.5) !important;
+  transition-duration: 0.2s;
+}
+
+.youmi-chatter-compact .youmi-chatter-slot {
+  bottom: 48%;
+  width: min(26vw, 92px);
+}
+
+.youmi-chatter-compact .youmi-chatter-bubble {
+  font-size: clamp(0.55rem, 1.9vw, 0.72rem);
+  padding: 0.28rem 0.42rem;
+  max-width: min(24vw, 88px);
+}
+
+@media (max-width: 340px) and (orientation: portrait) {
+  .youmi-side-chatter .youmi-chatter-slot {
+    bottom: 52%;
+  }
+
+  .youmi-chatter-bubble {
+    max-width: 72px;
+    font-size: 0.5rem;
+  }
 }
 
 .profile-name {
@@ -429,11 +581,17 @@ body {
   flex-shrink: 0;
   height: clamp(200px, 32vh, 280px);
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
   padding-bottom: 0.15rem;
   pointer-events: none;
   background: linear-gradient(180deg, transparent 0%, rgba(143, 214, 148, 0.35) 40%);
+}
+
+.zombie-dock .zombie-figure {
+  position: relative;
+  z-index: 1;
 }
 
 .zombie-figure {
