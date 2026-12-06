@@ -31,6 +31,27 @@ export interface SpawnOrigin {
   y: number;
 }
 
+export interface ReservedZone {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Keep answer bubbles out of Youmi's side chatter wings at the bottom of the playfield. */
+export function youmiAnswerBubbleReserveZones(
+  width: number,
+  height: number,
+): ReservedZone[] {
+  const bandTop = height * 0.68;
+  const bandH = height - bandTop;
+  const wingW = width * 0.3;
+  return [
+    { x: 0, y: bandTop, w: wingW, h: bandH },
+    { x: width - wingW, y: bandTop, w: wingW, h: bandH },
+  ];
+}
+
 let nextId = 0;
 
 const MIN_TOUCH_RADIUS = 46;
@@ -50,6 +71,7 @@ export function createBubbles(
   height: number,
   level: number,
   spawn: SpawnOrigin,
+  reserved: ReservedZone[] = [],
 ): Bubble[] {
   const speed =
     GAME_CONFIG.baseBubbleSpeed + (level - 1) * GAME_CONFIG.speedPerLevel;
@@ -81,7 +103,7 @@ export function createBubbles(
     b.x = b.homeX;
     b.y = b.homeY;
   }
-  separateBubbles(bubbles, width, top, bottom);
+  separateBubbles(bubbles, width, top, bottom, reserved);
   for (const b of bubbles) {
     b.homeX = b.x;
     b.homeY = b.y;
@@ -99,14 +121,16 @@ function separateBubbles(
   width: number,
   top: number,
   bottom: number,
+  reserved: ReservedZone[] = [],
 ): void {
   for (let iter = 0; iter < 32; iter++) {
-    repulseBubbles(bubbles, width, top, bottom);
+    repulseBubbles(bubbles, width, top, bottom, reserved);
     let moved = false;
     for (const b of bubbles) {
       const beforeX = b.x;
       const beforeY = b.y;
       clampBubble(b, width, top, bottom, 12);
+      nudgeOutOfReserved(b, reserved, width);
       if (b.x !== beforeX || b.y !== beforeY) moved = true;
     }
     if (!moved && iter > 4) {
@@ -135,11 +159,24 @@ function clampBubble(
   b.y = Math.max(top, Math.min(bottom, b.y));
 }
 
+function pointInZone(x: number, y: number, z: ReservedZone): boolean {
+  return x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h;
+}
+
+function nudgeOutOfReserved(b: Bubble, zones: ReservedZone[], width: number): void {
+  for (const z of zones) {
+    if (!pointInZone(b.x, b.y, z)) continue;
+    b.y = Math.min(b.y, z.y - b.radius - BUBBLE_GAP);
+    b.x += (width * 0.5 - b.x) * 0.22;
+  }
+}
+
 function repulseBubbles(
   bubbles: Bubble[],
   width: number,
   top: number,
   bottom: number,
+  reserved: ReservedZone[] = [],
 ): void {
   for (let i = 0; i < bubbles.length; i++) {
     for (let j = i + 1; j < bubbles.length; j++) {
@@ -171,6 +208,7 @@ function repulseBubbles(
   for (const b of bubbles) {
     if (b.popping || b.birth < 1) continue;
     clampBubble(b, width, top, bottom, pad);
+    nudgeOutOfReserved(b, reserved, width);
   }
 }
 
@@ -180,6 +218,7 @@ export function updateBubbles(
   width: number,
   height: number,
   pad: number,
+  reserved: ReservedZone[] = [],
 ): void {
   const minY = height * 0.05 + pad;
   const maxY = height * 0.9 - pad;
@@ -218,7 +257,7 @@ export function updateBubbles(
       b.vy = -Math.abs(b.vy);
     }
   }
-  repulseBubbles(bubbles, width, minY, maxY);
+  repulseBubbles(bubbles, width, minY, maxY, reserved);
 }
 
 function lerp(a: number, b: number, t: number): number {

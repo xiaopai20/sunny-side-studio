@@ -9,17 +9,18 @@ import {
 
 const OUTLINE = CUTE_OUTLINE;
 const SKIN_DARK = '#a8ddb8';
-const CHEEK_SPIRAL = '#d07080';
+const CHEEK_SPIRAL = '#c86072';
+const CHEEK_FILL = '#f2a4b2';
 
-/** Hand-drawn curl like Ellie's crayon spirals on the cheeks. */
+/** Solid blush with a faint crayon spiral on top (Ellie's drawing). */
 function spiralCheek(cx: number, cy: number, mirror = 1): string {
   return `<g class="zombie-cheek-spiral" transform="translate(${cx},${cy}) scale(${mirror},1)">
-    <path d="M 8,12
-      C 14,11 15,5 11,2
-      C 7,-1 0,1 0,5
-      C 0,9 6,11 9,9
-      C 11,8 10,6 8,6
-      C 7,6 6.5,7 7,8" fill="none" stroke="${CHEEK_SPIRAL}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="0" rx="11.5" ry="10.5" fill="${CHEEK_FILL}" opacity="0.95"/>
+    <path d="M 7,10
+      C 12,9 13,4 9,1
+      C 5,-2 -1,1 0,5
+      C 1,8 6,10 8,8
+      C 9,7 8.5,6 7.5,6.5" fill="none" stroke="${CHEEK_SPIRAL}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
   </g>`;
 }
 
@@ -94,8 +95,8 @@ export function renderEllieCuteZombie(opts: ZombieRenderOpts): string {
         <path d="M-34,-42 Q-42,-52 -24,-50" fill="none" stroke="${OUTLINE}" stroke-width="2" stroke-linecap="round"/>
       </g>
       <g class="zombie-face" transform="translate(0,${eyeYOffset})">
-        ${spiralCheek(-38, 30, 1)}
-        ${spiralCheek(38, 30, -1)}
+        ${spiralCheek(-44, 20, 1)}
+        ${spiralCheek(44, 20, -1)}
         <g class="zombie-eye zombie-eye-left">
           <ellipse cx="-22" cy="2" rx="13" ry="17" fill="white" stroke="${OUTLINE}" stroke-width="2"/>
           ${lashes('left', -22, 2)}

@@ -78,10 +78,12 @@ export function renderYoumiSpikyZombie(opts: ZombieRenderOpts): string {
   const rightPupilX = reaction === 'goofy' ? 18 : 15;
   const rightPupilY = reaction === 'goofy' ? -5 : -7;
 
-  const wavyMouth =
+  const mouth =
     mood === 'blow'
-      ? `<ellipse class="zombie-mouth-hole" cx="0" cy="14" rx="8" ry="7" fill="#4a6a52" stroke="${OUTLINE}" stroke-width="2"/>`
-      : `<path class="zombie-mouth-group youmi-mouth" d="M-16,${mood === 'munch' ? 18 : 14} Q-8,${mood === 'munch' ? 22 : 18} 0,${mood === 'munch' ? 16 : 14} T16,${mood === 'munch' ? 18 : 14}" fill="none" stroke="${OUTLINE}" stroke-width="2.8" stroke-linecap="round"/>`;
+      ? `<g class="zombie-mouth-group zombie-mouth-blowing"><ellipse class="zombie-mouth-hole" cx="0" cy="14" rx="8" ry="7" fill="#4a6a52" stroke="${OUTLINE}" stroke-width="2"/></g>`
+      : mood === 'munch'
+        ? `<g class="zombie-mouth-group youmi-mouth-munch"><ellipse class="zombie-mouth-hole" cx="0" cy="15" rx="6.5" ry="5.5" fill="#4a6a52" stroke="${OUTLINE}" stroke-width="2"/></g>`
+        : `<path class="zombie-mouth-group youmi-mouth" d="M-17,16 Q-11,21 -5,17 Q1,13 7,17 Q13,21 17,16" fill="none" stroke="${OUTLINE}" stroke-width="2.8" stroke-linecap="round"/>`;
 
   const svg = `<svg class="zombie-svg" viewBox="${meta.viewBox}" aria-hidden="true">
     <g class="zombie-body-stack">
@@ -104,7 +106,7 @@ export function renderYoumiSpikyZombie(opts: ZombieRenderOpts): string {
           <circle class="zombie-pupil zombie-pupil-right" cx="${rightPupilX}" cy="${rightPupilY}" r="2.5" fill="#2d3e32"/>
           <ellipse class="zombie-eyelid" cx="16" cy="-6" rx="${rightEyeR}" ry="${rightEyeR}" fill="${tint}"/>
         </g>
-        ${wavyMouth}
+        ${mouth}
       </g>
       ${stickLegs()}
       <g class="zombie-hat">${hatSvg(hat, meta.hatAnchorY)}</g>

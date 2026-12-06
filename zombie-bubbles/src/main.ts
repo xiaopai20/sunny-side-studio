@@ -23,6 +23,8 @@ import {
 } from './audio/sounds';
 import {
   createBubbles,
+  youmiAnswerBubbleReserveZones,
+  type ReservedZone,
   drawBubbles,
   drawParticles,
   hitTest,
@@ -93,6 +95,7 @@ let wrongReaction: WrongReactionId | null = null;
 let wrongDismissAfter = 0;
 let wrongBubbleHitId: number | null = null;
 let wrongEndTimer = 0;
+let answerReserveZones: ReservedZone[] = [];
 
 function canvasCssSize(canvas: HTMLCanvasElement): { w: number; h: number } {
   const rect = canvas.getBoundingClientRect();
@@ -162,12 +165,15 @@ function resetBubblesForQuestion(animate = true): void {
   if (!canvas || !question || !profile) return;
   const { w, h } = canvasCssSize(canvas);
   bubbleSpawn = mouthOrigin(w, h);
+  answerReserveZones =
+    profileId === 'youmi' ? youmiAnswerBubbleReserveZones(w, h) : [];
   bubbles = createBubbles(
     question.choices,
     w,
     h,
     profile.level,
     bubbleSpawn,
+    answerReserveZones,
   );
   if (animate) {
     triggerBlow();
@@ -305,7 +311,7 @@ function loop(t: number): void {
   const rect = canvas.getBoundingClientRect();
   const w = rect.width;
   const h = rect.height;
-  updateBubbles(bubbles, dt, w, h, 12);
+  updateBubbles(bubbles, dt, w, h, 12, answerReserveZones);
   updateParticles(particles, dt);
   if (performance.now() < blowUntil) updateZombieDom();
   const ctx = canvas.getContext('2d');
