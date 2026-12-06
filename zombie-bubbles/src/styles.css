@@ -144,6 +144,11 @@ body {
   max-width: 4.2rem;
   opacity: 0.95;
   transform: scale(1);
+  background: #fffef6;
+  border: 2px solid #58a85c;
+  border-radius: 40% 60% 55% 45% / 45% 40% 60% 55%;
+  font-weight: 800;
+  color: #2a4530;
 }
 
 .youmi-chatter-bubble--card.youmi-chatter-bubble--left {
@@ -160,7 +165,7 @@ body {
   align-items: flex-end;
   justify-content: center;
   height: 100%;
-  width: min(100%, 420px);
+  width: min(100%, 540px);
   min-width: 0;
 }
 
@@ -173,106 +178,206 @@ body {
 
 .youmi-chatter-slot {
   position: absolute;
-  bottom: 42%;
-  width: min(32vw, 118px);
+  bottom: 54%;
+  width: 38%;
+  max-width: 168px;
   display: flex;
   align-items: center;
   justify-content: center;
+  animation: youmi-slot-wobble 2.8s ease-in-out infinite;
 }
 
 .youmi-chatter-slot--left {
-  left: 0;
+  left: -2%;
   justify-content: flex-start;
+  animation-delay: 0.15s;
 }
 
 .youmi-chatter-slot--right {
-  right: 0;
+  right: -2%;
   justify-content: flex-end;
+  animation-delay: 0.9s;
 }
 
 .youmi-chatter-bubble {
-  font-family: 'Fredoka', 'Comic Sans MS', 'Trebuchet MS', cursive;
-  font-size: clamp(0.62rem, 2.1vw, 0.82rem);
-  font-weight: 700;
-  line-height: 1.15;
-  color: #2d4a30;
+  position: relative;
+  font-family: 'Baloo 2', 'Comic Sans MS', cursive;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #2a4530;
   text-align: center;
-  padding: 0.35rem 0.55rem;
-  background: rgba(255, 255, 252, 0.94);
-  border: 2.5px solid #6eaf72;
-  border-radius: 14px 16px 14px 18px;
-  box-shadow: 0 3px 10px rgba(60, 100, 65, 0.14);
-  opacity: 0;
-  transform: scale(0.55);
-  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
-  max-width: min(30vw, 110px);
+  box-sizing: border-box;
 }
 
-.youmi-chatter-slot--left .youmi-chatter-bubble::after,
-.youmi-chatter-slot--right .youmi-chatter-bubble::after {
+.youmi-chatter-bubble--game {
+  width: 100%;
+  min-width: 4.5rem;
+  font-size: clamp(0.82rem, 3.4vw, 1.12rem);
+  padding: 0.55rem 0.65rem 0.5rem;
+  background: #fffef6;
+  border: 3.5px solid #58a85c;
+  border-radius: 42% 58% 52% 48% / 48% 42% 58% 52%;
+  box-shadow:
+    0 4px 14px rgba(55, 95, 60, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    transform 0.45s ease,
+    opacity 0.25s ease;
+  animation: youmi-bubble-wiggle 3.2s ease-in-out infinite;
+}
+
+.youmi-chatter-slot--left .youmi-chatter-bubble--game::after,
+.youmi-chatter-slot--right .youmi-chatter-bubble--game::after {
   content: '';
   position: absolute;
   width: 0;
   height: 0;
   border-style: solid;
+  filter: drop-shadow(0 1px 0 rgba(88, 168, 92, 0.35));
 }
 
-.youmi-chatter-slot--left .youmi-chatter-bubble {
+.youmi-chatter-slot--left .youmi-chatter-bubble--game::after {
+  right: -5px;
+  bottom: 22%;
+  border-width: 7px 0 7px 11px;
+  border-color: transparent transparent transparent #58a85c;
+}
+
+.youmi-chatter-slot--right .youmi-chatter-bubble--game::after {
+  left: -5px;
+  bottom: 26%;
+  border-width: 7px 11px 7px 0;
+  border-color: transparent #58a85c transparent transparent;
+}
+
+.youmi-moew-label {
+  display: inline-block;
+  animation: youmi-moew-stretch 2.4s ease-in-out infinite;
+}
+
+.youmi-bla-cycle {
   position: relative;
-  margin-left: 0.1rem;
+  display: inline-block;
+  min-width: 5.6em;
+  min-height: 1.15em;
+  vertical-align: middle;
 }
 
-.youmi-chatter-slot--left .youmi-chatter-bubble::after {
-  right: -6px;
-  bottom: 8px;
-  border-width: 6px 0 6px 9px;
-  border-color: transparent transparent transparent #6eaf72;
+.youmi-bla-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  opacity: 0;
+  animation: youmi-bla-build 3.6s ease-in-out infinite;
 }
 
-.youmi-chatter-slot--right .youmi-chatter-bubble {
-  position: relative;
-  margin-right: 0.1rem;
+.youmi-bla-frame:nth-child(1) {
+  animation-delay: 0s;
 }
 
-.youmi-chatter-slot--right .youmi-chatter-bubble::after {
-  left: -6px;
-  bottom: 10px;
-  border-width: 6px 9px 6px 0;
-  border-color: transparent #6eaf72 transparent transparent;
+.youmi-bla-frame:nth-child(2) {
+  animation-delay: -2.4s;
 }
 
-.youmi-side-chatter.youmi-chatter-show-left .youmi-chatter-slot--left .youmi-chatter-bubble,
-.youmi-side-chatter.youmi-chatter-show-right .youmi-chatter-slot--right .youmi-chatter-bubble {
-  opacity: 1;
-  transform: scale(1);
+.youmi-bla-frame:nth-child(3) {
+  animation-delay: -1.2s;
 }
 
-.youmi-side-chatter.youmi-chatter-hidden .youmi-chatter-bubble,
-.zombie-dock.youmi-chatter-suppressed .youmi-chatter-bubble {
-  opacity: 0 !important;
-  transform: scale(0.5) !important;
-  transition-duration: 0.2s;
+.youmi-side-chatter.youmi-chatter-active-left
+  .youmi-chatter-slot--left
+  .youmi-chatter-bubble--game {
+  transform: scale(1.1);
+}
+
+.youmi-side-chatter.youmi-chatter-active-right
+  .youmi-chatter-slot--right
+  .youmi-chatter-bubble--game {
+  transform: scale(1.1);
+}
+
+.youmi-side-chatter.youmi-chatter-hidden .youmi-chatter-bubble--game,
+.zombie-dock.youmi-chatter-suppressed .youmi-chatter-bubble--game {
+  opacity: 0;
+  transform: scale(0.88);
+  transition-duration: 0.22s;
+  animation: none;
 }
 
 .youmi-chatter-compact .youmi-chatter-slot {
-  bottom: 48%;
-  width: min(26vw, 92px);
+  bottom: 56%;
+  width: 34%;
+  max-width: 128px;
 }
 
-.youmi-chatter-compact .youmi-chatter-bubble {
-  font-size: clamp(0.55rem, 1.9vw, 0.72rem);
-  padding: 0.28rem 0.42rem;
-  max-width: min(24vw, 88px);
+.youmi-chatter-compact .youmi-chatter-bubble--game {
+  font-size: clamp(0.68rem, 2.8vw, 0.92rem);
+  padding: 0.4rem 0.48rem;
+  border-width: 3px;
 }
 
-@media (max-width: 340px) and (orientation: portrait) {
-  .youmi-side-chatter .youmi-chatter-slot {
-    bottom: 52%;
+@keyframes youmi-slot-wobble {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.2deg);
+  }
+}
+
+@keyframes youmi-bubble-wiggle {
+  0%,
+  100% {
+    border-radius: 42% 58% 52% 48% / 48% 42% 58% 52%;
+  }
+  50% {
+    border-radius: 50% 46% 58% 42% / 44% 56% 44% 56%;
+  }
+}
+
+@keyframes youmi-moew-stretch {
+  0%,
+  52%,
+  100% {
+    transform: scaleX(1);
+    letter-spacing: 0;
+  }
+  68% {
+    transform: scaleX(1.18);
+    letter-spacing: 0.14em;
+  }
+  82% {
+    transform: scaleX(1.05);
+    letter-spacing: 0.05em;
+  }
+}
+
+@keyframes youmi-bla-build {
+  0%,
+  32%,
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  36%,
+  99% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+}
+
+@media (max-width: 380px) and (orientation: portrait) {
+  .youmi-chatter-slot {
+    bottom: 58%;
+    width: 32%;
   }
 
-  .youmi-chatter-bubble {
-    max-width: 72px;
-    font-size: 0.5rem;
+  .youmi-chatter-bubble--game {
+    font-size: clamp(0.62rem, 2.6vw, 0.82rem);
   }
 }
 

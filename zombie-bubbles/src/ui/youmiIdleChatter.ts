@@ -1,19 +1,25 @@
-/** Decorative moew / Bla Bla Bla bubbles (Youmi only) — never spoken. */
+/** Decorative moew / Bla Bla Bla bubbles (Youmi only) — always on in play, never spoken. */
 
-let loopTimeout = 0;
-let hideTimeout = 0;
-let nextSide: 'left' | 'right' = 'left';
-
-const QA = new URLSearchParams(location.search).has('qa');
+let activeTimer = 0;
+let activeLeft = true;
+let resizeHandler: (() => void) | null = null;
 
 export function youmiChatterGameMarkup(): string {
   return `
-    <div class="youmi-side-chatter" data-youmi-chatter aria-hidden="true">
+    <div class="youmi-side-chatter youmi-chatter-active-left" data-youmi-chatter aria-hidden="true">
       <div class="youmi-chatter-slot youmi-chatter-slot--left">
-        <div class="youmi-chatter-bubble">moew</div>
+        <div class="youmi-chatter-bubble youmi-chatter-bubble--game youmi-chatter-bubble--moew">
+          <span class="youmi-moew-label">moew</span>
+        </div>
       </div>
       <div class="youmi-chatter-slot youmi-chatter-slot--right">
-        <div class="youmi-chatter-bubble">Bla Bla Bla</div>
+        <div class="youmi-chatter-bubble youmi-chatter-bubble--game youmi-chatter-bubble--bla">
+          <span class="youmi-bla-cycle" aria-hidden="true">
+            <span class="youmi-bla-frame">Bla</span>
+            <span class="youmi-bla-frame">Bla Bla</span>
+            <span class="youmi-bla-frame">Bla Bla Bla</span>
+          </span>
+        </div>
       </div>
     </div>`;
 }
@@ -30,92 +36,58 @@ function chatterEl(): HTMLElement | null {
   return document.querySelector('[data-youmi-chatter]');
 }
 
-export function syncYoumiChatterDock(
-  suppressed: boolean,
-): void {
+function applyActiveSide(): void {
+  const wrap = chatterEl();
+  if (!wrap) return;
+  wrap.classList.toggle('youmi-chatter-active-left', activeLeft);
+  wrap.classList.toggle('youmi-chatter-active-right', !activeLeft);
+}
+
+export function syncYoumiChatterDock(suppressed: boolean): void {
   const dock = document.getElementById('zombie-dock');
   const wrap = chatterEl();
   if (!dock || !wrap) return;
   dock.classList.toggle('youmi-chatter-suppressed', suppressed);
   wrap.classList.toggle('youmi-chatter-hidden', suppressed);
   updateChatterCompact();
-}
-
-function clearShowClasses(wrap: HTMLElement): void {
-  wrap.classList.remove(
-    'youmi-chatter-show-left',
-    'youmi-chatter-show-right',
-  );
-}
-
-export function forceYoumiIdleChatter(side: 'left' | 'right'): void {
-  const wrap = chatterEl();
-  if (!wrap) return;
-  clearShowClasses(wrap);
-  void wrap.offsetWidth;
-  wrap.classList.add(
-    side === 'left' ? 'youmi-chatter-show-left' : 'youmi-chatter-show-right',
-  );
-}
-
-function hideVisibleChatter(): void {
-  const wrap = chatterEl();
-  if (wrap) clearShowClasses(wrap);
+  if (!suppressed) applyActiveSide();
 }
 
 function updateChatterCompact(): void {
   const wrap = chatterEl();
-  if (!wrap) return;
   const dock = document.getElementById('zombie-dock');
-  if (!dock) return;
-  const narrow =
-    window.innerWidth < 380 ||
-    (window.matchMedia('(orientation: portrait)').matches &&
-      window.innerWidth < 520);
-  wrap.classList.toggle('youmi-chatter-compact', narrow);
-  dock.classList.toggle('youmi-chatter-compact', narrow);
-}
-
-function scheduleLoop(suppressed: () => boolean): void {
-  const wait = QA ? 400 + Math.random() * 400 : 6000 + Math.random() * 2000;
-  loopTimeout = window.setTimeout(() => {
-    if (suppressed()) {
-      scheduleLoop(suppressed);
-      return;
-    }
-    const wrap = chatterEl();
-    if (wrap) {
-      clearShowClasses(wrap);
-      void wrap.offsetWidth;
-      wrap.classList.add(
-        nextSide === 'left'
-          ? 'youmi-chatter-show-left'
-          : 'youmi-chatter-show-right',
-      );
-      nextSide = nextSide === 'left' ? 'right' : 'left';
-    }
-    hideTimeout = window.setTimeout(() => {
-      hideVisibleChatter();
-      scheduleLoop(suppressed);
-    }, 2500);
-  }, wait);
+  if (!wrap || !dock) return;
+  const portrait = window.matchMedia('(orientation: portrait)').matches;
+  const tight =
+    window.innerWidth < 420 ||
+    (portrait && window.innerWidth < 560) ||
+    window.innerHeight < 640;
+  wrap.classList.toggle('youmi-chatter-compact', tight);
+  dock.classList.toggle('youmi-chatter-compact', tight);
 }
 
 export function startYoumiIdleChatter(
   suppressed: () => boolean,
 ): void {
   stopYoumiIdleChatter();
-  nextSide = Math.random() < 0.5 ? 'left' : 'right';
+  activeLeft = true;
+  applyActiveSide();
   updateChatterCompact();
-  window.addEventListener('resize', updateChatterCompact);
-  scheduleLoop(suppressed);
+  resizeHandler = () => updateChatterCompact();
+  window.addEventListener('resize', resizeHandler);
+
+  activeTimer = window.setInterval(() => {
+    if (suppressed()) return;
+    activeLeft = !activeLeft;
+    applyActiveSide();
+  }, 1500);
 }
 
 export function stopYoumiIdleChatter(): void {
-  window.clearTimeout(loopTimeout);
-  window.clearTimeout(hideTimeout);
-  loopTimeout = 0;
-  hideTimeout = 0;
-  window.removeEventListener('resize', updateChatterCompact);
-  hideVisibleChatter();
+  window.clearInterval(activeTimer);
+  activeTimer = 0;
+  if (resizeHandler) {
+    window.removeEventListener('resize', resizeHandler);
+    resizeHandler = null;
+  }
 }

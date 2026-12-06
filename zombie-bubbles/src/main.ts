@@ -60,7 +60,6 @@ import {
   type WrongReactionId,
 } from './ui/wrongReaction';
 import {
-  forceYoumiIdleChatter,
   startYoumiIdleChatter,
   stopYoumiIdleChatter,
   syncYoumiChatterDock,
@@ -739,7 +738,6 @@ function bindGame(): void {
         const r = canvas.getBoundingClientRect();
         onBubbleTap(r.left + b.x, r.top + b.y);
       },
-      forceYoumiIdleChatter,
     };
   }
 

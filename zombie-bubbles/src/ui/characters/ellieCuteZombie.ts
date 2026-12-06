@@ -94,8 +94,8 @@ export function renderEllieCuteZombie(opts: ZombieRenderOpts): string {
         <path d="M-34,-42 Q-42,-52 -24,-50" fill="none" stroke="${OUTLINE}" stroke-width="2" stroke-linecap="round"/>
       </g>
       <g class="zombie-face" transform="translate(0,${eyeYOffset})">
-        ${spiralCheek(-32, 18, 1)}
-        ${spiralCheek(32, 18, -1)}
+        ${spiralCheek(-38, 30, 1)}
+        ${spiralCheek(38, 30, -1)}
         <g class="zombie-eye zombie-eye-left">
           <ellipse cx="-22" cy="2" rx="13" ry="17" fill="white" stroke="${OUTLINE}" stroke-width="2"/>
           ${lashes('left', -22, 2)}
