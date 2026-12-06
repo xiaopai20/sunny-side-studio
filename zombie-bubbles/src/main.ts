@@ -8,6 +8,11 @@ import {
   type ProfileId,
 } from './assets/config';
 import {
+  armMusicFromUserGesture,
+  onTabVisibilityChange,
+  toggleMusicEnabled,
+} from './audio/music';
+import {
   ensureAudio,
   playCartoonBoing,
   playCartoonWah,
@@ -33,13 +38,19 @@ import { generateQuestion, type Question } from './questions';
 import {
   applyBrainPiece,
   getProfile,
+  isMusicEnabled,
   isMuted,
   loseBrainPiece,
   saveProfile,
   zombieScale,
   type ProfileState,
 } from './storage/profile';
-import { speak, warmupVoices } from './ui/speech';
+import {
+  cancelSpeech,
+  speakGoofyLine,
+  speakQuestion,
+  warmupVoices,
+} from './ui/speech';
 import { brainChunkMarkup } from './ui/brain';
 import { spawnBrainDropFx } from './ui/brainDropFx';
 import { renderZombie } from './ui/zombie';
@@ -71,6 +82,9 @@ let raf = 0;
 let lastT = 0;
 let inputLocked = false;
 let wrongReaction: WrongReactionId | null = null;
+let wrongDismissAfter = 0;
+let wrongBubbleHitId: number | null = null;
+let wrongEndTimer = 0;
 
 function canvasCssSize(canvas: HTMLCanvasElement): { w: number; h: number } {
   const rect = canvas.getBoundingClientRect();
@@ -88,8 +102,12 @@ function sfxMuteLabel(muted: boolean): string {
 
 function sfxMuteTitle(muted: boolean): string {
   return muted
-    ? 'Sounds are off (pops & effects). Tap for sound — no background music.'
-    : 'Game sounds on (bubble pops, yum, boings). No background music.';
+    ? 'Game sounds off (pops, voices, boings). Question 🔈 still works.'
+    : 'Game sounds on (pops, silly lines, boings). Use 🎵 for music.';
+}
+
+function musicToggleLabel(on: boolean): string {
+  return on ? 'Turn off background music' : 'Turn on background music';
 }
 
 function triggerBlow(): void {
@@ -116,6 +134,7 @@ function syncZombieDockClasses(): void {
   for (const id of reactions) {
     dock.classList.toggle(`reaction-${id}`, wrongReaction === id);
   }
+  dock.classList.toggle('wrong-reaction-active', wrongReaction != null);
 }
 
 function resetBubblesForQuestion(animate = true): void {
@@ -177,9 +196,19 @@ function bindHatButtons(): void {
   });
 }
 
+function onUserGesture(): void {
+  armMusicFromUserGesture();
+}
+
 function mount(): void {
   preventZoomAndSelect();
   warmupVoices();
+  const gesture = () => onUserGesture();
+  document.addEventListener('pointerdown', gesture, { once: true, passive: true });
+  document.addEventListener('keydown', gesture, { once: true });
+  document.addEventListener('visibilitychange', () => {
+    onTabVisibilityChange(document.hidden);
+  });
   render();
 }
 
@@ -204,6 +233,7 @@ function preventZoomAndSelect(): void {
 }
 
 function startGame(id: ProfileId): void {
+  onUserGesture();
   ensureAudio();
   profileId = id;
   profile = getProfile(id);
@@ -230,7 +260,7 @@ function newQuestion(): void {
     syncQuestionPanelDom();
   }
   if (profileId === 'youmi' && question) {
-    setTimeout(() => speak(question!.speechText), 400);
+    setTimeout(() => speakQuestion(question!.speechText), 400);
   }
 }
 
@@ -267,14 +297,40 @@ function loop(t: number): void {
   raf = requestAnimationFrame(loop);
 }
 
+function finishWrongReaction(): void {
+  window.clearTimeout(wrongEndTimer);
+  wrongEndTimer = 0;
+  wrongReaction = null;
+  wrongDismissAfter = 0;
+  if (wrongBubbleHitId != null) {
+    const id = wrongBubbleHitId;
+    bubbles = bubbles.filter((b) => !(b.popping && b.id === id));
+    wrongBubbleHitId = null;
+  }
+  cancelSpeech();
+  mood = 'happy';
+  speechVisible = false;
+  inputLocked = false;
+  updateZombieDom();
+}
+
 function onBubbleTap(clientX: number, clientY: number): void {
-  if (inputLocked || !question || !profileId || !profile) return;
+  if (!question || !profileId || !profile) return;
+  onUserGesture();
   const canvas = document.querySelector<HTMLCanvasElement>('#bubble-canvas');
   if (!canvas) return;
   const rect = canvas.getBoundingClientRect();
   const x = clientX - rect.left;
   const y = clientY - rect.top;
   const hit = hitTest(bubbles, x, y);
+  if (
+    wrongReaction &&
+    performance.now() >= wrongDismissAfter
+  ) {
+    finishWrongReaction();
+    if (!hit) return;
+  }
+  if (inputLocked) return;
   if (!hit) return;
   ensureAudio();
   if (hit.value === question.correctAnswer) {
@@ -308,10 +364,12 @@ function onBubbleTap(clientX: number, clientY: number): void {
   } else {
     inputLocked = true;
     hit.popping = true;
+    wrongBubbleHitId = hit.id;
     playPop(false);
     questionMisses += 1;
     const react = pickWrongReaction();
     wrongReaction = react.id;
+    wrongDismissAfter = performance.now() + 1000;
     mood = 'confused';
     scratch = false;
     speechText = react.line;
@@ -334,14 +392,13 @@ function onBubbleTap(clientX: number, clientY: number): void {
     updateHud();
     updateZombieDom();
 
-    window.setTimeout(() => {
-      bubbles = bubbles.filter((b) => !(b.popping && b.id === hit.id));
-      wrongReaction = null;
-      mood = 'happy';
-      speechVisible = false;
-      inputLocked = false;
-      updateZombieDom();
-    }, 1000);
+    const speechDone = speakGoofyLine(react.line);
+    const minHold = new Promise<void>((r) => {
+      wrongEndTimer = window.setTimeout(() => r(), 3000);
+    });
+    void Promise.all([speechDone, minHold]).then(() => {
+      if (wrongReaction) finishWrongReaction();
+    });
   }
 }
 
@@ -373,8 +430,17 @@ function render(): void {
   }
 }
 
+function renderAudioToggles(muted: boolean, musicOn: boolean): string {
+  return `
+    <div class="audio-toggles">
+      <button class="icon-btn music-btn" type="button" aria-label="${musicToggleLabel(musicOn)}" title="${musicToggleLabel(musicOn)}">${musicOn ? '🎵' : '🔕'}</button>
+      <button class="icon-btn mute-btn mute-global" type="button" aria-label="${sfxMuteLabel(muted)}" title="${sfxMuteTitle(muted)}">${muted ? '🔇' : '🔊'}</button>
+    </div>`;
+}
+
 function renderStart(): string {
   const muted = isMuted();
+  const musicOn = isMusicEnabled();
   return `
     <div class="scene start-scene">
       <header class="title-block">
@@ -400,9 +466,7 @@ function renderStart(): string {
         <img src="${designerArtUrl()}" width="80" height="80" alt="" loading="lazy" decoding="async" />
         <figcaption>Zombie designed by Ellie</figcaption>
       </figure>
-      <button class="icon-btn mute-global" type="button" aria-label="${sfxMuteLabel(muted)}" title="${sfxMuteTitle(muted)}">
-        ${muted ? '🔇' : '🔊'}
-      </button>
+      ${renderAudioToggles(muted, musicOn)}
     </div>`;
 }
 
@@ -412,7 +476,13 @@ function renderGame(): string {
   const m = PROFILE_META[id];
   const q = question!;
   const muted = isMuted();
+  const musicOn = isMusicEnabled();
   const brains = p.brainPieces;
+  const speechClass = wrongReaction
+    ? 'speech-bubble speech-big show'
+    : speechVisible
+      ? 'speech-bubble show'
+      : 'speech-bubble';
   const hintClass = showHint ? ' question-hint' : '';
   const dots =
     q.dotCount != null
@@ -426,7 +496,7 @@ function renderGame(): string {
       <div class="top-bar">
         <button class="text-btn back-btn" type="button">← Home</button>
         <span class="player-tag">${m.displayName}</span>
-        <button class="icon-btn mute-btn" type="button" aria-label="${sfxMuteLabel(muted)}" title="${sfxMuteTitle(muted)}">${muted ? '🔇' : '🔊'}</button>
+        ${renderAudioToggles(muted, musicOn)}
       </div>
       <header class="game-hud">
         <div class="brain-meter" aria-label="Brain progress ${brains} of ${GAME_CONFIG.brainsPerLevel}">
@@ -453,7 +523,7 @@ function renderGame(): string {
             mood: displayMood(),
             scratch,
           })}
-          <div class="speech-bubble ${speechVisible ? 'show' : ''}" id="speech-bubble">${escapeHtml(speechText)}</div>
+          <div class="${speechClass}" id="speech-bubble">${escapeHtml(speechText)}</div>
         </div>
         <aside class="wardrobe">
           <p class="wardrobe-title">Hats</p>
@@ -519,9 +589,34 @@ function bindStart(): void {
       startGame((el as HTMLElement).dataset.profile as ProfileId);
     });
   });
+  bindAudioToggles();
+}
+
+function bindAudioToggles(): void {
+  app.querySelector('.music-btn')?.addEventListener('click', () => {
+    onUserGesture();
+    const on = toggleMusicEnabled();
+    const btn = app.querySelector('.music-btn');
+    if (btn) {
+      btn.textContent = on ? '🎵' : '🔕';
+      btn.setAttribute('aria-label', musicToggleLabel(on));
+      btn.setAttribute('title', musicToggleLabel(on));
+    }
+  });
   app.querySelector('.mute-global')?.addEventListener('click', () => {
+    onUserGesture();
     toggleMute();
-    render();
+    if (screen === 'start') {
+      render();
+      return;
+    }
+    const b = app.querySelector('.mute-global');
+    if (b) {
+      const m = isMuted();
+      b.textContent = m ? '🔇' : '🔊';
+      b.setAttribute('aria-label', sfxMuteLabel(m));
+      b.setAttribute('title', sfxMuteTitle(m));
+    }
   });
 }
 
@@ -556,18 +651,9 @@ function bindGame(): void {
     profileId = null;
     render();
   });
-  app.querySelector('.mute-btn')?.addEventListener('click', () => {
-    toggleMute();
-    const btn = app.querySelector('.mute-btn');
-    if (btn) {
-      const m = isMuted();
-      btn.textContent = m ? '🔇' : '🔊';
-      btn.setAttribute('aria-label', sfxMuteLabel(m));
-      btn.setAttribute('title', sfxMuteTitle(m));
-    }
-  });
+  bindAudioToggles();
   app.querySelector('.speaker-btn')?.addEventListener('click', () => {
-    if (question) speak(question.speechText);
+    if (question) speakQuestion(question.speechText);
   });
   bindHatButtons();
   window.addEventListener('resize', () => {
@@ -621,9 +707,12 @@ function updateZombieDom(): void {
   const dock = document.getElementById('zombie-dock');
   if (!dock || !profileId || !profile) return;
   const m = PROFILE_META[profileId];
-  const speechHtml = speechVisible
-    ? `<div class="speech-bubble show" id="speech-bubble">${escapeHtml(speechText)}</div>`
-    : `<div class="speech-bubble" id="speech-bubble">${escapeHtml(speechText)}</div>`;
+  const speechClass = wrongReaction
+    ? 'speech-bubble speech-big show'
+    : speechVisible
+      ? 'speech-bubble show'
+      : 'speech-bubble';
+  const speechHtml = `<div class="${speechClass}" id="speech-bubble">${escapeHtml(speechText)}</div>`;
   const zombieHtml = renderZombie({
     tint: m.zombieTint,
     hat: profile.equippedHat,

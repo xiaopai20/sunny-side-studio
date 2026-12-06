@@ -25,6 +25,7 @@ interface SaveRoot {
   ellie: ProfileState;
   youmi: ProfileState;
   muted: boolean;
+  musicEnabled: boolean;
 }
 
 function loadRoot(): SaveRoot {
@@ -36,6 +37,7 @@ function loadRoot(): SaveRoot {
       ellie: { ...defaultProfile(), ...parsed.ellie },
       youmi: { ...defaultProfile(), ...parsed.youmi },
       muted: parsed.muted ?? false,
+      musicEnabled: parsed.musicEnabled ?? true,
     };
   } catch {
     return freshRoot();
@@ -47,6 +49,7 @@ function freshRoot(): SaveRoot {
     ellie: defaultProfile(),
     youmi: defaultProfile(),
     muted: false,
+    musicEnabled: true,
   };
 }
 
@@ -68,6 +71,15 @@ export function isMuted(): boolean {
 
 export function setMuted(muted: boolean): void {
   root.muted = muted;
+  persist();
+}
+
+export function isMusicEnabled(): boolean {
+  return root.musicEnabled;
+}
+
+export function setMusicEnabled(enabled: boolean): void {
+  root.musicEnabled = enabled;
   persist();
 }
 

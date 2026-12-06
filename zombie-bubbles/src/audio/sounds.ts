@@ -7,6 +7,10 @@ function ac(): AudioContext {
   return ctx;
 }
 
+export function getAudioContext(): AudioContext {
+  return ac();
+}
+
 export function ensureAudio(): void {
   void ac().resume();
 }
@@ -21,7 +25,7 @@ export function toggleMute(): boolean {
   return next;
 }
 
-/** Short ping so unmute feels responsive (there is no background music track). */
+/** Short ping so unmute feels responsive. */
 export function playUnmuteChirp(): void {
   if (isMuted()) return;
   tone(660, 0.06, 'sine', 0.1);

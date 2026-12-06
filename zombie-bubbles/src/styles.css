@@ -184,17 +184,29 @@ body {
 }
 
 .icon-btn {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  z-index: 5;
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   border: none;
   background: var(--card);
   box-shadow: var(--shadow);
-  font-size: 1.4rem;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.start-scene .audio-toggles {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 5;
+  display: flex;
+  gap: 0.35rem;
+}
+
+.game-scene .top-bar .audio-toggles {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
 }
 
 .game-scene .top-bar {
@@ -225,12 +237,6 @@ body {
   border-radius: 999px;
 }
 
-.game-scene .mute-btn {
-  position: static;
-  width: 48px;
-  height: 48px;
-  font-size: 1.2rem;
-}
 
 .game-hud {
   position: relative;
@@ -519,7 +525,7 @@ body {
 }
 
 .brain-drop-fx.run {
-  animation: brain-fall-bounce 1s ease-in forwards;
+  animation: brain-fall-bounce 1.35s ease-in forwards;
 }
 
 @keyframes dizzy-wobble {
@@ -574,17 +580,20 @@ body {
 
 @keyframes brain-fall-bounce {
   0% {
-    transform: translate(-50%, -50%) rotate(0deg);
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.2);
     opacity: 1;
   }
-  30% {
-    transform: translate(calc(-50% + 30px), calc(-50% + 100px)) rotate(95deg);
+  22% {
+    transform: translate(calc(-50% + 20px), calc(-50% + 55px)) rotate(70deg) scale(1.3);
   }
-  48% {
-    transform: translate(calc(-50% + 55px), calc(-50% + 75px)) rotate(160deg);
+  38% {
+    transform: translate(calc(-50% + 45px), calc(-50% + 35px)) rotate(130deg) scale(1.15);
+  }
+  55% {
+    transform: translate(calc(-50% + 75px), calc(-50% + 120px)) rotate(200deg) scale(1);
   }
   100% {
-    transform: translate(calc(-50% + 95px), calc(-50% + 190px)) rotate(250deg);
+    transform: translate(calc(-50% + 110px), calc(-50% + 220px)) rotate(300deg) scale(0.85);
     opacity: 0;
   }
 }
@@ -672,6 +681,60 @@ body {
 .speech-bubble.show {
   opacity: 1;
   transform: translateX(-50%) scale(1);
+}
+
+.speech-bubble.speech-big {
+  font-size: clamp(1.35rem, 4.5vw, 1.85rem);
+  padding: 0.75rem 1.35rem;
+  border-radius: 26px;
+  max-width: min(92vw, 340px);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+  box-shadow: 0 0 0 4px #ffd166, var(--shadow);
+  z-index: 8;
+}
+
+.zombie-dock.wrong-reaction-active .zombie-figure {
+  animation: wrong-react-pop 0.55s ease-out;
+  transform: scale(calc(var(--zs, 1) * 1.14));
+}
+
+.zombie-dock.wrong-reaction-active.reaction-dizzy .zombie-body-stack {
+  animation: dizzy-wobble-big 1.1s ease-in-out infinite;
+}
+
+.zombie-dock.wrong-reaction-active.reaction-dizzy .zombie-pupil {
+  animation: pupil-spin 1.1s linear infinite;
+}
+
+.zombie-dock.wrong-reaction-active.reaction-hair-boing .zombie-hair-tuft {
+  animation: hair-spring 0.4s cubic-bezier(0.34, 1.5, 0.64, 1) infinite;
+}
+
+@keyframes wrong-react-pop {
+  0% {
+    transform: scale(calc(var(--zs, 1) * 0.92));
+  }
+  45% {
+    transform: scale(calc(var(--zs, 1) * 1.18));
+  }
+  100% {
+    transform: scale(calc(var(--zs, 1) * 1.14));
+  }
+}
+
+@keyframes dizzy-wobble-big {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  25% {
+    transform: rotate(-12deg) translateY(-8px);
+  }
+  75% {
+    transform: rotate(12deg) translateY(-6px);
+  }
 }
 
 .speech-bubble::after {

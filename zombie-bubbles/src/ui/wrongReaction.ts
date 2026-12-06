@@ -9,22 +9,42 @@ const REACTIONS: {
 }[] = [
   {
     id: 'dizzy',
-    lines: ['Brain wobble!', 'Whoa, spinny brain!'],
+    lines: [
+      'Brain wobble!',
+      'Whoa, spinny brain!',
+      'My head went whoooo!',
+      'Round and round go my thoughts!',
+    ],
     sound: 'wah',
   },
   {
     id: 'sneeze',
-    lines: ['Ah-ah-achoo!', 'Oopsie, my brain fell out!'],
+    lines: [
+      'Ah-ah-achoo!',
+      'Oopsie, my brain fell out!',
+      'Sneeze power!',
+      'Bless my bouncy brain!',
+    ],
     sound: 'boing',
   },
   {
     id: 'hair-boing',
-    lines: ['Boing!', 'My hair bounced my brain away!'],
+    lines: [
+      'Boing!',
+      'My hair bounced my brain away!',
+      'Boingy-boing brain day!',
+      'Up went my hair, out went my brain!',
+    ],
     sound: 'boing',
   },
   {
     id: 'goofy',
-    lines: ['Oopsie, my brain fell out!', 'Silly zombie moment!'],
+    lines: [
+      'Oopsie, my brain fell out!',
+      'Silly zombie moment!',
+      'Hehe, brain go splat!',
+      'Whoops! Brain on the loose!',
+    ],
     sound: 'wah',
   },
 ];

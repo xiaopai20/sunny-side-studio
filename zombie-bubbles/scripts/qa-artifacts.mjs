@@ -24,6 +24,7 @@ function defaultRoot() {
       missStreakOnQuestion: 0,
     },
     muted: true,
+    musicEnabled: true,
   };
 }
 
@@ -169,7 +170,10 @@ const beforeWrong = await page.evaluate(() => ({
   q: window.__BZB.question.prompt,
 }));
 await page.evaluate(() => window.__BZB.tapWrong());
-await page.waitForTimeout(1100);
+await page.waitForTimeout(500);
+await page.waitForSelector('.wrong-reaction-active', { timeout: 3000 });
+await page.screenshot({ path: path.join(ART, 'wrong-answer-reaction.png') });
+await page.waitForTimeout(700);
 const afterWrong = await page.evaluate(() => ({
   brains: window.__BZB.profile.brainPieces,
   level: window.__BZB.profile.level,
