@@ -10,19 +10,19 @@ export const CHARACTERS: Record<
   classic: {
     label: 'Classic baby zombie',
     hatAnchorY: -44,
-    scarfAnchorY: 38,
+    scarfAnchorY: 50,
     viewBox: '-72 -78 144 156',
   },
   'ellie-cute': {
     label: "Ellie's cute zombie",
     hatAnchorY: -50,
-    scarfAnchorY: 34,
+    scarfAnchorY: 48,
     viewBox: '-72 -84 144 162',
   },
   'youmi-spiky': {
     label: "Youmi's spiky zombie",
     hatAnchorY: -58,
-    scarfAnchorY: 26,
+    scarfAnchorY: 22,
     viewBox: '-80 -88 160 200',
   },
 };

@@ -480,14 +480,17 @@ body {
   transform: translate(-50%, -50%);
   width: 100%;
   opacity: 0;
-  animation: youmi-bla-build 3.6s ease-in-out infinite;
+  animation-duration: 3.6s;
+  animation-iteration-count: infinite;
+  animation-timing-function: step-end;
+  pointer-events: none;
 }
 
 .youmi-bla-frame--full {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.05em;
+  gap: 0.12em;
 }
 
 .youmi-bla-line {
@@ -496,15 +499,15 @@ body {
 }
 
 .youmi-bla-frame:nth-child(1) {
-  animation-delay: 0s;
+  animation-name: youmi-bla-step-1;
 }
 
 .youmi-bla-frame:nth-child(2) {
-  animation-delay: -2.4s;
+  animation-name: youmi-bla-step-2;
 }
 
 .youmi-bla-frame:nth-child(3) {
-  animation-delay: -1.2s;
+  animation-name: youmi-bla-step-3;
 }
 
 .youmi-side-chatter.youmi-chatter-active-left
@@ -578,17 +581,43 @@ body {
   }
 }
 
-@keyframes youmi-bla-build {
+@keyframes youmi-bla-step-1 {
   0%,
-  32%,
-  100% {
+  33.3% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
   }
-  36%,
-  99% {
+  33.4%,
+  100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.94);
+  }
+}
+
+@keyframes youmi-bla-step-2 {
+  0%,
+  33.3% {
+    opacity: 0;
+  }
+  33.4%,
+  66.6% {
+    opacity: 1;
+  }
+  66.7%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes youmi-bla-step-3 {
+  0%,
+  66.6% {
+    opacity: 0;
+  }
+  66.7%,
+  99.9% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
@@ -666,9 +695,13 @@ body {
   animation: youmi-mouth-chatter 0.32s ease-in-out infinite;
 }
 
+.youmi-side-chatter.youmi-chatter-speak-bla .youmi-bla-frame {
+  opacity: 0;
+  animation: none;
+}
+
 .youmi-side-chatter.youmi-chatter-speak-bla .youmi-bla-frame--full {
   opacity: 1;
-  animation: none;
 }
 
 @keyframes youmi-mouth-chatter {
@@ -1351,10 +1384,11 @@ body {
   bottom: max(0.45rem, env(safe-area-inset-bottom, 0));
   background: rgba(255, 255, 255, 0.92);
   border-radius: 16px;
-  padding: 0.35rem 0.5rem 0.5rem;
+  padding: 0.4rem 0.55rem 0.55rem;
   box-shadow: var(--shadow);
-  width: min(108px, 24vw);
+  width: min(148px, 30vw);
   pointer-events: auto;
+  box-sizing: border-box;
 }
 
 .wardrobe-tabs {
@@ -1458,7 +1492,7 @@ body {
 
 .qa-wearable-icon {
   width: 100%;
-  height: 110px;
+  height: clamp(140px, 22vh, 180px);
   display: block;
 }
 
@@ -1582,7 +1616,7 @@ body {
     grid-row: 2;
     justify-self: end;
     margin: 0 0.35rem 0 0;
-    width: min(112px, 28vw);
+    width: min(148px, 32vw);
   }
 
   .zombie-dock {
@@ -1639,6 +1673,20 @@ body {
   .zombie-dock {
     grid-row: 2;
     height: clamp(155px, 21vh, 185px);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 700px) {
+  .zombie-dock {
+    height: clamp(220px, 34vh, 300px);
+    min-height: clamp(220px, 34vh, 300px);
+  }
+
+  .zombie-dock .zombie-char-ellie-cute .zombie-svg {
+    min-height: min(100%, 240px);
+    max-height: min(100%, 280px);
+    height: 100%;
+    width: auto;
   }
 }
 

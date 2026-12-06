@@ -38,9 +38,9 @@ export function mountKidWearablesContact(app: HTMLElement): void {
   const cells = KID_REWARDS.map((r) => {
     const preview =
       r.category === 'scarf'
-        ? `<svg class="zombie-svg qa-wearable-icon" viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg">${scarfSvg(r.id, 0)}</svg>`
+        ? `<svg class="zombie-svg qa-wearable-icon" viewBox="-60 -20 120 80" xmlns="http://www.w3.org/2000/svg">${scarfSvg(r.id, 18, 'ellie-cute')}</svg>`
         : r.category === 'hat'
-          ? `<svg class="zombie-svg qa-wearable-icon" viewBox="-50 -70 100 140" xmlns="http://www.w3.org/2000/svg">${hatSvg(r.id, -20, 'classic')}</svg>`
+          ? `<svg class="zombie-svg qa-wearable-icon" viewBox="-70 -90 140 160" xmlns="http://www.w3.org/2000/svg">${hatSvg(r.id, -8, 'classic')}</svg>`
           : '';
     return `<figure class="qa-kid-cell">
       ${preview}

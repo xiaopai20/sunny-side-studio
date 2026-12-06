@@ -4,6 +4,9 @@ import {
   bodyPatternDefs,
   extraSvg,
   hatSvg,
+  isKidHeadbandHat,
+  kidHeadbandBandSvg,
+  kidHeadbandTopSvg,
   petSvg,
   scarfSvg,
 } from './cosmetics';
@@ -124,6 +127,11 @@ export function renderYoumiSpikyZombie(opts: ZombieRenderOpts): string {
       ${equipped.pet !== 'pet-none' ? petSvg(equipped.pet) : ''}
       ${ear('left')}
       ${ear('right')}
+      ${
+        isKidHeadbandHat(equipped.hat)
+          ? kidHeadbandBandSvg(equipped.hat, meta.hatAnchorY, 'youmi-spiky')
+          : ''
+      }
       <g class="youmi-hair-spikes zombie-hair-tuft">
         ${spikeHair()}
       </g>
@@ -142,7 +150,15 @@ export function renderYoumiSpikyZombie(opts: ZombieRenderOpts): string {
       </g>
       ${equipped.scarf !== 'scarf-none' ? scarfSvg(equipped.scarf, meta.scarfAnchorY, 'youmi-spiky') : ''}
       ${stickLegs()}
-      <g class="zombie-hat">${equipped.hat !== 'hat-none' ? hatSvg(equipped.hat, meta.hatAnchorY, 'youmi-spiky') : ''}</g>
+      <g class="zombie-hat">${
+        equipped.hat !== 'hat-none' && !isKidHeadbandHat(equipped.hat)
+          ? hatSvg(equipped.hat, meta.hatAnchorY, 'youmi-spiky')
+          : ''
+      }${
+        isKidHeadbandHat(equipped.hat)
+          ? kidHeadbandTopSvg(equipped.hat, meta.hatAnchorY, 'youmi-spiky')
+          : ''
+      }</g>
     </g>
   </svg>`;
 

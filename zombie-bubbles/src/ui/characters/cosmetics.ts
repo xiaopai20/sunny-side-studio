@@ -3,6 +3,12 @@
 import type { CharacterId } from './registry';
 import { kidHatSvg, kidScarfSvg, scarfSlugFromId } from './kidWearables';
 
+export {
+  isKidHeadbandHat,
+  kidHeadbandBandSvg,
+  kidHeadbandTopSvg,
+} from './kidWearables';
+
 function hatId(id: string): string {
   return id.replace(/^hat-/, '');
 }
@@ -63,12 +69,12 @@ export function hatSvg(
 export function scarfSvg(
   id: string,
   neckY: number,
-  _character?: CharacterId,
+  character?: CharacterId,
 ): string {
   if (id === 'scarf-none' || !id.startsWith('scarf-')) return '';
   const slug = scarfSlugFromId(id);
   if (slug === 'kid-polka' || slug === 'kid-striped') {
-    return kidScarfSvg(slug, neckY);
+    return kidScarfSvg(slug, neckY, character);
   }
   if (slug.startsWith('proc') || id.startsWith('proc')) {
     return `<g class="zombie-scarf" transform="translate(0,${neckY})"><rect x="-30" y="-4" width="60" height="10" rx="3" fill="#74b9ff" stroke="#2d3436" stroke-width="2"/></g>`;

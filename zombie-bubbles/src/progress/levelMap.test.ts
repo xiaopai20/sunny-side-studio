@@ -25,4 +25,10 @@ describe('isPracticeSession', () => {
     expect(isPracticeSession(9, 9)).toBe(false);
     expect(isPracticeSession(3, 9)).toBe(true);
   });
+
+  it('regression: stale session level after level-up was wrongly treated as practice', () => {
+    const savedAfterLevelUp = 6;
+    expect(isPracticeSession(5, savedAfterLevelUp)).toBe(true);
+    expect(isPracticeSession(savedAfterLevelUp, savedAfterLevelUp)).toBe(false);
+  });
 });

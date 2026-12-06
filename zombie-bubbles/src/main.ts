@@ -557,7 +557,8 @@ function onBubbleTap(clientX: number, clientY: number): void {
     }
     setTimeout(() => {
       inputLocked = false;
-      if (leveledUp) {
+      if (leveledUp && profile) {
+        sessionPlayLevel = profile.level;
         celebrateReward = newReward;
         celebrateWearNew = true;
         screen = 'celebrate';
@@ -913,9 +914,14 @@ function bindCelebrate(): void {
       saveProfile(profileId, profile);
     }
     celebrateReward = null;
+    if (profileId && profile) {
+      profile = getProfile(profileId);
+      sessionPlayLevel = profile.level;
+    }
     screen = 'game';
     newQuestion();
     render();
+    updateHud();
   });
 }
 
@@ -996,6 +1002,16 @@ function bindGame(): void {
         if (!b || !canvas) return;
         const r = canvas.getBoundingClientRect();
         onBubbleTap(r.left + b.x, r.top + b.y);
+      },
+      get practising() {
+        return practisingNow();
+      },
+      get brainFilledCount() {
+        return document.querySelectorAll('.brain-bar .brain-chunk.filled')
+          .length;
+      },
+      continueCelebrate() {
+        app.querySelector<HTMLButtonElement>('.continue-btn')?.click();
       },
     };
   }
