@@ -11,9 +11,10 @@ A cute, kid-friendly maths game for **Ellie** and **Youmi**. Teach a friendly ba
 - Two separate profiles (Ellie / Youmi) with independent progress in `localStorage`
 - **Youmi:** count dots, addition within 10, “which number is bigger?” — auto read-aloud + speaker button
 - **Ellie:** add/subtract within 100, ×2/×5/×10, missing-number puzzles
-- Wrong answers are gentle (no timer, lives, or red X); after two misses the question glows as a hint
+- Wrong answers are gentle (no timer or red X): the zombie does a silly ~1s reaction and may drop one brain piece (never below 0, never a level-down); after two misses the question glows as a hint
 - 10 brain pieces → level up, zombie grows, new hats for the wardrobe
 - Web Audio synth SFX + mute toggle
+- Game zombie is a polished SVG based on **Ellie’s** hand-drawn character (`public/assets/zombie/ellie-zombie.png`, credited on the start screen)
 - Art/sounds centralized in `src/assets/config.ts` and `public/assets/` for easy swaps later
 
 ## Run locally
@@ -65,7 +66,7 @@ Build output is in `dist/`. For hosts other than GitHub Pages, set `base` in `vi
 | `src/questions/` | Question generators per child (+ shared types/utils) |
 | `src/assets/config.ts` | Hats, game tuning, future sound/image paths |
 | `src/game/bubbles.ts` | Canvas bubble physics and rendering |
-| `src/ui/zombie.ts` | SVG zombie + hats (replaceable later) |
+| `src/ui/zombie.ts` | Animated SVG baby zombie (inspired by Ellie’s drawing) + hats |
 | `src/storage/profile.ts` | Per-profile save data |
 | `public/assets/` | Drop-in custom art and audio |
 

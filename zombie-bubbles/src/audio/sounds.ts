@@ -64,3 +64,39 @@ export function playLevelUp(): void {
   const notes = [523, 659, 784, 1047];
   notes.forEach((f, i) => setTimeout(() => tone(f, 0.2, 'square', 0.08), i * 120));
 }
+
+/** Cartoon spring sound for silly wrong-answer moments. */
+export function playCartoonBoing(): void {
+  if (isMuted()) return;
+  const c = ac();
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(320, c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(780, c.currentTime + 0.12);
+  o.frequency.exponentialRampToValueAtTime(260, c.currentTime + 0.35);
+  g.gain.setValueAtTime(0.14, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.4);
+  o.connect(g);
+  g.connect(c.destination);
+  o.start();
+  o.stop(c.currentTime + 0.42);
+}
+
+/** Cartoon wah-wah slide for dizzy / goofy moments. */
+export function playCartoonWah(): void {
+  if (isMuted()) return;
+  const c = ac();
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(420, c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(180, c.currentTime + 0.28);
+  o.frequency.exponentialRampToValueAtTime(260, c.currentTime + 0.42);
+  g.gain.setValueAtTime(0.07, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.45);
+  o.connect(g);
+  g.connect(c.destination);
+  o.start();
+  o.stop(c.currentTime + 0.48);
+}

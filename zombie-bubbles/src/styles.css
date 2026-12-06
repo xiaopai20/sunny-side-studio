@@ -142,6 +142,37 @@ body {
   font-weight: 700;
 }
 
+.designer-credit {
+  position: absolute;
+  z-index: 2;
+  left: 1rem;
+  bottom: 1rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 110px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.designer-credit img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 4px 14px rgba(70, 50, 90, 0.12);
+}
+
+.designer-credit figcaption {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.15;
+  opacity: 0.88;
+}
+
 .icon-btn,
 .text-btn,
 .primary-btn,
@@ -201,19 +232,36 @@ body {
   font-size: 1.2rem;
 }
 
+.game-hud {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.1rem 0.65rem 0.35rem;
+  width: 100%;
+}
+
+.game-hud .question-panel {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
 .game-scene .question-panel {
   position: relative;
   z-index: 2;
-  margin: 0.15rem auto 0;
-  width: min(92%, 640px);
+  width: 100%;
   background: rgba(255, 255, 255, 0.92);
   border-radius: 24px;
-  padding: 0.85rem 3.75rem 0.85rem 1.25rem;
+  padding: 0.75rem 3.5rem 0.75rem 1.1rem;
   box-shadow: var(--shadow);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   transition: box-shadow 0.3s ease, transform 0.3s ease;
   flex-shrink: 0;
 }
@@ -265,20 +313,18 @@ body {
 }
 
 .game-scene .brain-meter {
-  position: absolute;
-  z-index: 5;
-  top: 3.6rem;
-  left: 0.65rem;
-  padding: 0.4rem 0.55rem 0.45rem;
+  position: relative;
+  flex-shrink: 0;
+  padding: 0.35rem 0.5rem 0.4rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.25rem;
+  gap: 0.2rem;
   background: rgba(255, 255, 255, 0.9);
   border-radius: 14px;
   box-shadow: var(--shadow);
   pointer-events: none;
-  max-width: min(148px, 36vw);
+  width: min(148px, 34vw);
 }
 
 .play-stage {
@@ -289,6 +335,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  padding-right: min(136px, 30vw);
 }
 
 .bubble-playfield {
@@ -354,6 +401,7 @@ body {
 }
 
 .zombie-figure {
+  position: relative;
   height: 100%;
   display: flex;
   align-items: flex-end;
@@ -362,13 +410,234 @@ body {
   transform-origin: center bottom;
 }
 
-.zombie-dock.blowing .zombie-figure {
-  animation: blow-pulse 0.45s ease-in-out infinite alternate;
+.zombie-animate .zombie-body-stack {
+  animation: zombie-idle-bob 3.2s ease-in-out infinite;
+  transform-origin: center 78%;
 }
 
-@keyframes blow-pulse {
-  from { transform: scale(var(--zs, 1)) translateY(0); }
-  to { transform: scale(calc(var(--zs, 1) * 1.05)) translateY(-6px); }
+.zombie-animate .zombie-arm-left {
+  transform-origin: -40px 10px;
+  animation: zombie-wave-left 2.4s ease-in-out infinite;
+}
+
+.zombie-animate .zombie-arm-right {
+  transform-origin: 40px 10px;
+  animation: zombie-wave-right 2.4s ease-in-out 0.35s infinite;
+}
+
+.zombie-animate .zombie-arm-scratch {
+  animation: none;
+}
+
+.zombie-scratch-pose .zombie-arm-left {
+  animation: scratch-left 0.5s ease-in-out infinite alternate;
+}
+
+.zombie-scratch-pose .zombie-arm-right {
+  animation: none;
+}
+
+.zombie-animate .zombie-eyelid {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: zombie-blink 4.5s ease-in-out infinite;
+}
+
+.zombie-dock.blowing .zombie-figure {
+  animation: blow-squash 0.42s ease-in-out infinite alternate;
+}
+
+.zombie-dock.blowing .zombie-mouth-blowing .zombie-mouth-hole {
+  animation: mouth-puff 0.42s ease-in-out infinite alternate;
+}
+
+.zombie-dock.mood-munch .zombie-figure {
+  animation: happy-bounce 0.55s ease-out 2;
+}
+
+.zombie-dock.mood-confused:not([class*='reaction-']) .zombie-body-stack {
+  animation: head-tilt 0.45s ease-in-out 3;
+}
+
+.zombie-dock.reaction-dizzy .zombie-body-stack {
+  animation: dizzy-wobble 0.9s ease-in-out;
+}
+
+.zombie-dock.reaction-dizzy .zombie-pupil {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: pupil-spin 0.9s linear;
+}
+
+.zombie-dock.reaction-hair-boing .zombie-hair-tuft {
+  transform-origin: center bottom;
+  animation: hair-spring 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) 2;
+}
+
+.zombie-dock.reaction-goofy .zombie-tongue {
+  transform-origin: center top;
+  animation: tongue-flap 0.18s ease-in-out infinite alternate;
+}
+
+.zombie-figure.reaction-sneeze .sneeze-cloud {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.sneeze-bit {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fff, rgba(200, 240, 255, 0.5));
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  animation: sneeze-burst 0.85s ease-out forwards;
+  animation-delay: calc(var(--si) * 0.04s);
+  opacity: 0;
+}
+
+.sneeze-bit:nth-child(odd) {
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+}
+
+.brain-drop-fx {
+  position: fixed;
+  left: var(--drop-x);
+  top: var(--drop-y);
+  width: 30px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 30;
+}
+
+.brain-drop-fx.run {
+  animation: brain-fall-bounce 1s ease-in forwards;
+}
+
+@keyframes dizzy-wobble {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  20% { transform: rotate(-10deg) translateY(-4px); }
+  40% { transform: rotate(9deg) translateY(2px); }
+  60% { transform: rotate(-7deg) translateY(-3px); }
+  80% { transform: rotate(6deg) translateY(1px); }
+}
+
+@keyframes pupil-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(720deg); }
+}
+
+@keyframes hair-spring {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  40% { transform: scaleY(1.45) translateY(-12px); }
+  70% { transform: scaleY(0.92) translateY(2px); }
+}
+
+@keyframes tongue-flap {
+  from { transform: rotate(-8deg) scaleY(1); }
+  to { transform: rotate(12deg) scaleY(1.15); }
+}
+
+/* sneeze fan-out (fixed angles per child) */
+.sneeze-bit:nth-child(1) { --sx: -42px; --sy: -30px; }
+.sneeze-bit:nth-child(2) { --sx: -20px; --sy: -48px; }
+.sneeze-bit:nth-child(3) { --sx: 4px; --sy: -52px; }
+.sneeze-bit:nth-child(4) { --sx: 28px; --sy: -44px; }
+.sneeze-bit:nth-child(5) { --sx: 46px; --sy: -28px; }
+.sneeze-bit:nth-child(6) { --sx: 38px; --sy: -8px; }
+.sneeze-bit:nth-child(7) { --sx: 14px; --sy: -38px; }
+.sneeze-bit:nth-child(8) { --sx: -10px; --sy: -42px; }
+.sneeze-bit:nth-child(9) { --sx: -32px; --sy: -18px; }
+.sneeze-bit:nth-child(10) { --sx: 22px; --sy: -22px; }
+
+@keyframes sneeze-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(0.25);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--sx), var(--sy)) scale(1);
+  }
+}
+
+@keyframes brain-fall-bounce {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(calc(-50% + 30px), calc(-50% + 100px)) rotate(95deg);
+  }
+  48% {
+    transform: translate(calc(-50% + 55px), calc(-50% + 75px)) rotate(160deg);
+  }
+  100% {
+    transform: translate(calc(-50% + 95px), calc(-50% + 190px)) rotate(250deg);
+    opacity: 0;
+  }
+}
+
+@keyframes zombie-idle-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(0.6deg); }
+}
+
+@keyframes zombie-wave-left {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-8deg); }
+}
+
+@keyframes zombie-wave-right {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes scratch-left {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-14deg); }
+}
+
+@keyframes zombie-blink {
+  0%, 45%, 49%, 94%, 100% { transform: scaleY(0); }
+  47%, 96% { transform: scaleY(1); }
+}
+
+@keyframes blow-squash {
+  from {
+    transform: scale(var(--zs, 1)) scaleX(1.02) scaleY(0.96);
+  }
+  to {
+    transform: scale(var(--zs, 1)) scaleX(0.97) scaleY(1.05) translateY(-5px);
+  }
+}
+
+@keyframes mouth-puff {
+  from { transform: scale(1); }
+  to { transform: scale(1.15); }
+}
+
+@keyframes happy-bounce {
+  0%, 100% { transform: scale(var(--zs, 1)) translateY(0); }
+  40% { transform: scale(var(--zs, 1)) translateY(-18px); }
+  65% { transform: scale(var(--zs, 1)) translateY(-6px); }
+}
+
+@keyframes head-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
 }
 
 .zombie-svg {
@@ -415,16 +684,17 @@ body {
   border-top-color: white;
 }
 
-.wardrobe {
+.play-stage .wardrobe {
   position: absolute;
   z-index: 4;
-  right: 0.5rem;
-  bottom: 0.65rem;
+  right: 0.25rem;
+  bottom: 0.55rem;
   background: rgba(255, 255, 255, 0.92);
   border-radius: 16px;
   padding: 0.4rem 0.55rem 0.55rem;
   box-shadow: var(--shadow);
-  width: min(128px, 28vw);
+  width: min(120px, 26vw);
+  pointer-events: auto;
 }
 
 .wardrobe-title {
@@ -511,32 +781,87 @@ body {
 }
 
 @media (orientation: portrait) {
-  .wardrobe {
-    right: 0.5rem;
-    left: auto;
-    bottom: 0.5rem;
-    top: auto;
-  }
-
-  .question-panel {
-    width: min(96%, 640px);
-    padding-right: 3.25rem;
-    margin-left: auto;
-    margin-right: auto;
+  .game-hud {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
   }
 
   .game-scene .brain-meter {
-    top: 3.4rem;
-    left: 0.5rem;
-    max-width: 130px;
+    width: auto;
+    max-width: 100%;
+    align-self: flex-start;
+  }
+
+  .game-scene .question-panel {
+    padding-right: 3.25rem;
+  }
+
+  .play-stage {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto auto;
+    padding-right: 0;
+    row-gap: 0.15rem;
+  }
+
+  .bubble-playfield {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .play-stage .wardrobe {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+    margin: 0 0.35rem 0 0;
+    width: min(112px, 28vw);
   }
 
   .zombie-dock {
-    height: clamp(220px, 28vh, 270px);
+    grid-column: 1;
+    grid-row: 3;
+    height: clamp(190px, 24vh, 230px);
+    min-width: 0;
+    overflow: visible;
+    justify-content: center;
+  }
+
+  .zombie-dock .zombie-svg {
+    max-width: min(92vw, 340px);
   }
 
   .game-scene {
     padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  .designer-credit {
+    left: 0.5rem;
+    bottom: 0.5rem;
+  }
+}
+
+@media (max-width: 420px) and (orientation: portrait) {
+  .play-stage {
+    grid-template-rows: 1fr auto;
+  }
+
+  .play-stage .wardrobe {
+    position: absolute;
+    top: 0.2rem;
+    right: 0.15rem;
+    grid-row: auto;
+    z-index: 3;
+    margin: 0;
+    width: min(100px, 26vw);
+  }
+
+  .zombie-dock {
+    grid-row: 2;
+    height: clamp(155px, 21vh, 185px);
   }
 }
 
@@ -544,5 +869,27 @@ body {
   .brain-chunk {
     width: 18px;
     height: 15px;
+  }
+
+  .brain-bar {
+    max-width: 120px;
+  }
+
+  .question-text {
+    font-size: clamp(1.35rem, 5vw, 1.85rem);
+  }
+
+  .top-bar {
+    padding: 0.35rem 0.5rem;
+  }
+}
+
+@media (max-height: 700px) and (orientation: portrait) {
+  .zombie-dock {
+    height: clamp(160px, 22vh, 200px);
+  }
+
+  .game-hud {
+    padding-bottom: 0.2rem;
   }
 }

@@ -1,5 +1,6 @@
 import './styles.css';
 import {
+  designerArtUrl,
   GAME_CONFIG,
   HATS,
   PROFILE_META,
@@ -8,7 +9,8 @@ import {
 } from './assets/config';
 import {
   ensureAudio,
-  playHmm,
+  playCartoonBoing,
+  playCartoonWah,
   playLevelUp,
   playPop,
   playYum,
@@ -32,13 +34,19 @@ import {
   applyBrainPiece,
   getProfile,
   isMuted,
+  loseBrainPiece,
   saveProfile,
   zombieScale,
   type ProfileState,
 } from './storage/profile';
 import { speak, warmupVoices } from './ui/speech';
 import { brainChunkMarkup } from './ui/brain';
+import { spawnBrainDropFx } from './ui/brainDropFx';
 import { renderZombie } from './ui/zombie';
+import {
+  pickWrongReaction,
+  type WrongReactionId,
+} from './ui/wrongReaction';
 
 type Screen = 'start' | 'game' | 'celebrate';
 
@@ -62,6 +70,7 @@ let celebrateHat: HatId | null = null;
 let raf = 0;
 let lastT = 0;
 let inputLocked = false;
+let wrongReaction: WrongReactionId | null = null;
 
 function canvasCssSize(canvas: HTMLCanvasElement): { w: number; h: number } {
   const rect = canvas.getBoundingClientRect();
@@ -75,10 +84,28 @@ function displayMood(): 'happy' | 'confused' | 'munch' | 'blow' {
 
 function triggerBlow(): void {
   blowUntil = performance.now() + 800;
-  document.getElementById('zombie-dock')?.classList.add('blowing');
+  syncZombieDockClasses();
   window.setTimeout(() => {
-    document.getElementById('zombie-dock')?.classList.remove('blowing');
+    syncZombieDockClasses();
   }, 800);
+}
+
+function syncZombieDockClasses(): void {
+  const dock = document.getElementById('zombie-dock');
+  if (!dock) return;
+  const dm = displayMood();
+  dock.classList.toggle('blowing', dm === 'blow');
+  dock.classList.toggle('mood-munch', mood === 'munch');
+  dock.classList.toggle('mood-confused', mood === 'confused');
+  const reactions: WrongReactionId[] = [
+    'dizzy',
+    'sneeze',
+    'hair-boing',
+    'goofy',
+  ];
+  for (const id of reactions) {
+    dock.classList.toggle(`reaction-${id}`, wrongReaction === id);
+  }
 }
 
 function resetBubblesForQuestion(animate = true): void {
@@ -269,29 +296,42 @@ function onBubbleTap(clientX: number, clientY: number): void {
       hideSpeechLater();
     }, 900);
   } else {
+    inputLocked = true;
     hit.popping = true;
     playPop(false);
     questionMisses += 1;
+    const react = pickWrongReaction();
+    wrongReaction = react.id;
     mood = 'confused';
-    scratch = true;
-    speechText = 'Hmm, not that one!';
+    scratch = false;
+    speechText = react.line;
     speechVisible = true;
-    playHmm();
+    if (react.sound === 'boing') playCartoonBoing();
+    else playCartoonWah();
+
+    if (profile.brainPieces > 0) spawnBrainDropFx();
+    const lost = loseBrainPiece(profileId);
+    profile = {
+      ...lost.state,
+      missStreakOnQuestion: questionMisses,
+    };
+    saveProfile(profileId, profile);
+
     if (questionMisses >= GAME_CONFIG.missesBeforeHint) {
       showHint = true;
       document.getElementById('question-panel')?.classList.add('question-hint');
     }
-    profile = { ...profile, missStreakOnQuestion: questionMisses };
-    saveProfile(profileId, profile);
     updateHud();
     updateZombieDom();
-    setTimeout(() => {
+
+    window.setTimeout(() => {
       bubbles = bubbles.filter((b) => !(b.popping && b.id === hit.id));
+      wrongReaction = null;
       mood = 'happy';
-      scratch = false;
       speechVisible = false;
+      inputLocked = false;
       updateZombieDom();
-    }, 1200);
+    }, 1000);
   }
 }
 
@@ -346,6 +386,10 @@ function renderStart(): string {
           })
           .join('')}
       </div>
+      <figure class="designer-credit">
+        <img src="${designerArtUrl()}" width="80" height="80" alt="" loading="lazy" decoding="async" />
+        <figcaption>Zombie designed by Ellie</figcaption>
+      </figure>
       <button class="icon-btn mute-global" type="button" aria-label="${muted ? 'Unmute' : 'Mute'}">
         ${muted ? '🔇' : '🔊'}
       </button>
@@ -374,17 +418,19 @@ function renderGame(): string {
         <span class="player-tag">${m.displayName}</span>
         <button class="icon-btn mute-btn" type="button" aria-label="${muted ? 'Unmute' : 'Mute'}">${muted ? '🔇' : '🔊'}</button>
       </div>
-      <div class="brain-meter" aria-label="Brain progress ${brains} of ${GAME_CONFIG.brainsPerLevel}">
-        <span class="brain-label">Brain pieces</span>
-        <div class="brain-bar">${Array.from({ length: GAME_CONFIG.brainsPerLevel })
-          .map((_, i) => brainChunkMarkup(i < brains))
-          .join('')}</div>
-      </div>
-      <div class="question-panel${hintClass}" id="question-panel">
-        <div class="question-text">${escapeHtml(q.prompt)}</div>
-        ${dots}
-        <button class="speaker-btn" type="button" aria-label="Read question aloud">🔈</button>
-      </div>
+      <header class="game-hud">
+        <div class="brain-meter" aria-label="Brain progress ${brains} of ${GAME_CONFIG.brainsPerLevel}">
+          <span class="brain-label">Brain pieces</span>
+          <div class="brain-bar">${Array.from({ length: GAME_CONFIG.brainsPerLevel })
+            .map((_, i) => brainChunkMarkup(i < brains))
+            .join('')}</div>
+        </div>
+        <div class="question-panel${hintClass}" id="question-panel">
+          <div class="question-text">${escapeHtml(q.prompt)}</div>
+          ${dots}
+          <button class="speaker-btn" type="button" aria-label="Read question aloud">🔈</button>
+        </div>
+      </header>
       <div class="play-stage">
         <div class="bubble-playfield">
           <canvas id="bubble-canvas" class="bubble-canvas"></canvas>
@@ -399,19 +445,19 @@ function renderGame(): string {
           })}
           <div class="speech-bubble ${speechVisible ? 'show' : ''}" id="speech-bubble">${escapeHtml(speechText)}</div>
         </div>
+        <aside class="wardrobe">
+          <p class="wardrobe-title">Hats</p>
+          <div class="hat-row">
+            ${p.hatsUnlocked
+              .map((hid) => {
+                const h = HATS.find((x) => x.id === hid);
+                const on = p.equippedHat === hid;
+                return `<button class="hat-btn ${on ? 'on' : ''}" data-hat="${hid}" type="button" title="${h?.label ?? hid}">${hatEmoji(hid)}</button>`;
+              })
+              .join('')}
+          </div>
+        </aside>
       </div>
-      <aside class="wardrobe">
-        <p class="wardrobe-title">Hats</p>
-        <div class="hat-row">
-          ${p.hatsUnlocked
-            .map((hid) => {
-              const h = HATS.find((x) => x.id === hid);
-              const on = p.equippedHat === hid;
-              return `<button class="hat-btn ${on ? 'on' : ''}" data-hat="${hid}" type="button" title="${h?.label ?? hid}">${hatEmoji(hid)}</button>`;
-            })
-            .join('')}
-        </div>
-      </aside>
     </div>`;
 }
 
@@ -479,6 +525,7 @@ function bindCelebrate(): void {
 }
 
 function bindGame(): void {
+  syncZombieDockClasses();
   const canvas = app.querySelector<HTMLCanvasElement>('#bubble-canvas')!;
   resizeCanvas(canvas);
   if (question) resetBubblesForQuestion();
@@ -520,6 +567,9 @@ function bindGame(): void {
       },
       get bubbles() {
         return bubbles;
+      },
+      get profile() {
+        return profile;
       },
       tapCorrect: () => {
         const b = bubbles.find(
@@ -565,8 +615,10 @@ function updateZombieDom(): void {
     scale: zombieScale(profile.level),
     mood: displayMood(),
     scratch,
+    reaction: wrongReaction,
   });
   dock.innerHTML = `${zombieHtml}${speechHtml}`;
+  syncZombieDockClasses();
 }
 
 mount();

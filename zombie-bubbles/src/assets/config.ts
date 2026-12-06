@@ -9,6 +9,10 @@ export const ASSET_CONFIG = {
     levelUp: { type: 'synth' as const, id: 'levelUp' },
     hmm: { type: 'synth' as const, id: 'hmm' },
   },
+  zombie: {
+    /** Ellie's original hand-drawn zombie scan (start-screen credit). */
+    designerArt: 'assets/zombie/ellie-zombie.png',
+  },
   // Future: map hat id -> image path under public/assets/hats/
   hatImages: {} as Record<string, string>,
 } as const;
@@ -39,15 +43,20 @@ export const PROFILE_META = {
   ellie: {
     displayName: 'Ellie',
     subtitle: 'Year 2 · Big sums!',
-    zombieTint: '#9fd89f',
+    zombieTint: '#b8e8b8',
     accent: '#ff8fab',
   },
   youmi: {
     displayName: 'Youmi',
     subtitle: 'Kindergarten · Count & add!',
-    zombieTint: '#b5e8a8',
+    zombieTint: '#c5f0b8',
     accent: '#ffd166',
   },
 } as const;
 
 export type ProfileId = keyof typeof PROFILE_META;
+
+export function designerArtUrl(): string {
+  const base = import.meta.env.BASE_URL;
+  return `${base}${ASSET_CONFIG.zombie.designerArt}`;
+}
