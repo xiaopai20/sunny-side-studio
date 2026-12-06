@@ -38,18 +38,37 @@ export interface ReservedZone {
   h: number;
 }
 
+/** Bottom-right wardrobe panel — keep answer bubbles tappable beside it. */
+export function wardrobeReserveZone(width: number, height: number): ReservedZone {
+  const wingW = Math.max(96, Math.min(148, width * 0.15));
+  const wingH = Math.max(110, Math.min(240, height * 0.34));
+  return { x: width - wingW - 6, y: height - wingH, w: wingW, h: wingH };
+}
+
 /** Keep answer bubbles out of Youmi's side chatter wings at the bottom of the playfield. */
-export function youmiAnswerBubbleReserveZones(
+export function youmiChatterReserveZones(
   width: number,
   height: number,
 ): ReservedZone[] {
-  const bandTop = height * 0.68;
+  const bandTop = height * 0.62;
   const bandH = height - bandTop;
-  const wingW = width * 0.3;
+  const wingW = width * 0.26;
   return [
     { x: 0, y: bandTop, w: wingW, h: bandH },
     { x: width - wingW, y: bandTop, w: wingW, h: bandH },
   ];
+}
+
+export function answerBubbleReserveZones(
+  profile: 'ellie' | 'youmi',
+  width: number,
+  height: number,
+): ReservedZone[] {
+  const zones = [wardrobeReserveZone(width, height)];
+  if (profile === 'youmi') {
+    zones.push(...youmiChatterReserveZones(width, height));
+  }
+  return zones;
 }
 
 let nextId = 0;

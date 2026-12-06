@@ -21,7 +21,7 @@ import {
 } from './audio/sounds';
 import {
   createBubbles,
-  youmiAnswerBubbleReserveZones,
+  answerBubbleReserveZones,
   type ReservedZone,
   drawBubbles,
   drawParticles,
@@ -213,8 +213,7 @@ function resetBubblesForQuestion(animate = true): void {
   if (!canvas || !question || !profile) return;
   const { w, h } = canvasCssSize(canvas);
   bubbleSpawn = mouthOrigin(w, h);
-  answerReserveZones =
-    profileId === 'youmi' ? youmiAnswerBubbleReserveZones(w, h) : [];
+  answerReserveZones = answerBubbleReserveZones(profileId!, w, h);
   bubbles = createBubbles(
     question.choices,
     w,
