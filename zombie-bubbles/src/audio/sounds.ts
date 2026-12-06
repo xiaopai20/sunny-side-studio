@@ -14,7 +14,18 @@ export function ensureAudio(): void {
 export function toggleMute(): boolean {
   const next = !isMuted();
   setMuted(next);
+  if (!next) {
+    ensureAudio();
+    playUnmuteChirp();
+  }
   return next;
+}
+
+/** Short ping so unmute feels responsive (there is no background music track). */
+export function playUnmuteChirp(): void {
+  if (isMuted()) return;
+  tone(660, 0.06, 'sine', 0.1);
+  setTimeout(() => tone(880, 0.08, 'triangle', 0.08), 50);
 }
 
 function tone(

@@ -82,6 +82,16 @@ function displayMood(): 'happy' | 'confused' | 'munch' | 'blow' {
   return mood;
 }
 
+function sfxMuteLabel(muted: boolean): string {
+  return muted ? 'Unmute game sounds' : 'Mute game sounds';
+}
+
+function sfxMuteTitle(muted: boolean): string {
+  return muted
+    ? 'Sounds are off (pops & effects). Tap for sound — no background music.'
+    : 'Game sounds on (bubble pops, yum, boings). No background music.';
+}
+
 function triggerBlow(): void {
   blowUntil = performance.now() + 800;
   syncZombieDockClasses();
@@ -390,7 +400,7 @@ function renderStart(): string {
         <img src="${designerArtUrl()}" width="80" height="80" alt="" loading="lazy" decoding="async" />
         <figcaption>Zombie designed by Ellie</figcaption>
       </figure>
-      <button class="icon-btn mute-global" type="button" aria-label="${muted ? 'Unmute' : 'Mute'}">
+      <button class="icon-btn mute-global" type="button" aria-label="${sfxMuteLabel(muted)}" title="${sfxMuteTitle(muted)}">
         ${muted ? '🔇' : '🔊'}
       </button>
     </div>`;
@@ -416,7 +426,7 @@ function renderGame(): string {
       <div class="top-bar">
         <button class="text-btn back-btn" type="button">← Home</button>
         <span class="player-tag">${m.displayName}</span>
-        <button class="icon-btn mute-btn" type="button" aria-label="${muted ? 'Unmute' : 'Mute'}">${muted ? '🔇' : '🔊'}</button>
+        <button class="icon-btn mute-btn" type="button" aria-label="${sfxMuteLabel(muted)}" title="${sfxMuteTitle(muted)}">${muted ? '🔇' : '🔊'}</button>
       </div>
       <header class="game-hud">
         <div class="brain-meter" aria-label="Brain progress ${brains} of ${GAME_CONFIG.brainsPerLevel}">
@@ -428,7 +438,7 @@ function renderGame(): string {
         <div class="question-panel${hintClass}" id="question-panel">
           <div class="question-text">${escapeHtml(q.prompt)}</div>
           ${dots}
-          <button class="speaker-btn" type="button" aria-label="Read question aloud">🔈</button>
+          <button class="speaker-btn" type="button" aria-label="Read question aloud" title="Read question aloud (voice)">🔈</button>
         </div>
       </header>
       <div class="play-stage">
@@ -549,7 +559,12 @@ function bindGame(): void {
   app.querySelector('.mute-btn')?.addEventListener('click', () => {
     toggleMute();
     const btn = app.querySelector('.mute-btn');
-    if (btn) btn.textContent = isMuted() ? '🔇' : '🔊';
+    if (btn) {
+      const m = isMuted();
+      btn.textContent = m ? '🔇' : '🔊';
+      btn.setAttribute('aria-label', sfxMuteLabel(m));
+      btn.setAttribute('title', sfxMuteTitle(m));
+    }
   });
   app.querySelector('.speaker-btn')?.addEventListener('click', () => {
     if (question) speak(question.speechText);
