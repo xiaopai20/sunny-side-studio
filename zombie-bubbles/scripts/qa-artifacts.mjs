@@ -106,10 +106,10 @@ async function checkYoumiChoices(page) {
     const bad = await page.evaluate(() => {
       const q = window.__BZB?.question;
       if (!q) return [];
-      return q.choices.filter((n) => n < 0 || n > 10);
+      return q.choices.filter((n) => n < 0);
     });
     if (bad?.length) {
-      console.error('Youmi choice out of 0-10:', bad);
+      console.error('Youmi choice has negative:', bad);
       process.exitCode = 1;
       break;
     }
@@ -265,6 +265,7 @@ await waitBzb(page);
 await page.evaluate(() => window.__BZB.tapCorrect());
 await page.waitForSelector('.celebrate-scene', { timeout: 5000 });
 await page.waitForTimeout(500);
+await page.screenshot({ path: path.join(ART, 'level-up-reveal.png') });
 await page.screenshot({ path: path.join(ART, 'level-up.png') });
 await page.click('.continue-btn');
 await waitGame(page);

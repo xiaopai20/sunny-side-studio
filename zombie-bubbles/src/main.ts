@@ -34,7 +34,7 @@ import {
   type Particle,
   type SpawnOrigin,
 } from './game/bubbles';
-import { generateQuestion, type Question } from './questions';
+import { generateQuestion, type Question, type QuestionContext } from './questions';
 import {
   equipReward,
   lookupReward,
@@ -105,6 +105,8 @@ let wrongBubbleHitId: number | null = null;
 let wrongEndTimer = 0;
 let answerReserveZones: ReservedZone[] = [];
 let questionChatterQuietUntil = 0;
+let consecutiveCorrect = 0;
+let consecutiveWrong = 0;
 
 function canvasCssSize(canvas: HTMLCanvasElement): { w: number; h: number } {
   const rect = canvas.getBoundingClientRect();
@@ -198,6 +200,29 @@ function resetBubblesForQuestion(animate = true): void {
   }
 }
 
+function dotsMarkup(q: Question): string {
+  if (q.dotCount == null) return '';
+  const layout = q.dotLayout === 'tenframe' ? ' dots-row--tenframe' : '';
+  const removed = q.dotsRemoved ?? 0;
+  const inner = Array.from({ length: q.dotCount }, (_, i) => {
+    const crossed = removed > 0 && i >= q.dotCount! - removed;
+    return `<span class="dot${crossed ? ' dot--crossed' : ''}"></span>`;
+  }).join('');
+  return `<div class="dots-row${layout}" aria-hidden="true">${inner}</div>`;
+}
+
+function buildQuestionContext(): QuestionContext {
+  let bandShift: -1 | 0 | 1 = 0;
+  if (consecutiveWrong >= 2) {
+    bandShift = -1;
+    consecutiveWrong = 0;
+  } else if (consecutiveCorrect >= 5) {
+    bandShift = 1;
+    consecutiveCorrect = 0;
+  }
+  return { level: profile!.level, bandShift };
+}
+
 function syncQuestionPanelDom(): void {
   if (!question) return;
   const panel = document.getElementById('question-panel');
@@ -209,13 +234,13 @@ function syncQuestionPanelDom(): void {
   if (question.dotCount != null) {
     if (!dotsRow) {
       dotsRow = document.createElement('div');
-      dotsRow.className = 'dots-row';
       dotsRow.setAttribute('aria-hidden', 'true');
       panel.insertBefore(dotsRow, panel.querySelector('.speaker-btn'));
     }
-    dotsRow.innerHTML = Array.from({ length: question.dotCount })
-      .map(() => '<span class="dot"></span>')
-      .join('');
+    const tmp = document.createElement('div');
+    tmp.innerHTML = dotsMarkup(question);
+    const fresh = tmp.firstElementChild!;
+    dotsRow.replaceWith(fresh);
   } else if (dotsRow) {
     dotsRow.remove();
   }
@@ -336,6 +361,8 @@ function startGame(id: ProfileId): void {
     }, 400);
   }
   questionMisses = 0;
+  consecutiveCorrect = 0;
+  consecutiveWrong = 0;
   screen = 'game';
   newQuestion();
   render();
@@ -344,7 +371,7 @@ function startGame(id: ProfileId): void {
 
 function newQuestion(): void {
   if (!profileId || !profile) return;
-  question = generateQuestion(profileId, { level: profile.level });
+  question = generateQuestion(profileId, buildQuestionContext());
   questionMisses = 0;
   showHint = false;
   mood = 'happy';
@@ -434,6 +461,8 @@ function onBubbleTap(clientX: number, clientY: number): void {
   if (!hit) return;
   ensureAudio();
   if (hit.value === question.correctAnswer) {
+    consecutiveCorrect += 1;
+    consecutiveWrong = 0;
     inputLocked = true;
     hit.popping = true;
     playPop(true);
@@ -467,6 +496,8 @@ function onBubbleTap(clientX: number, clientY: number): void {
       hideSpeechLater();
     }, 900);
   } else {
+    consecutiveWrong += 1;
+    consecutiveCorrect = 0;
     inputLocked = true;
     hit.popping = true;
     wrongBubbleHitId = hit.id;
@@ -610,12 +641,7 @@ function renderGame(): string {
       ? 'speech-bubble show'
       : 'speech-bubble';
   const hintClass = showHint ? ' question-hint' : '';
-  const dots =
-    q.dotCount != null
-      ? `<div class="dots-row" aria-hidden="true">${Array.from({ length: q.dotCount })
-          .map(() => '<span class="dot"></span>')
-          .join('')}</div>`
-      : '';
+  const dots = dotsMarkup(q);
 
   return `
     <div class="scene game-scene">

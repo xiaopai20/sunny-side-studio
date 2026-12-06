@@ -69,15 +69,9 @@ export function youmiDistractors(
   correct: number,
   used: Set<number>,
 ): number[] {
-  return [-2, -1, 1, 2]
+  return [-3, -2, -1, 1, 2, 3]
     .map((d) => correct + d)
-    .filter((n) => n >= 0 && n <= 10 && !used.has(n));
-}
-
-const YOUMI_BOUNDS: ChoiceBounds = { min: 0, max: 10 };
-
-export function buildYoumiChoices(correct: number, count: number): number[] {
-  return buildChoices(correct, count, youmiDistractors, YOUMI_BOUNDS);
+    .filter((n) => !used.has(n));
 }
 
 export function plausibleDistractors(
