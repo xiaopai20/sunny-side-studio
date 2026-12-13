@@ -1,0 +1,499 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1a1035;
+  font-family: 'Nunito', system-ui, sans-serif;
+  touch-action: manipulation;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+}
+
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.card-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  overflow: hidden;
+}
+
+.top-controls {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.studio-link,
+.sound-toggle {
+  pointer-events: auto;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  text-decoration: none;
+  color: #f3e5f5;
+  background: rgba(74, 20, 140, 0.55);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+
+.studio-link:hover,
+.sound-toggle:hover {
+  background: rgba(123, 31, 162, 0.75);
+}
+
+.sound-hint {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 65;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #5e35b1;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  animation: hint-pulse 2s ease-in-out infinite;
+}
+
+.sound-hint.hidden {
+  display: none;
+}
+
+@keyframes hint-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateX(-50%) scale(1.03);
+  }
+}
+
+.scene-svg {
+  width: min(100vw, calc(100vh * 800 / 480));
+  height: auto;
+  max-height: calc(100dvh - 88px);
+  flex-shrink: 1;
+  display: block;
+}
+
+.greeting {
+  text-align: center;
+  margin-top: -4px;
+  padding-bottom: 8px;
+  cursor: pointer;
+  user-select: none;
+  z-index: 40;
+}
+
+.greet-line,
+.greet-from {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  color: #4a148c;
+  font-size: clamp(0.75rem, 2.2vw, 1rem);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.greet-name {
+  margin: 2px 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(1.6rem, 5.5vw, 2.6rem);
+  color: #311b92;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 12px rgba(255, 213, 79, 0.45);
+}
+
+.interactive-item {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.interactive-item:focus-visible {
+  outline: 2px solid #ffd54f;
+  outline-offset: 2px;
+}
+
+.speech-bubble {
+  position: absolute;
+  z-index: 70;
+  max-width: min(280px, 70vw);
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #4527a0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.speech-bubble.hidden {
+  display: none;
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 8px solid transparent;
+  border-top-color: rgba(255, 255, 255, 0.96);
+}
+
+/* Idle motion */
+.balloon {
+  animation: balloon-float 3.5s ease-in-out infinite;
+}
+
+.balloon:nth-child(odd) {
+  animation-delay: -1.2s;
+}
+
+@keyframes balloon-float {
+  0%,
+  100% {
+    transform: translate(var(--bx, 0), var(--by, 0)) translateY(0);
+  }
+  50% {
+    transform: translate(var(--bx, 0), var(--by, 0)) translateY(-6px);
+  }
+}
+
+.balloon-popped .balloon-body {
+  transform: scale(0.1);
+  opacity: 0.2;
+  transition: 0.35s ease;
+}
+
+/* Reaction animations */
+.react-bounce {
+  animation: react-bounce 0.65s ease;
+}
+.react-twirl {
+  animation: react-twirl 0.7s ease;
+}
+.react-jump {
+  animation: react-jump 0.6s ease;
+}
+.react-hearts {
+  animation: react-pulse 0.7s ease;
+}
+.react-wink {
+  animation: react-wink 0.5s ease;
+}
+.react-sparkle-burst {
+  animation: react-pulse 0.55s ease;
+}
+.react-leaf-shimmer,
+.react-leaf-flutter,
+.react-leaf-neon,
+.react-leaf-ice,
+.react-leaf-wave {
+  animation: leaf-shimmer 0.7s ease;
+}
+.react-bloom {
+  animation: react-pulse 0.6s ease;
+}
+.react-petal-shower {
+  animation: react-twirl 0.65s ease;
+}
+.react-butterfly {
+  animation: react-jump 0.55s ease;
+}
+.react-rainbow {
+  filter: hue-rotate(40deg) saturate(1.3);
+}
+.react-spin-crown {
+  animation: react-twirl 0.55s ease;
+}
+.react-flame-dance .cake-flame,
+.react-flame-dance .tiny-flame {
+  animation: flame-dance 0.4s ease 3;
+}
+.react-blow-relight .cake-flame {
+  animation: blow-out 0.5s ease forwards;
+}
+.react-frosting {
+  animation: react-pulse 0.5s ease;
+}
+.react-cake-bounce {
+  animation: react-bounce 0.6s ease;
+}
+.react-candle-six .candle-six text {
+  filter: drop-shadow(0 0 8px gold);
+}
+.react-berry-pop {
+  animation: react-jump 0.45s ease;
+}
+.react-balloon-bob {
+  animation: react-bounce 0.5s ease;
+}
+.react-balloon-spin {
+  animation: react-twirl 0.55s ease;
+}
+.react-balloon-pop {
+  animation: react-jump 0.4s ease;
+}
+.react-balloon-shift {
+  animation: react-pulse 0.5s ease;
+}
+.react-balloon-boing {
+  animation: react-bounce 0.55s ease;
+}
+.react-flag-swing {
+  animation: flag-swing 0.55s ease;
+}
+.react-flag-flip {
+  animation: react-twirl 0.45s ease;
+}
+.react-flag-wave {
+  animation: flag-swing 0.65s ease;
+}
+.react-flag-shimmer {
+  filter: brightness(1.3);
+}
+.react-flag-bounce {
+  animation: react-bounce 0.45s ease;
+}
+.react-candle-dance .flame {
+  animation: flame-dance 0.35s ease 4;
+}
+.flame-gold .flame ellipse:first-child {
+  fill: #ffd700;
+}
+.flame-violet .flame ellipse:first-child {
+  fill: #ce93d8;
+}
+.flame-blue .flame ellipse:first-child {
+  fill: #81d4fa;
+}
+.flame-rainbow .flame {
+  animation: rainbow-flame 0.6s linear;
+}
+.react-candle-ember {
+  animation: react-pulse 0.5s ease;
+}
+.react-shooting-star {
+  filter: brightness(1.4);
+}
+.react-sparkle-rain,
+.react-firefly,
+.react-celesta,
+.react-tree-glow {
+  animation: react-pulse 0.55s ease;
+}
+.react-mini-bounce,
+.react-mini-spin,
+.react-mini-chime,
+.react-mini-glitter {
+  animation: react-bounce 0.5s ease;
+}
+.react-globe-swirl,
+.react-globe-fireflies,
+.react-globe-chime,
+.react-globe-spin,
+.react-globe-glow {
+  animation: react-twirl 0.6s ease;
+}
+.react-star-spin {
+  animation: react-twirl 0.65s ease;
+}
+.react-star-orbit {
+  animation: react-jump 0.55s ease;
+}
+.react-star-chime,
+.react-star-bounce {
+  animation: react-bounce 0.5s ease;
+}
+.react-rainbow-wave .greet-name {
+  animation: rainbow-text 0.8s ease;
+}
+.react-confetti-cannon {
+  animation: react-pulse 0.5s ease;
+}
+.react-letter-wave .greet-name span,
+.react-cheer,
+.react-sparkle-text {
+  animation: react-pulse 0.55s ease;
+}
+
+@keyframes react-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-12px) scale(1.05);
+  }
+}
+
+@keyframes react-jump {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes react-twirl {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(8deg) scale(1.06);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes react-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes react-wink {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  45% {
+    transform: scaleX(0.92) scaleY(1.04);
+  }
+}
+
+@keyframes leaf-shimmer {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.1);
+    filter: brightness(1.35) drop-shadow(0 0 6px #4fc3f7);
+  }
+}
+
+@keyframes flag-swing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes flame-dance {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.25) translateY(-2px);
+  }
+}
+
+@keyframes blow-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.1;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes rainbow-flame {
+  0% {
+    filter: hue-rotate(0deg);
+  }
+  100% {
+    filter: hue-rotate(360deg);
+  }
+}
+
+@keyframes rainbow-text {
+  0%,
+  100% {
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    filter: hue-rotate(50deg);
+  }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .scene-svg {
+    width: 100vw;
+    max-height: calc(100dvh - 100px);
+  }
+  .greeting {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 1180px) and (min-height: 800px) {
+  .scene-svg {
+    width: min(1280px, 100vw);
+  }
+}
