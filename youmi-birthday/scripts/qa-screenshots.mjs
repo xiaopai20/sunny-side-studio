@@ -59,6 +59,12 @@ function attachErrorCollector(page, tag, bucket) {
     if (msg.type() === 'error') bucket.push(`[${tag}] ${msg.text()}`);
   });
   page.on('pageerror', (err) => bucket.push(`[${tag}] ${err.message}`));
+  page.on('response', (res) => {
+    const url = res.url();
+    if (url.includes('/voices/') && res.status() >= 400) {
+      bucket.push(`[${tag}] HTTP ${res.status()} ${url}`);
+    }
+  });
 }
 
 async function main() {
@@ -85,6 +91,7 @@ async function main() {
       if (msg.type() === 'error') errors.push(`[${vp.name}] ${msg.text()}`);
     });
     page.on('pageerror', (err) => errors.push(`[${vp.name}] ${err.message}`));
+    attachErrorCollector(page, vp.name, errors);
 
     await page.goto(base, { waitUntil: 'networkidle' });
     await page.waitForSelector('.card-frame');

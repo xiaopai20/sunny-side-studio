@@ -1,45 +1,101 @@
+import { getAudioContext, isAudioUnlocked, unlockAudio } from '../audio/engine';
 import { isSoundEnabled } from '../audio/settings';
+import voiceManifest from '../voices/manifest.json';
 
-let voicesReady = false;
+const LINE_TO_FILE: Record<string, string> = voiceManifest;
+
+const bufferCache = new Map<string, AudioBuffer>();
+let prefetchStarted = false;
+let currentSource: AudioBufferSourceNode | null = null;
+let currentGain: GainNode | null = null;
 
 export function warmupVoices(): void {
-  if (!('speechSynthesis' in window)) return;
-  const load = () => {
-    void window.speechSynthesis.getVoices();
-    voicesReady = true;
-  };
-  load();
-  window.speechSynthesis.onvoiceschanged = load;
+  /* Pre-recorded MP3s — no speechSynthesis warmup. */
+}
+
+function voiceUrl(filename: string): string {
+  const base = import.meta.env.BASE_URL || './';
+  const root = base.endsWith('/') ? base : `${base}/`;
+  return `${root}voices/${filename}`;
 }
 
 export function unlockSpeech(): void {
-  warmupVoices();
-}
-
-function pickVoice(): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices();
-  const prefs = ['Samantha', 'Karen', 'Google UK English Female', 'Junior', 'Tessa'];
-  for (const name of prefs) {
-    const v = voices.find((x) => x.name.includes(name));
-    if (v) return v;
+  unlockAudio();
+  if (!prefetchStarted && isAudioUnlocked()) {
+    prefetchStarted = true;
+    void prefetchAllVoices();
   }
-  return voices.find((v) => v.lang.startsWith('en'));
 }
 
-/** Spoken text only — keeps on-screen "Youmi" / "YOUMI" unchanged in bubbles. */
-export function speechTextForUtterance(text: string): string {
-  return text.replace(/\byoumi\b/gi, 'You me');
+async function prefetchAllVoices(): Promise<void> {
+  const files = [...new Set(Object.values(LINE_TO_FILE))];
+  await Promise.all(files.map((f) => loadBuffer(f).catch(() => undefined)));
 }
 
-export function speakLine(text: string, pitch = 1.35, rate = 1.05): void {
-  if (!isSoundEnabled() || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(speechTextForUtterance(text));
-  u.rate = rate;
-  u.pitch = pitch;
-  const voice = pickVoice();
-  if (voice) u.voice = voice;
-  window.speechSynthesis.speak(u);
+function stopCurrentVoice(): void {
+  if (currentSource) {
+    try {
+      currentSource.stop(0);
+    } catch {
+      /* already stopped */
+    }
+    currentSource.disconnect();
+    currentSource = null;
+  }
+  if (currentGain) {
+    currentGain.disconnect();
+    currentGain = null;
+  }
+}
+
+async function loadBuffer(filename: string): Promise<AudioBuffer | null> {
+  const cached = bufferCache.get(filename);
+  if (cached) return cached;
+  const ac = getAudioContext();
+  if (!ac) return null;
+  const res = await fetch(voiceUrl(filename));
+  if (!res.ok) return null;
+  const data = await res.arrayBuffer();
+  const buf = await ac.decodeAudioData(data.slice(0));
+  bufferCache.set(filename, buf);
+  return buf;
+}
+
+export function hasVoiceLine(text: string): boolean {
+  return Object.prototype.hasOwnProperty.call(LINE_TO_FILE, text);
+}
+
+export async function speakLine(text: string): Promise<void> {
+  if (!isSoundEnabled()) return;
+  const file = LINE_TO_FILE[text];
+  if (!file) return;
+
+  unlockSpeech();
+  const ac = getAudioContext();
+  if (!ac || !isAudioUnlocked()) return;
+
+  stopCurrentVoice();
+
+  const buffer = await loadBuffer(file);
+  if (!buffer) return;
+
+  if (ac.state === 'suspended') await ac.resume();
+
+  const source = ac.createBufferSource();
+  const gain = ac.createGain();
+  gain.gain.value = 1;
+  source.buffer = buffer;
+  source.connect(gain);
+  gain.connect(ac.destination);
+  source.onended = () => {
+    if (currentSource === source) {
+      currentSource = null;
+      currentGain = null;
+    }
+  };
+  currentSource = source;
+  currentGain = gain;
+  source.start(0);
 }
 
 let bubbleEl: HTMLDivElement | null = null;
@@ -66,5 +122,5 @@ export function showSpeechBubble(anchor: HTMLElement, text: string): void {
 }
 
 export function isVoicesReady(): boolean {
-  return voicesReady;
+  return prefetchStarted && bufferCache.size > 0;
 }

@@ -243,7 +243,7 @@ export function balloonPool(id: number): ReactionPool {
   return new ReactionPool([
     {
       anim: 'react-balloon-bob',
-      line: `Balloon ${id + 1} says boing!`,
+      line: 'Musical boing boing!',
       run: (el, fx) => {
         playBoing(0.9 + id * 0.05);
         burstAt(el, fx, 'sparkle');
@@ -281,7 +281,7 @@ export function balloonPool(id: number): ReactionPool {
     },
     {
       anim: 'react-balloon-boing',
-      line: 'Musical boing boing!',
+      line: 'Color magic shift!',
       run: (el, fx) => {
         playBoing(1.2);
         setTimeout(() => playBoing(1.4), 120);
@@ -295,7 +295,7 @@ export function buntingPool(letterIndex: number): ReactionPool {
   return new ReactionPool([
     {
       anim: 'react-flag-swing',
-      line: `Flag says hi! Note ${letterIndex + 1}!`,
+      line: 'Shiny happy letter!',
       run: (el, fx) => {
         playXylophoneNote(letterIndex);
         burstAt(el, fx, 'sparkle');

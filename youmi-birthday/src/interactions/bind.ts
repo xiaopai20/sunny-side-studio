@@ -1,5 +1,5 @@
 import type { ParticleCanvas } from '../fx/particles';
-import { speakLine, showSpeechBubble } from '../ui/speech';
+import { hasVoiceLine, showSpeechBubble, speakLine } from '../ui/speech';
 import type { ReactionPool } from './reactions';
 
 const COOLDOWN_MS = 400;
@@ -22,7 +22,7 @@ function applyReaction(el: HTMLElement, pool: ReactionPool, fx: ParticleCanvas):
   void el.offsetWidth;
   el.classList.add(reaction.anim);
   reaction.run(el, fx);
-  speakLine(reaction.line);
+  if (hasVoiceLine(reaction.line)) void speakLine(reaction.line);
   showSpeechBubble(el, reaction.line);
   window.setTimeout(() => {
     el.classList.remove(reaction.anim);
