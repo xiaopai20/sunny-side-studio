@@ -2,22 +2,8 @@ import './styles.css';
 import { isAudioUnlocked, unlockAudio } from './audio/engine';
 import { setSoundEnabled, toggleSoundEnabled } from './audio/settings';
 import { ParticleCanvas } from './fx/particles';
-import { bindElement, bindInteractive } from './interactions/bind';
-import {
-  balloonPool,
-  buntingPool,
-  cakePool,
-  candlePool,
-  crownPool,
-  domePool,
-  forestLightsPool,
-  greetingPool,
-  leafLeftPool,
-  leafRightPool,
-  miniCakePool,
-  starCharmPool,
-  violetBodyPool,
-} from './interactions/reactions';
+import { bindElement } from './interactions/bind';
+import { poolForHotspot } from './interactions/pools';
 import { assembleScene } from './scene/buildScene';
 import { unlockSpeech, warmupVoices } from './ui/speech';
 
@@ -45,32 +31,13 @@ function wireControls(root: HTMLElement): void {
   });
 }
 
-function bindAllInteractions(root: HTMLElement, fx: ParticleCanvas): void {
-  bindInteractive(root, '[data-interactive="violet"]', violetBodyPool, fx);
-  bindInteractive(root, '[data-interactive="leaf-left"]', leafLeftPool, fx);
-  bindInteractive(root, '[data-interactive="leaf-right"]', leafRightPool, fx);
-  bindInteractive(root, '[data-interactive="stem"]', leafLeftPool, fx);
-  bindInteractive(root, '[data-interactive="crown"]', crownPool, fx);
-  bindInteractive(root, '[data-interactive="cake"]', cakePool, fx);
-  bindInteractive(root, '[data-interactive="mini-cake"]', miniCakePool, fx);
-  bindInteractive(root, '[data-interactive="dome"]', domePool, fx);
-  bindInteractive(root, '[data-interactive="forest"]', forestLightsPool, fx);
-  bindInteractive(root, '[data-interactive="star"]', starCharmPool, fx);
-  bindInteractive(root, '[data-interactive="greeting"]', greetingPool, fx);
-
-  root.querySelectorAll<HTMLElement>('[data-interactive^="balloon-"]').forEach((el) => {
-    const id = Number(el.dataset.interactive?.split('-')[1] ?? 0);
-    bindElement(el, balloonPool(id), fx);
-  });
-
-  root.querySelectorAll<HTMLElement>('[data-interactive^="flag-"]').forEach((el) => {
-    const id = Number(el.dataset.interactive?.split('-')[1] ?? 0);
-    bindElement(el, buntingPool(id), fx);
-  });
-
-  root.querySelectorAll<HTMLElement>('[data-interactive^="candle-"]').forEach((el) => {
-    const id = Number(el.dataset.interactive?.split('-')[1] ?? 0);
-    bindElement(el, candlePool(id), fx);
+function bindAllHotspots(root: HTMLElement, fx: ParticleCanvas): void {
+  root.querySelectorAll<HTMLElement>('.hotspot[data-interactive]').forEach((el) => {
+    const id = el.dataset.interactive ?? '';
+    const poolIndex = el.dataset.poolIndex
+      ? Number(el.dataset.poolIndex)
+      : undefined;
+    bindElement(el, poolForHotspot(id, poolIndex), fx);
   });
 }
 
@@ -88,7 +55,7 @@ function main(): void {
 
   wireControls(app);
   const fx = new ParticleCanvas(canvas);
-  bindAllInteractions(app, fx);
+  bindAllHotspots(app, fx);
 
   window.addEventListener('beforeunload', () => fx.destroy());
 }

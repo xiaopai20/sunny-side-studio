@@ -215,7 +215,7 @@ export const cakePool = new ReactionPool([
   },
   {
     anim: 'react-cake-bounce',
-    line: 'Happy Birthday to You-mi!',
+    line: 'Happy Birthday to Youmi!',
     run: (el, fx) => {
       for (let i = 0; i < 4; i++) setTimeout(() => playBirthdayPhrase(i), i * 200);
       burstAt(el, fx, 'confetti');

@@ -87,7 +87,7 @@ async function main() {
     page.on('pageerror', (err) => errors.push(`[${vp.name}] ${err.message}`));
 
     await page.goto(base, { waitUntil: 'networkidle' });
-    await page.waitForSelector('.scene-svg');
+    await page.waitForSelector('.card-frame');
     await page.waitForTimeout(500);
 
     await page.screenshot({
@@ -105,7 +105,7 @@ async function main() {
   attachErrorCollector(page, 'interaction', ixErrors);
   await page.goto(base, { waitUntil: 'networkidle' });
   await page.click('.card-scene', { position: { x: 640, y: 400 } });
-  const violet = page.locator('[data-interactive="violet"]');
+  const violet = page.locator('[data-interactive="violet"]').first();
   await violet.click();
   await page.waitForTimeout(500);
   const bubble1 = await page.locator('.speech-bubble:not(.hidden)').textContent();

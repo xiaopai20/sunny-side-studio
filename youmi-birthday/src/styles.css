@@ -11,7 +11,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #1a0f33;
+  background: #1a1628;
   font-family: 'Nunito', system-ui, sans-serif;
   touch-action: manipulation;
 }
@@ -36,7 +36,142 @@ body {
   height: 100%;
   height: 100dvh;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 30%, #3d2066 0%, #1a0f33 55%, #0d0820 100%);
+  background:
+    radial-gradient(ellipse 120% 80% at 50% 20%, rgba(74, 35, 120, 0.45), transparent 55%),
+    radial-gradient(ellipse 90% 60% at 30% 80%, rgba(25, 80, 100, 0.25), transparent 50%),
+    radial-gradient(ellipse 90% 60% at 70% 70%, rgba(120, 50, 140, 0.2), transparent 50%),
+    linear-gradient(165deg, #0f0c1a 0%, #1e1535 40%, #12182e 100%);
+}
+
+.stage-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(44px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+
+.card-frame {
+  position: relative;
+  width: min(calc(100vw - 16px), calc(100vh - 56px), calc(100dvh - 56px));
+  aspect-ratio: 1 / 1;
+  max-width: min(96vw, 96vh);
+  border-radius: clamp(12px, 2vw, 20px);
+  box-shadow:
+    0 0 60px rgba(186, 104, 255, 0.35),
+    0 0 120px rgba(79, 195, 247, 0.15),
+    0 24px 80px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.card-base {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.hotspot-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.hotspot {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  overflow: visible;
+  z-index: 1;
+}
+
+.hotspot:focus-visible {
+  outline: 2px solid #ffe082;
+  outline-offset: 2px;
+}
+
+.hotspot-cutout {
+  position: absolute;
+  inset: -12%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 50%, transparent 100%);
+  transition: filter 0.15s ease;
+  will-change: transform, filter;
+}
+
+.hotspot-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 0 28px 8px rgba(255, 236, 179, 0.55);
+  transition: opacity 0.2s ease;
+}
+
+.hotspot:hover .hotspot-glow,
+.hotspot:focus-visible .hotspot-glow {
+  opacity: 0.35;
+}
+
+.idle-leaf-glint .hotspot-cutout {
+  animation: leaf-glint 2.8s ease-in-out infinite;
+}
+
+.idle-flame-pulse .hotspot-cutout {
+  animation: flame-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes leaf-glint {
+  0%,
+  100% {
+    filter: brightness(1) drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    filter: brightness(1.15) drop-shadow(0 0 10px rgba(79, 195, 247, 0.65));
+  }
+}
+
+@keyframes flame-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.2) drop-shadow(0 0 8px rgba(255, 193, 7, 0.5));
+  }
+}
+
+.ambient-fireflies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(255, 255, 200, 0.8), transparent),
+    radial-gradient(1px 1px at 85% 15%, rgba(255, 255, 200, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 40% 90%, rgba(200, 230, 255, 0.6), transparent);
+  animation: drift-fireflies 12s linear infinite;
+  opacity: 0.5;
+}
+
+@keyframes drift-fireflies {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-8px);
+  }
 }
 
 .top-controls {
@@ -67,122 +202,29 @@ body {
   cursor: pointer;
 }
 
-.studio-link:hover,
-.sound-toggle:hover {
-  background: rgba(123, 31, 162, 0.75);
-}
-
 .sound-hint {
   position: absolute;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  right: max(12px, env(safe-area-inset-right));
-  left: auto;
-  top: auto;
-  transform: none;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  right: max(10px, env(safe-area-inset-right));
   z-index: 65;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.94);
   color: #5e35b1;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  max-width: min(240px, 55vw);
+  max-width: min(220px, 50vw);
   text-align: center;
   line-height: 1.25;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-  animation: hint-pulse-br 2s ease-in-out infinite;
 }
 
 .sound-hint.hidden {
   display: none;
 }
 
-@keyframes hint-pulse-br {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.88;
-    transform: scale(1.02);
-  }
-}
-
-.scene-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.greeting-panel {
-  position: absolute;
-  left: 50%;
-  bottom: max(10px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 45;
-  padding: 10px 28px 14px;
-  border-radius: 20px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 248, 225, 0.92) 0%,
-    rgba(237, 231, 246, 0.88) 45%,
-    rgba(186, 164, 224, 0.75) 100%
-  );
-  box-shadow:
-    0 0 32px rgba(206, 147, 216, 0.55),
-    0 8px 28px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  pointer-events: auto;
-}
-
-.greeting {
-  text-align: center;
-  cursor: pointer;
-  user-select: none;
-}
-
-.greet-line,
-.greet-from {
-  margin: 0;
-  font-family: 'Cinzel', Georgia, serif;
-  color: #fffde7;
-  font-size: clamp(0.78rem, 2.4vw, 1.05rem);
-  text-shadow:
-    0 0 12px rgba(255, 213, 79, 0.55),
-    0 2px 0 #4a148c,
-    0 0 2px #311b92;
-  letter-spacing: 0.06em;
-}
-
-.greet-name {
-  margin: 2px 0 4px;
-  font-family: 'Cinzel', Georgia, serif;
-  font-weight: 700;
-  font-size: clamp(1.75rem, 6vw, 2.75rem);
-  color: #fff8e1;
-  letter-spacing: 0.06em;
-  text-shadow:
-    0 0 18px rgba(255, 235, 59, 0.7),
-    0 3px 0 #6a1b9a,
-    0 0 4px #4a148c,
-    0 0 28px rgba(255, 193, 7, 0.45);
-}
-
-.interactive-item {
-  cursor: pointer;
-}
-
-.interactive-item:focus-visible {
-  outline: 2px solid #ffd54f;
-  outline-offset: 2px;
-}
-
 .speech-bubble {
-  position: absolute;
+  position: fixed;
   z-index: 70;
   max-width: min(280px, 70vw);
   padding: 10px 14px;
@@ -211,223 +253,196 @@ body {
   border-top-color: rgba(255, 255, 255, 0.96);
 }
 
-.balloon-bob {
-  animation: balloon-bob 3.2s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center top;
+/* Cutout motion — react class on .hotspot */
+.hotspot.react-bounce .hotspot-cutout {
+  animation: cutout-bounce 0.65s ease;
+}
+.hotspot.react-twirl .hotspot-cutout {
+  animation: cutout-twirl 0.7s ease;
+}
+.hotspot.react-jump .hotspot-cutout {
+  animation: cutout-jump 0.6s ease;
+}
+.hotspot.react-hearts .hotspot-cutout,
+.hotspot.react-sparkle-burst .hotspot-cutout,
+.hotspot.react-pulse .hotspot-cutout {
+  animation: cutout-pulse 0.65s ease;
+}
+.hotspot.react-wink .hotspot-cutout {
+  animation: cutout-squash 0.5s ease;
+}
+.hotspot.react-leaf-shimmer .hotspot-cutout,
+.hotspot.react-leaf-flutter .hotspot-cutout,
+.hotspot.react-leaf-neon .hotspot-cutout,
+.hotspot.react-leaf-ice .hotspot-cutout,
+.hotspot.react-leaf-wave .hotspot-cutout {
+  animation: cutout-shimmer 0.7s ease;
+}
+.hotspot.react-bloom .hotspot-cutout,
+.hotspot.react-petal-shower .hotspot-cutout {
+  animation: cutout-swell 0.65s ease;
+}
+.hotspot.react-butterfly .hotspot-cutout {
+  animation: cutout-flutter 0.55s ease;
+}
+.hotspot.react-rainbow .hotspot-cutout {
+  animation: cutout-rainbow 0.75s ease;
+}
+.hotspot.react-spin-crown .hotspot-cutout {
+  animation: cutout-twirl 0.55s ease;
+}
+.hotspot.react-flame-dance .hotspot-cutout,
+.hotspot.react-candle-dance .hotspot-cutout {
+  animation: cutout-wiggle 0.45s ease 3;
+}
+.hotspot.react-blow-relight .hotspot-cutout {
+  animation: cutout-pop 0.55s ease;
+}
+.hotspot.react-frosting .hotspot-cutout,
+.hotspot.react-cake-bounce .hotspot-cutout,
+.hotspot.react-berry-pop .hotspot-cutout {
+  animation: cutout-bounce 0.55s ease;
+}
+.hotspot.react-balloon-bob .hotspot-cutout,
+.hotspot.react-balloon-boing .hotspot-cutout {
+  animation: cutout-bounce 0.5s ease;
+}
+.hotspot.react-balloon-spin .hotspot-cutout {
+  animation: cutout-twirl 0.55s ease;
+}
+.hotspot.react-balloon-pop .hotspot-cutout {
+  animation: cutout-pop 0.45s ease;
+}
+.hotspot.react-balloon-shift .hotspot-cutout {
+  animation: cutout-rainbow 0.55s ease;
+}
+.hotspot.react-flag-swing .hotspot-cutout,
+.hotspot.react-flag-wave .hotspot-cutout {
+  animation: cutout-swing 0.55s ease;
+}
+.hotspot.react-flag-flip .hotspot-cutout {
+  animation: cutout-twirl 0.45s ease;
+}
+.hotspot.react-flag-shimmer .hotspot-cutout {
+  animation: cutout-shimmer 0.5s ease;
+}
+.hotspot.react-flag-bounce .hotspot-cutout {
+  animation: cutout-bounce 0.45s ease;
+}
+.hotspot.react-candle-ember .hotspot-cutout {
+  animation: cutout-rise 0.55s ease;
+}
+.hotspot.react-shooting-star .hotspot-cutout,
+.hotspot.react-star-orbit .hotspot-cutout {
+  animation: cutout-shimmer 0.6s ease;
+}
+.hotspot.react-sparkle-rain .hotspot-cutout,
+.hotspot.react-firefly .hotspot-cutout,
+.hotspot.react-celesta .hotspot-cutout,
+.hotspot.react-tree-glow .hotspot-cutout {
+  animation: cutout-pulse 0.55s ease;
+}
+.hotspot.react-mini-bounce .hotspot-cutout,
+.hotspot.react-mini-spin .hotspot-cutout,
+.hotspot.react-mini-chime .hotspot-cutout,
+.hotspot.react-mini-glitter .hotspot-cutout {
+  animation: cutout-bounce 0.5s ease;
+}
+.hotspot.react-globe-swirl .hotspot-cutout,
+.hotspot.react-globe-spin .hotspot-cutout {
+  animation: cutout-twirl 0.6s ease;
+}
+.hotspot.react-globe-fireflies .hotspot-cutout,
+.hotspot.react-globe-glow .hotspot-cutout {
+  animation: cutout-swell 0.6s ease;
+}
+.hotspot.react-globe-chime .hotspot-cutout {
+  animation: cutout-bounce 0.5s ease;
+}
+.hotspot.react-star-spin .hotspot-cutout {
+  animation: cutout-twirl 0.65s ease;
+}
+.hotspot.react-star-chime .hotspot-cutout,
+.hotspot.react-star-bounce .hotspot-cutout {
+  animation: cutout-bounce 0.5s ease;
+}
+.hotspot.react-rainbow-wave .hotspot-cutout,
+.hotspot.react-confetti-cannon .hotspot-cutout,
+.hotspot.react-letter-wave .hotspot-cutout,
+.hotspot.react-cheer .hotspot-cutout,
+.hotspot.react-sparkle-text .hotspot-cutout {
+  animation: cutout-rainbow 0.7s ease;
 }
 
-.balloon:nth-child(2n) .balloon-bob {
-  animation-delay: -1.4s;
+.hotspot[class*='react-'] .hotspot-glow {
+  opacity: 0.65;
 }
 
-.balloon:nth-child(3n) .balloon-bob {
-  animation-duration: 3.8s;
-}
-
-@keyframes balloon-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
-}
-
-.balloon-popped .balloon-body {
-  transform: scale(0.1);
-  opacity: 0.2;
-  transition: 0.35s ease;
-}
-
-/* Reaction animations */
-.react-bounce {
-  animation: react-bounce 0.65s ease;
-}
-.react-twirl {
-  animation: react-twirl 0.7s ease;
-}
-.react-jump {
-  animation: react-jump 0.6s ease;
-}
-.react-hearts {
-  animation: react-pulse 0.7s ease;
-}
-.react-wink {
-  animation: react-wink 0.5s ease;
-}
-.react-sparkle-burst {
-  animation: react-pulse 0.55s ease;
-}
-.react-leaf-shimmer,
-.react-leaf-flutter,
-.react-leaf-neon,
-.react-leaf-ice,
-.react-leaf-wave {
-  animation: leaf-shimmer 0.7s ease;
-}
-.react-bloom {
-  animation: react-pulse 0.6s ease;
-}
-.react-petal-shower {
-  animation: react-twirl 0.65s ease;
-}
-.react-butterfly {
-  animation: react-jump 0.55s ease;
-}
-.react-rainbow {
-  filter: hue-rotate(40deg) saturate(1.3);
-}
-.react-spin-crown {
-  animation: react-twirl 0.55s ease;
-}
-.react-flame-dance .cake-flame,
-.react-flame-dance .tiny-flame {
-  animation: flame-dance 0.4s ease 3;
-}
-.react-blow-relight .cake-flame {
-  animation: blow-out 0.5s ease forwards;
-}
-.react-frosting {
-  animation: react-pulse 0.5s ease;
-}
-.react-cake-bounce {
-  animation: react-bounce 0.6s ease;
-}
-.react-candle-six .candle-six text {
-  filter: drop-shadow(0 0 8px gold);
-}
-.react-berry-pop {
-  animation: react-jump 0.45s ease;
-}
-.react-balloon-bob {
-  animation: react-bounce 0.5s ease;
-}
-.react-balloon-spin {
-  animation: react-twirl 0.55s ease;
-}
-.react-balloon-pop {
-  animation: react-jump 0.4s ease;
-}
-.react-balloon-shift {
-  animation: react-pulse 0.5s ease;
-}
-.react-balloon-boing {
-  animation: react-bounce 0.55s ease;
-}
-.react-flag-swing {
-  animation: flag-swing 0.55s ease;
-  transform-box: fill-box;
-  transform-origin: top center;
-}
-.react-flag-flip {
-  animation: react-twirl 0.45s ease;
-}
-.react-flag-wave {
-  animation: flag-swing 0.65s ease;
-}
-.react-flag-shimmer {
-  filter: brightness(1.3);
-}
-.react-flag-bounce {
-  animation: react-bounce 0.45s ease;
-}
-.react-candle-dance .flame {
-  animation: flame-dance 0.35s ease 4;
-}
-.flame-gold .flame ellipse:first-child {
-  fill: #ffd700;
-}
-.flame-violet .flame ellipse:first-child {
-  fill: #ce93d8;
-}
-.flame-blue .flame ellipse:first-child {
-  fill: #81d4fa;
-}
-.flame-rainbow .flame {
-  animation: rainbow-flame 0.6s linear;
-}
-.react-candle-ember {
-  animation: react-pulse 0.5s ease;
-}
-.react-shooting-star {
-  filter: brightness(1.4);
-}
-.react-sparkle-rain,
-.react-firefly,
-.react-celesta,
-.react-tree-glow {
-  animation: react-pulse 0.55s ease;
-}
-.react-mini-bounce,
-.react-mini-spin,
-.react-mini-chime,
-.react-mini-glitter {
-  animation: react-bounce 0.5s ease;
-}
-.react-globe-swirl,
-.react-globe-fireflies,
-.react-globe-chime,
-.react-globe-spin,
-.react-globe-glow {
-  animation: react-twirl 0.6s ease;
-}
-.react-star-spin {
-  animation: react-twirl 0.65s ease;
-}
-.react-star-orbit {
-  animation: react-jump 0.55s ease;
-}
-.react-star-chime,
-.react-star-bounce {
-  animation: react-bounce 0.5s ease;
-}
-.react-rainbow-wave .greet-name {
-  animation: rainbow-text 0.8s ease;
-}
-.react-confetti-cannon {
-  animation: react-pulse 0.5s ease;
-}
-.react-letter-wave .greet-name span,
-.react-cheer,
-.react-sparkle-text {
-  animation: react-pulse 0.55s ease;
-}
-
-@keyframes react-bounce {
+@keyframes cutout-bounce {
   0%,
   100% {
     transform: translateY(0) scale(1);
   }
   40% {
-    transform: translateY(-12px) scale(1.05);
+    transform: translateY(-6%) scale(1.04);
   }
 }
 
-@keyframes react-jump {
+@keyframes cutout-jump {
   0%,
   100% {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-18px);
+    transform: translateY(-10%);
   }
 }
 
-@keyframes react-twirl {
+@keyframes cutout-twirl {
   0% {
     transform: rotate(0deg) scale(1);
   }
   50% {
-    transform: rotate(8deg) scale(1.06);
+    transform: rotate(6deg) scale(1.05);
   }
   100% {
     transform: rotate(0deg) scale(1);
   }
 }
 
-@keyframes react-pulse {
+@keyframes cutout-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.06);
+    filter: brightness(1.2);
+  }
+}
+
+@keyframes cutout-squash {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  45% {
+    transform: scaleX(0.94) scaleY(1.05);
+  }
+}
+
+@keyframes cutout-shimmer {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.35) drop-shadow(0 0 12px rgba(255, 255, 255, 0.5));
+  }
+}
+
+@keyframes cutout-swell {
   0%,
   100% {
     transform: scale(1);
@@ -437,98 +452,96 @@ body {
   }
 }
 
-@keyframes react-wink {
+@keyframes cutout-flutter {
   0%,
   100% {
-    transform: scaleX(1);
+    transform: translateX(0);
   }
-  45% {
-    transform: scaleX(0.92) scaleY(1.04);
+  25% {
+    transform: translateX(-4%) rotate(-3deg);
+  }
+  75% {
+    transform: translateX(4%) rotate(3deg);
   }
 }
 
-@keyframes leaf-shimmer {
+@keyframes cutout-rainbow {
   0%,
   100% {
-    transform: scale(1);
-    filter: brightness(1);
+    filter: hue-rotate(0deg) brightness(1.1);
   }
   50% {
-    transform: scale(1.1);
-    filter: brightness(1.35) drop-shadow(0 0 6px #4fc3f7);
+    filter: hue-rotate(35deg) brightness(1.25);
   }
 }
 
-@keyframes flag-swing {
+@keyframes cutout-wiggle {
   0%,
   100% {
     transform: rotate(0deg);
   }
   25% {
-    transform: rotate(-12deg);
+    transform: rotate(-4deg);
   }
   75% {
-    transform: rotate(12deg);
+    transform: rotate(4deg);
   }
 }
 
-@keyframes flame-dance {
-  0%,
-  100% {
-    transform: scaleY(1);
-  }
-  50% {
-    transform: scaleY(1.25) translateY(-2px);
-  }
-}
-
-@keyframes blow-out {
+@keyframes cutout-pop {
   0% {
-    opacity: 1;
     transform: scale(1);
-  }
-  50% {
-    opacity: 0.1;
-    transform: scale(0.3);
-  }
-  100% {
     opacity: 1;
-    transform: scale(1.1);
   }
-}
-
-@keyframes rainbow-flame {
-  0% {
-    filter: hue-rotate(0deg);
+  45% {
+    transform: scale(0.85);
+    opacity: 0.7;
   }
   100% {
-    filter: hue-rotate(360deg);
+    transform: scale(1.05);
+    opacity: 1;
   }
 }
 
-@keyframes rainbow-text {
+@keyframes cutout-swing {
   0%,
   100% {
-    filter: hue-rotate(0deg);
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-8deg);
+  }
+  70% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes cutout-rise {
+  0%,
+  100% {
+    transform: translateY(0);
   }
   50% {
-    filter: hue-rotate(50deg);
+    transform: translateY(-8%);
+    filter: brightness(1.25);
   }
 }
 
-@media (max-width: 900px) and (orientation: portrait) {
-  .greeting-panel {
-    width: min(92vw, 420px);
-    padding: 8px 18px 12px;
-  }
+.balloon-popped .hotspot-cutout {
+  opacity: 0.15;
+  transform: scale(0.2);
+  transition: 0.35s ease;
 }
 
-@media (max-height: 520px) {
-  .greeting-panel {
-    padding: 6px 16px 8px;
-    bottom: 4px;
-  }
-  .greet-name {
-    font-size: clamp(1.35rem, 4.5vw, 2rem);
-  }
+.flame-gold .hotspot-cutout {
+  filter: sepia(0.5) saturate(3) hue-rotate(-10deg);
+}
+.flame-violet .hotspot-cutout {
+  filter: hue-rotate(60deg);
+}
+.flame-blue .hotspot-cutout {
+  filter: hue-rotate(160deg) brightness(1.15);
+}
+.flame-rainbow .hotspot-cutout {
+  animation: cutout-rainbow 0.6s linear;
 }

@@ -26,10 +26,15 @@ function pickVoice(): SpeechSynthesisVoice | undefined {
   return voices.find((v) => v.lang.startsWith('en'));
 }
 
+/** Spoken text only — keeps on-screen "Youmi" / "YOUMI" unchanged in bubbles. */
+export function speechTextForUtterance(text: string): string {
+  return text.replace(/\byoumi\b/gi, 'You me');
+}
+
 export function speakLine(text: string, pitch = 1.35, rate = 1.05): void {
   if (!isSoundEnabled() || !('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(speechTextForUtterance(text));
   u.rate = rate;
   u.pitch = pitch;
   const voice = pickVoice();
@@ -44,18 +49,15 @@ export function showSpeechBubble(anchor: HTMLElement, text: string): void {
     bubbleEl = document.createElement('div');
     bubbleEl.className = 'speech-bubble';
     bubbleEl.setAttribute('role', 'status');
-    document.getElementById('app')?.appendChild(bubbleEl);
+    document.body.appendChild(bubbleEl);
   }
   const rect = anchor.getBoundingClientRect();
-  const app = document.getElementById('app');
-  if (!app) return;
-  const appRect = app.getBoundingClientRect();
   bubbleEl.textContent = text;
   bubbleEl.classList.remove('hidden');
-  const cx = rect.left + rect.width / 2 - appRect.left;
-  const top = rect.top - appRect.top - 8;
-  bubbleEl.style.left = `${Math.max(8, Math.min(appRect.width - 8, cx))}px`;
-  bubbleEl.style.top = `${Math.max(40, top)}px`;
+  const cx = rect.left + rect.width / 2;
+  const top = rect.top - 8;
+  bubbleEl.style.left = `${Math.max(12, Math.min(window.innerWidth - 12, cx))}px`;
+  bubbleEl.style.top = `${Math.max(48, top)}px`;
   bubbleEl.style.transform = 'translate(-50%, -100%)';
   clearTimeout((bubbleEl as HTMLDivElement & { _t?: number })._t);
   (bubbleEl as HTMLDivElement & { _t?: number })._t = window.setTimeout(() => {
