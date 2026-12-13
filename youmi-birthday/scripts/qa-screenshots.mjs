@@ -5,7 +5,23 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const ART = '/opt/cursor/artifacts';
-const PORT = Number(process.env.YOUMI_QA_PORT || 4178);
+import { createServer } from 'net';
+
+async function freePort(preferred = 4178) {
+  for (let p = preferred; p < preferred + 20; p++) {
+    const ok = await new Promise((resolve) => {
+      const s = createServer();
+      s.once('error', () => resolve(false));
+      s.listen(p, '127.0.0.1', () => {
+        s.close(() => resolve(true));
+      });
+    });
+    if (ok) return p;
+  }
+  return preferred;
+}
+
+const PORT = await freePort(Number(process.env.YOUMI_QA_PORT || 4178));
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const VIEWPORTS = [
   { name: 'desktop-1280x800', width: 1280, height: 800 },
@@ -96,8 +112,8 @@ async function main() {
   await violet.click();
   await page.waitForTimeout(500);
   const bubble2 = await page.locator('.speech-bubble:not(.hidden)').textContent();
-  await page.locator('[data-interactive="leaf-left"]').click();
-  await page.waitForTimeout(400);
+  await page.locator('[data-interactive="cake"]').click();
+  await page.waitForTimeout(450);
 
   await page.screenshot({
     path: path.join(ART, 'youmi-birthday-interaction-sparkles-bubble.png'),
