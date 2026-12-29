@@ -55,10 +55,10 @@ const POOLS = [
     blurb: 'Two moves — find the little trick!',
     instruction: 'Two moves! Find the trick!',
     type: 'two_move_trick',
-    need: 14,
+    need: 12,
     ratingMin: 400,
     ratingMax: 1000,
-    themeExclude: ['mateIn1', 'oneMove', 'short', 'mateIn2'],
+    themeExclude: ['mateIn1', 'oneMove'],
     themeAny: [
       'fork',
       'skewer',
@@ -67,7 +67,7 @@ const POOLS = [
       'deflection',
       'hangingPiece',
     ],
-    maxPieces: 12,
+    maxPieces: 14,
     heroMoves: 2,
     requireMaterial: true,
     requireMate: false,
@@ -79,11 +79,11 @@ const POOLS = [
     blurb: 'Two moves to checkmate — gentle start!',
     instruction: 'Two moves to checkmate!',
     type: 'mate2_easy',
-    need: 14,
+    need: 12,
     ratingMin: 400,
-    ratingMax: 850,
+    ratingMax: 820,
     themeAll: ['mateIn2'],
-    maxPieces: 12,
+    maxPieces: 14,
     heroMoves: 2,
     requireMate: true,
   },
@@ -94,8 +94,8 @@ const POOLS = [
     blurb: 'Hidden attacks and clever traps!',
     instruction: 'Two sneaky moves — watch the trick!',
     type: 'sneaky_trick',
-    need: 14,
-    ratingMin: 700,
+    need: 12,
+    ratingMin: 650,
     ratingMax: 1000,
     themeAny: [
       'skewer',
@@ -171,14 +171,26 @@ export async function pickYoumiTrickWorlds() {
     const zstd = spawn('zstd', ['-dc', DB]);
     const rl = createInterface({ input: zstd.stdout, crlfDelay: Infinity });
     let header = true;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      rl.close();
+      zstd.kill('SIGTERM');
+      resolve();
+    };
     zstd.on('error', reject);
     zstd.stderr.on('data', () => {});
     rl.on('line', (line) => {
+      if (done) return;
       if (header) {
         header = false;
         return;
       }
-      if (buckets.every((b) => b.cands.length >= b.pool.need * 6)) return;
+      if (buckets.every((b) => b.cands.length >= b.pool.need)) {
+        finish();
+        return;
+      }
       const row = parseCsvLine(line);
       if (!row || Number.isNaN(row.rating)) return;
       if (lichessIds.has(row.id)) return;
@@ -192,14 +204,17 @@ export async function pickYoumiTrickWorlds() {
       const key = positionKey(play.fen);
       if (fens.has(key)) return;
       for (const bucket of buckets) {
-        if (bucket.cands.length >= bucket.pool.need * 6) continue;
+        if (bucket.cands.length >= bucket.pool.need + 25) continue;
         if (!poolWants(bucket.pool, row, play)) continue;
         bucket.cands.push({ play, rating: row.rating, themes: row.themes });
         break;
       }
     });
-    rl.on('close', resolve);
+    rl.on('close', () => {
+      if (!done) resolve();
+    });
     zstd.on('close', (code) => {
+      if (done) return;
       if (code !== 0 && code !== null) reject(new Error(`zstd exit ${code}`));
     });
   });

@@ -9,6 +9,21 @@ import {
 } from './starHunt';
 import { heroMovesFromLine, isLinePuzzle } from './linePuzzle';
 
+function autoPromotion(
+  chess: Chess,
+  from: string,
+  to: string,
+  promotion?: string,
+): string | undefined {
+  if (promotion) return promotion;
+  const piece = chess.get(from as Square);
+  if (!piece || piece.type !== 'p') return undefined;
+  const rank = to[1];
+  if (piece.color === 'w' && rank === '8') return 'q';
+  if (piece.color === 'b' && rank === '1') return 'q';
+  return undefined;
+}
+
 export class PuzzleSession {
   chess: Chess;
   puzzle: Puzzle;
@@ -87,6 +102,7 @@ export class PuzzleSession {
     to: string,
     promotion?: string,
   ): 'win' | 'wrong' | 'continue' | 'opponent' {
+    promotion = autoPromotion(this.chess, from, to, promotion);
     const uci = from + to + (promotion ?? '');
     const expected = this.expectedHeroUci();
     const isLastHero = this.heroMoveIndex >= this.lineHeroMoves.length - 1;
@@ -121,6 +137,7 @@ export class PuzzleSession {
     to: string,
     promotion?: string,
   ): 'win' | 'wrong' | 'continue' | 'opponent' {
+    promotion = autoPromotion(this.chess, from, to, promotion);
     const uci = from + to + (promotion ?? '');
 
     if (this.puzzle.type === 'star_hunt' && this.starHunt) {

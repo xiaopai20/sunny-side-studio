@@ -8,8 +8,8 @@ import { Chess } from 'chess.js';
 import {
   startDistServer,
   heroMovesForPuzzle,
-  flatPuzzles,
   puzzles,
+  solveLinePuzzleOnPage,
 } from './e2e-lib.mjs';
 
 const basePath = '/sunny-side-studio/chess-puzzles';
@@ -107,10 +107,18 @@ async function clearFreshPlayer(page, base) {
   await page.evaluate(() => localStorage.clear());
 }
 
+async function dismissWorldCoach(page, worldId) {
+  const overlay = page.locator(`[data-coach="world-${worldId}"]`);
+  await overlay.waitFor({ state: 'visible', timeout: 4000 }).catch(() => {});
+  await page.locator('[data-action="coach-ok"]').click({ timeout: 2000 }).catch(() => {});
+  await overlay.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+}
+
 async function openPuzzle(page, base, worldId, pid) {
   await clearFreshPlayer(page, base);
   await page.locator('[data-player="youmi"]').click();
   await page.locator(`[data-world="${worldId}"]`).click();
+  await dismissWorldCoach(page, worldId);
   await page.locator(`[data-puzzle="${pid}"]`).click();
   await page.waitForSelector('.board');
   await dismissConcept(page);
@@ -218,11 +226,20 @@ async function runSuite(name, launchFn, tapFn, base) {
   await browser.close();
 }
 
+async function testTwoMoveLineSolve(base, tapFn) {
+  const browser = await webkit.launch();
+  const page = await browser.newPage({ viewport: { width: 1180, height: 820 } });
+  await openPuzzle(page, base, 'mate-in-2-easy', 'm2e-1');
+  const { puzzle } = findPuzzle('m2e-1');
+  await solveLinePuzzleOnPage(page, puzzle, tapFn);
+  await page.locator('.celebrate-modal').waitFor({ timeout: 10000 });
+  await browser.close();
+}
+
 async function testPin2CheckClue(base, tapFn) {
   const browser = await webkit.launch();
   const page = await browser.newPage({ viewport: { width: 1180, height: 820 } });
   await openPuzzle(page, base, 'pins', 'pin-2');
-  await page.locator('[data-action="concept-ok"]').click({ timeout: 3000 });
   await tapFn(page, 'f4');
   await page.waitForSelector('.feedback-msg', { timeout: 4000 });
   const msg = await page.locator('.feedback-msg').textContent();
@@ -285,6 +302,7 @@ let failed = false;
 try {
   testMate2NoMateInOne();
   await testProgressSurvivesReload(srv.base, mouseClickSquare);
+  await testTwoMoveLineSolve(srv.base, mouseClickSquare);
   await testPin2CheckClue(srv.base, mouseClickSquare);
   await runSuite('webkit-mouse', () => webkit.launch(), mouseClickSquare, srv.base);
   await runSuite('webkit-touch', () => webkit.launch({}), touchTapSquare, srv.base);

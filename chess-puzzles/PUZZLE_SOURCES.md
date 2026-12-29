@@ -2,7 +2,8 @@
 
 ## Lichess open puzzle database (CC0)
 
-Mate-in-1, mate-in-2, fork, pin, and win-material puzzles are selected from the
+Mate-in-1, mate-in-2, two-move tactic lines (fork/skewer/deflection and similar),
+“Mate in 2: easy”, “Sneaky tricks”, fork, pin, and win-material puzzles are selected from the
 [Lichess puzzle database](https://database.lichess.org/#puzzles), which is released
 under **CC0 (public domain)**.
 
@@ -28,6 +29,8 @@ To refresh the catalog locally (requires `zstd` and the Lichess dump):
 
 ```bash
 npm run generate-puzzles   # needs LICHESS_PUZZLE_DB or /tmp/lichess_db_puzzle.csv.zst
+node scripts/merge-youmi-tricks.mjs   # add Two-move tricks / Mate in 2: easy / Sneaky tricks worlds
+node scripts/backfill-setup-uci.mjs   # opponent setup highlights for Lichess puzzles
 npm run validate-puzzles   # also runs automatically on build after you commit puzzles.json
 ```
 

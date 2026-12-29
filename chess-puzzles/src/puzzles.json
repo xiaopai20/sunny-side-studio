@@ -35,9 +35,19 @@
         ]
       },
       {
+        "id": "tricks",
+        "title": "Two-step tricks",
+        "subtitle": "Two moves with a reply in between",
+        "worldIds": [
+          "two-move-tricks",
+          "mate-in-2-easy",
+          "sneaky-tricks"
+        ]
+      },
+      {
         "id": "challenges",
         "title": "Big challenges",
-        "subtitle": "Mates, forks, pins & more",
+        "subtitle": "One-move mates, forks, pins & more",
         "worldIds": [
           "mate1-easy",
           "mate1-more",
@@ -1830,6 +1840,714 @@
             "d3h7"
           ],
           "setupUci": "f2g2"
+        }
+      ]
+    },
+    {
+      "id": "two-move-tricks",
+      "title": "Two-move tricks",
+      "emoji": "🎬",
+      "blurb": "Two moves — find the little trick!",
+      "puzzles": [
+        {
+          "id": "t2-1",
+          "type": "two_move_trick",
+          "fen": "6k1/p5pp/1p2P3/1n1B2P1/3b1P2/7P/4K3/8 w - - 0 41",
+          "hero": "w",
+          "instruction": "Two moves! Find the trick!",
+          "solution": [
+            "e6e7",
+            "g8h8",
+            "e7e8q"
+          ],
+          "previewPiece": "p",
+          "lichessId": "1IKDk",
+          "lichessRating": 623,
+          "themes": "advancedPawn backRankMate discoveredAttack discoveredCheck endgame mate mateIn2 promotion short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "d6b5"
+        },
+        {
+          "id": "t2-2",
+          "type": "two_move_trick",
+          "fen": "7k/p1Pr3p/5r2/7p/8/6PK/7P/8 w - - 0 50",
+          "hero": "w",
+          "instruction": "Two moves! Find the trick!",
+          "solution": [
+            "c7c8q",
+            "h8g7",
+            "c8d7"
+          ],
+          "previewPiece": "p",
+          "lichessId": "0tlCA",
+          "lichessRating": 683,
+          "themes": "advancedPawn crushing endgame fork promotion short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "d2d7"
+        },
+        {
+          "id": "t2-3",
+          "type": "two_move_trick",
+          "fen": "5k2/7K/2p1p1P1/pp6/3Pp3/7p/P1P5/8 w - - 1 46",
+          "hero": "w",
+          "instruction": "Two moves! Find the trick!",
+          "solution": [
+            "g6g7",
+            "f8e7",
+            "g7g8q"
+          ],
+          "previewPiece": "p",
+          "lichessId": "18kms",
+          "lichessRating": 702,
+          "themes": "advancedPawn crushing deflection endgame pawnEndgame promotion short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "f7f8"
+        },
+        {
+          "id": "t2-4",
+          "type": "two_move_trick",
+          "fen": "1q4k1/3P1ppp/1p6/2p5/8/8/5PPP/4R1K1 w - - 0 34",
+          "hero": "w",
+          "instruction": "Two moves! Find the trick!",
+          "solution": [
+            "e1e8",
+            "b8e8",
+            "d7e8q"
+          ],
+          "previewPiece": "r",
+          "lichessId": "0XgE1",
+          "lichessRating": 785,
+          "themes": "advancedPawn endgame fork mate mateIn2 promotion queenRookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "f8b8"
+        },
+        {
+          "id": "t2-5",
+          "type": "two_move_trick",
+          "fen": "5k2/5ppp/3P4/4Pb2/1Bp2b2/8/1P4PP/6K1 w - - 0 30",
+          "hero": "w",
+          "instruction": "Two moves! Find the trick!",
+          "solution": [
+            "d6d7",
+            "f8g8",
+            "d7d8q"
+          ],
+          "previewPiece": "p",
+          "lichessId": "0ehRb",
+          "lichessRating": 793,
+          "themes": "advancedPawn backRankMate bishopEndgame discoveredAttack discoveredCheck endgame mate mateIn2 promotion short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "g5f4"
+        },
+        {
+          "id": "t2-6",
+          "type": "two_move_trick",
+          "fen": "6k1/P1p5/8/2pr3p/8/1P5P/3p2PK/3r4 w - - 0 44",
+          "hero": "w",
+          "instruction": "Two moves! Find the trick!",
+          "solution": [
+            "a7a8q",
+            "g8g7",
+            "a8d5"
+          ],
+          "previewPiece": "p",
+          "lichessId": "1BnlZ",
+          "lichessRating": 803,
+          "themes": "advancedPawn crushing endgame fork promotion short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "e1d1"
+        },
+        {
+          "id": "t2-7",
+          "type": "two_move_trick",
+          "fen": "6k1/2P2p2/6p1/1P5p/4P3/2b3P1/3r4/4K3 w - - 0 40",
+          "hero": "w",
+          "instruction": "Two moves! Find the trick!",
+          "solution": [
+            "c7c8q",
+            "d2d8",
+            "c8c3"
+          ],
+          "previewPiece": "p",
+          "lichessId": "0EYYs",
+          "lichessRating": 868,
+          "themes": "advancedPawn crushing endgame fork master masterVsMaster promotion short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "d6d2"
+        },
+        {
+          "id": "t2-8",
+          "type": "two_move_trick",
+          "fen": "8/1P4p1/5p2/1K3k2/8/5P2/1r5p/1R6 w - - 4 47",
+          "hero": "w",
+          "instruction": "Two moves! Find the trick!",
+          "solution": [
+            "b1b2",
+            "h2h1q",
+            "b7b8q"
+          ],
+          "previewPiece": "r",
+          "lichessId": "0PWI1",
+          "lichessRating": 888,
+          "themes": "advancedPawn crushing endgame hangingPiece promotion rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "c2b2"
+        },
+        {
+          "id": "t2-9",
+          "type": "two_move_trick",
+          "fen": "6K1/p6P/5k2/8/Pp6/8/1q6/8 w - - 0 57",
+          "hero": "w",
+          "instruction": "Two moves! Find the trick!",
+          "solution": [
+            "h7h8q",
+            "f6f5",
+            "h8b2"
+          ],
+          "previewPiece": "p",
+          "lichessId": "0m4vq",
+          "lichessRating": 904,
+          "themes": "advancedPawn crushing endgame promotion queenEndgame short skewer",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "b1b2"
+        },
+        {
+          "id": "t2-10",
+          "type": "two_move_trick",
+          "fen": "1R6/1P1r1kpp/5p2/7b/4P3/5P2/1n4PP/6K1 w - - 0 32",
+          "hero": "w",
+          "instruction": "Two moves! Find the trick!",
+          "solution": [
+            "b8f8",
+            "f7f8",
+            "b7b8q"
+          ],
+          "previewPiece": "r",
+          "lichessId": "17zFi",
+          "lichessRating": 915,
+          "themes": "advancedPawn advantage attraction endgame promotion short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "c4b2"
+        },
+        {
+          "id": "t2-11",
+          "type": "two_move_trick",
+          "fen": "3r1k2/5Pp1/4b3/4p2p/4q3/8/pP3R1P/K2R4 w - - 2 35",
+          "hero": "w",
+          "instruction": "Two moves! Find the trick!",
+          "solution": [
+            "d1d8",
+            "f8e7",
+            "f7f8q"
+          ],
+          "previewPiece": "r",
+          "lichessId": "1HnkE",
+          "lichessRating": 928,
+          "themes": "advancedPawn endgame hangingPiece mate mateIn2 promotion short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "d7e6"
+        },
+        {
+          "id": "t2-12",
+          "type": "two_move_trick",
+          "fen": "8/1P6/p2q2k1/8/8/6B1/5pPK/8 w - - 0 61",
+          "hero": "w",
+          "instruction": "Two moves! Find the trick!",
+          "solution": [
+            "g3d6",
+            "f2f1q",
+            "b7b8q"
+          ],
+          "previewPiece": "b",
+          "lichessId": "190Xe",
+          "lichessRating": 958,
+          "themes": "advancedPawn advantage endgame hangingPiece master promotion short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "f3f2"
+        }
+      ]
+    },
+    {
+      "id": "mate-in-2-easy",
+      "title": "Mate in 2: easy",
+      "emoji": "💫",
+      "blurb": "Two moves to checkmate — gentle start!",
+      "puzzles": [
+        {
+          "id": "m2e-1",
+          "type": "mate2_easy",
+          "fen": "8/R7/3r4/4p1p1/4Pp1k/5P2/5K2/8 w - - 0 47",
+          "hero": "w",
+          "instruction": "Two moves to checkmate!",
+          "solution": [
+            "a7h7",
+            "d6h6",
+            "h7h6"
+          ],
+          "previewPiece": "r",
+          "lichessId": "03BFA",
+          "lichessRating": 400,
+          "themes": "endgame mate mateIn2 rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "d4d6"
+        },
+        {
+          "id": "m2e-2",
+          "type": "mate2_easy",
+          "fen": "6k1/4pp1p/6pB/8/b2R4/2P5/r5PP/6K1 w - - 0 25",
+          "hero": "w",
+          "instruction": "Two moves to checkmate!",
+          "solution": [
+            "d4d8",
+            "a4e8",
+            "d8e8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "04FOX",
+          "lichessRating": 400,
+          "themes": "endgame mate mateIn2 pillsburysMate short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "b2a2"
+        },
+        {
+          "id": "m2e-3",
+          "type": "mate2_easy",
+          "fen": "7k/p4rp1/8/2R2Bp1/6P1/2p2K2/P2b4/8 w - - 2 48",
+          "hero": "w",
+          "instruction": "Two moves to checkmate!",
+          "solution": [
+            "c5c8",
+            "f7f8",
+            "c8f8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "051Fx",
+          "lichessRating": 400,
+          "themes": "endgame mate mateIn2 pillsburysMate short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "f4d2"
+        },
+        {
+          "id": "m2e-4",
+          "type": "mate2_easy",
+          "fen": "7k/3n2p1/4R2p/1p6/4B3/P3PK2/1P1q2PP/8 w - - 4 31",
+          "hero": "w",
+          "instruction": "Two moves to checkmate!",
+          "solution": [
+            "e6e8",
+            "d7f8",
+            "e8f8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "05QcZ",
+          "lichessRating": 400,
+          "themes": "endgame mate mateIn2 pillsburysMate short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "b8d7"
+        },
+        {
+          "id": "m2e-5",
+          "type": "mate2_easy",
+          "fen": "6k1/5p1p/1R3K2/p1r2p2/1p6/8/7P/8 w - - 0 38",
+          "hero": "w",
+          "instruction": "Two moves to checkmate!",
+          "solution": [
+            "b6b8",
+            "c5c8",
+            "b8c8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "041xC",
+          "lichessRating": 419,
+          "themes": "endgame mate mateIn2 rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "b5b4"
+        },
+        {
+          "id": "m2e-6",
+          "type": "mate2_easy",
+          "fen": "6k1/p1p3p1/1p3pP1/8/4r3/4P3/P6P/3R2K1 w - - 0 39",
+          "hero": "w",
+          "instruction": "Two moves to checkmate!",
+          "solution": [
+            "d1d8",
+            "e4e8",
+            "d8e8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "03P4P",
+          "lichessRating": 429,
+          "themes": "endgame mate mateIn2 rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "e8e4"
+        },
+        {
+          "id": "m2e-7",
+          "type": "mate2_easy",
+          "fen": "6k1/1p4pp/6P1/2r2P1P/b7/P2R2K1/2n5/8 w - - 0 45",
+          "hero": "w",
+          "instruction": "Two moves to checkmate!",
+          "solution": [
+            "d3d8",
+            "a4e8",
+            "d8e8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "052is",
+          "lichessRating": 432,
+          "themes": "endgame mate mateIn2 short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "c8c5"
+        },
+        {
+          "id": "m2e-8",
+          "type": "mate2_easy",
+          "fen": "7k/6pp/8/8/R7/2Pr4/1P4K1/8 w - - 2 43",
+          "hero": "w",
+          "instruction": "Two moves to checkmate!",
+          "solution": [
+            "a4a8",
+            "d3d8",
+            "a8d8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "01zaV",
+          "lichessRating": 447,
+          "themes": "backRankMate endgame master mate mateIn2 rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "h3d3"
+        },
+        {
+          "id": "m2e-9",
+          "type": "mate2_easy",
+          "fen": "6k1/5ppp/8/3r2P1/1R3p1P/5P2/1P3K2/8 w - - 0 34",
+          "hero": "w",
+          "instruction": "Two moves to checkmate!",
+          "solution": [
+            "b4b8",
+            "d5d8",
+            "b8d8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "04Bmg",
+          "lichessRating": 459,
+          "themes": "backRankMate endgame mate mateIn2 rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "d8d5"
+        },
+        {
+          "id": "m2e-10",
+          "type": "mate2_easy",
+          "fen": "7k/1p4pp/p1b5/8/6N1/7P/PP1R1K2/1r6 w - - 5 39",
+          "hero": "w",
+          "instruction": "Two moves to checkmate!",
+          "solution": [
+            "d2d8",
+            "c6e8",
+            "d8e8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "02CfV",
+          "lichessRating": 461,
+          "themes": "backRankMate endgame mate mateIn2 short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "e1b1"
+        },
+        {
+          "id": "m2e-11",
+          "type": "mate2_easy",
+          "fen": "4r3/8/8/p5p1/3p2k1/6N1/r5PP/3R3K w - - 0 34",
+          "hero": "w",
+          "instruction": "Two moves to checkmate!",
+          "solution": [
+            "d1d4",
+            "e8e4",
+            "d4e4"
+          ],
+          "previewPiece": "r",
+          "lichessId": "04ejN",
+          "lichessRating": 482,
+          "themes": "endgame epauletteMate mate mateIn2 short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "c5d4"
+        },
+        {
+          "id": "m2e-12",
+          "type": "mate2_easy",
+          "fen": "r5k1/5ppp/8/8/P7/2P1R2P/3r4/4R1K1 w - - 1 33",
+          "hero": "w",
+          "instruction": "Two moves to checkmate!",
+          "solution": [
+            "e3e8",
+            "a8e8",
+            "e1e8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "047Pv",
+          "lichessRating": 489,
+          "themes": "backRankMate endgame mate mateIn2 rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "d8a8"
+        }
+      ]
+    },
+    {
+      "id": "sneaky-tricks",
+      "title": "Sneaky tricks",
+      "emoji": "🦊",
+      "blurb": "Hidden attacks and clever traps!",
+      "puzzles": [
+        {
+          "id": "snek-1",
+          "type": "sneaky_trick",
+          "fen": "7k/p5pp/1p4p1/2p3P1/2P2r2/P7/6K1/3R4 w - - 0 40",
+          "hero": "w",
+          "instruction": "Two sneaky moves — watch the trick!",
+          "solution": [
+            "d1d8",
+            "f4f8",
+            "d8f8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "0QujT",
+          "lichessRating": 655,
+          "themes": "backRankMate endgame mate mateIn2 rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "f8f4"
+        },
+        {
+          "id": "snek-2",
+          "type": "sneaky_trick",
+          "fen": "6k1/p1R2ppp/1p6/3r4/8/8/PP3PPP/6K1 w - - 0 24",
+          "hero": "w",
+          "instruction": "Two sneaky moves — watch the trick!",
+          "solution": [
+            "c7c8",
+            "d5d8",
+            "c8d8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "0aiEe",
+          "lichessRating": 659,
+          "themes": "backRankMate endgame mate mateIn2 rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "d8d5"
+        },
+        {
+          "id": "snek-3",
+          "type": "sneaky_trick",
+          "fen": "6k1/p4ppp/8/4p3/3rP3/8/P1P1K1PP/1R6 w - - 0 23",
+          "hero": "w",
+          "instruction": "Two sneaky moves — watch the trick!",
+          "solution": [
+            "b1b8",
+            "d4d8",
+            "b8d8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "0drFC",
+          "lichessRating": 662,
+          "themes": "backRankMate endgame mate mateIn2 rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "d8d4"
+        },
+        {
+          "id": "snek-4",
+          "type": "sneaky_trick",
+          "fen": "7k/2p3pp/3p4/4r3/2r5/5PKP/P5P1/1R6 w - - 6 36",
+          "hero": "w",
+          "instruction": "Two sneaky moves — watch the trick!",
+          "solution": [
+            "b1b8",
+            "e5e8",
+            "b8e8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "0XLJs",
+          "lichessRating": 669,
+          "themes": "backRankMate endgame mate mateIn2 rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "c6c4"
+        },
+        {
+          "id": "snek-5",
+          "type": "sneaky_trick",
+          "fen": "2r1r1k1/p4ppp/8/1P6/8/5P2/4R1PP/4R1K1 w - - 1 30",
+          "hero": "w",
+          "instruction": "Two sneaky moves — watch the trick!",
+          "solution": [
+            "e2e8",
+            "c8e8",
+            "e1e8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "0c6ia",
+          "lichessRating": 676,
+          "themes": "backRankMate endgame mate mateIn2 rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "c4c8"
+        },
+        {
+          "id": "snek-6",
+          "type": "sneaky_trick",
+          "fen": "6k1/5ppp/6b1/8/4p3/2n3NP/3rB1P1/R5K1 w - - 0 34",
+          "hero": "w",
+          "instruction": "Two sneaky moves — watch the trick!",
+          "solution": [
+            "a1a8",
+            "d2d8",
+            "a8d8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "0FAl8",
+          "lichessRating": 696,
+          "themes": "backRankMate endgame mate mateIn2 short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "d8d2"
+        },
+        {
+          "id": "snek-7",
+          "type": "sneaky_trick",
+          "fen": "7k/4q1pp/8/5p2/3PpP1P/4P3/Q4K2/3r4 w - - 9 38",
+          "hero": "w",
+          "instruction": "Two sneaky moves — watch the trick!",
+          "solution": [
+            "a2a8",
+            "e7d8",
+            "a8d8"
+          ],
+          "previewPiece": "q",
+          "lichessId": "0cr7s",
+          "lichessRating": 696,
+          "themes": "backRankMate endgame mate mateIn2 short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "d8e7"
+        },
+        {
+          "id": "snek-8",
+          "type": "sneaky_trick",
+          "fen": "6k1/5ppp/p7/8/3Rr2P/6q1/6P1/7K w - - 0 32",
+          "hero": "w",
+          "instruction": "Two sneaky moves — watch the trick!",
+          "solution": [
+            "d4d8",
+            "e4e8",
+            "d8e8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "0Kw3Q",
+          "lichessRating": 701,
+          "themes": "backRankMate endgame mate mateIn2 queenRookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "e8e4"
+        },
+        {
+          "id": "snek-9",
+          "type": "sneaky_trick",
+          "fen": "5r1k/p6p/1p3Pp1/3n4/7P/5p1K/PB3P2/8 w - - 0 35",
+          "hero": "w",
+          "instruction": "Two sneaky moves — watch the trick!",
+          "solution": [
+            "f6f7",
+            "d5c3",
+            "b2c3"
+          ],
+          "previewPiece": "p",
+          "lichessId": "0GN0H",
+          "lichessRating": 710,
+          "themes": "advancedPawn discoveredAttack discoveredCheck endgame mate mateIn2 short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "e7d5"
+        },
+        {
+          "id": "snek-10",
+          "type": "sneaky_trick",
+          "fen": "6k1/5ppp/p3p3/8/2R5/1P4P1/P2r1PKP/8 w - - 2 26",
+          "hero": "w",
+          "instruction": "Two sneaky moves — watch the trick!",
+          "solution": [
+            "c4c8",
+            "d2d8",
+            "c8d8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "0VxpG",
+          "lichessRating": 712,
+          "themes": "backRankMate endgame mate mateIn2 rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "d1d2"
+        },
+        {
+          "id": "snek-11",
+          "type": "sneaky_trick",
+          "fen": "7k/1R4pp/p4p2/2p5/4r3/1P2P1P1/5PKP/8 w - - 0 30",
+          "hero": "w",
+          "instruction": "Two sneaky moves — watch the trick!",
+          "solution": [
+            "b7b8",
+            "e4e8",
+            "b8e8"
+          ],
+          "previewPiece": "r",
+          "lichessId": "0GsXx",
+          "lichessRating": 728,
+          "themes": "backRankMate endgame mate mateIn2 rookEndgame short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "e8e4"
+        },
+        {
+          "id": "snek-12",
+          "type": "sneaky_trick",
+          "fen": "1k6/pp5p/6p1/2N5/1P5q/P7/6PP/2R4K w - - 2 44",
+          "hero": "w",
+          "instruction": "Two sneaky moves — watch the trick!",
+          "solution": [
+            "c5d7",
+            "b8a8",
+            "c1c8"
+          ],
+          "previewPiece": "n",
+          "lichessId": "0Bir2",
+          "lichessRating": 741,
+          "themes": "backRankMate endgame mate mateIn2 short",
+          "opponentReplies": true,
+          "source": "lichess",
+          "setupUci": "c8b8"
         }
       ]
     },

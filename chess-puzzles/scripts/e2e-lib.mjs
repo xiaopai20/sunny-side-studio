@@ -54,10 +54,21 @@ function applyUci(chess, uci) {
   if (!move) throw new Error(`illegal ${uci} at ${chess.fen()}`);
 }
 
+const LINE_TYPES = new Set([
+  'mate2',
+  'mate2_easy',
+  'two_move_trick',
+  'sneaky_trick',
+]);
+
+function isLinePuzzle(p) {
+  return p.opponentReplies === true || LINE_TYPES.has(p.type);
+}
+
 /** Hero-only moves in play order (matches app puzzleEngine). */
 export function heroMovesForPuzzle(p) {
   if (p.type === 'star_hunt') return [...(p.heroSolution ?? [])];
-  if (p.type === 'mate2') {
+  if (isLinePuzzle(p)) {
     const chess = new Chess(p.fen);
     const moves = [];
     let i = 0;
@@ -82,7 +93,31 @@ export async function tapSquare(page, sq, useTouch) {
   else await loc.click();
 }
 
+export async function solveLinePuzzleOnPage(page, puzzle, tapOrTouch) {
+  const tap =
+    typeof tapOrTouch === 'function'
+      ? tapOrTouch
+      : (pg, sq) => tapSquare(pg, sq, tapOrTouch);
+  const heroes = heroMovesForPuzzle(puzzle);
+  for (let h = 0; h < heroes.length; h++) {
+    const uci = heroes[h];
+    const from = uci.slice(0, 2);
+    const to = uci.slice(2, 4);
+    await tap(page, from);
+    await tap(page, to);
+    if (h < heroes.length - 1) {
+      await page.waitForTimeout(950);
+      await page.locator('.your-turn-msg, .line-progress-label').first().waitFor({
+        timeout: 8000,
+      });
+    }
+  }
+}
+
 export async function solvePuzzleOnPage(page, puzzle, useTouch) {
+  if (isLinePuzzle(puzzle)) {
+    return solveLinePuzzleOnPage(page, puzzle, useTouch);
+  }
   for (const uci of heroMovesForPuzzle(puzzle)) {
     const from = uci.slice(0, 2);
     const to = uci.slice(2, 4);
