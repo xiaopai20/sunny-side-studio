@@ -3,8 +3,10 @@ import { pieceSvgHtml } from './pieceArt';
 
 const FILES = 'abcdefgh';
 
-export function sqName(file: number, rank: number): string {
-  return `${FILES[file]}${rank + 1}`;
+/** chess.js board row: 0 = rank 8, 7 = rank 1 */
+export function squareName(file: number, boardRow: number): string {
+  const rankNum = 8 - boardRow;
+  return `${FILES[file]}${rankNum}`;
 }
 
 export type BoardRenderOpts = {
@@ -31,13 +33,19 @@ export function renderBoardHtml(opts: BoardRenderOpts): string {
   const mini = opts.mini ?? false;
   const boardClass = mini ? 'mini-board' : 'board';
   const sqClass = mini ? 'mini-sq' : 'sq';
+  const heroBottom = !mini && opts.heroColor === 'b';
+  const rowOrder = heroBottom
+    ? [7, 6, 5, 4, 3, 2, 1, 0]
+    : [0, 1, 2, 3, 4, 5, 6, 7];
   const boardDataAttr = opts.boardAttr ?? 'data-board-grid';
-  let html = `<div class="${boardClass}" ${boardDataAttr}>`;
-  for (let r = 7; r >= 0; r--) {
+  const orientClass = heroBottom ? ' board-flipped' : '';
+  let html = `<div class="${boardClass}${orientClass}" ${boardDataAttr} data-orient="${heroBottom ? 'black-bottom' : 'white-bottom'}">`;
+  for (const boardRow of rowOrder) {
     for (let f = 0; f < 8; f++) {
-      const sq = sqName(f, r);
-      const piece = board[r]![f];
-      const light = (r + f) % 2 === 0;
+      const sq = squareName(f, boardRow);
+      const rankNum = 8 - boardRow;
+      const piece = board[boardRow]![f];
+      const light = (f + rankNum) % 2 === 0;
       const classes = [
         sqClass,
         light ? 'light' : 'dark',
@@ -52,7 +60,7 @@ export function renderBoardHtml(opts: BoardRenderOpts): string {
       const dot = !mini && legal.has(sq) ? '<span class="dot"></span>' : '';
       const starIcon = mini && stars.has(sq) && !collected.has(sq) ? '<span class="mini-star">⭐</span>' : '';
       const pHtml = piece ? pieceSvgHtml(piece, mini ? 'piece-svg mini' : 'piece-svg') : '';
-      const ds = mini ? '' : ` data-sq="${sq}" draggable="true" role="button" tabindex="0"`;
+      const ds = mini ? '' : ` data-sq="${sq}" role="button" tabindex="0"`;
       html += `<div class="${classes}"${ds}>${dot}${starIcon}${pHtml}</div>`;
     }
   }
@@ -60,10 +68,15 @@ export function renderBoardHtml(opts: BoardRenderOpts): string {
   return html;
 }
 
-export function miniBoardFromPuzzle(fen: string, stars: string[] | undefined): string {
+export function miniBoardFromPuzzle(
+  fen: string,
+  stars: string[] | undefined,
+  hero: 'w' | 'b' = 'w',
+): string {
   return renderBoardHtml({
     fen,
     stars: new Set(stars ?? []),
     mini: true,
+    heroColor: hero,
   });
 }

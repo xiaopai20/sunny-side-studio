@@ -35,7 +35,6 @@ let worldId: string | null = null;
 let puzzleId: string | null = null;
 let session: PuzzleSession | null = null;
 let selectedSq: string | null = null;
-let dragFrom: string | null = null;
 let celebrateStars = 0;
 let roundQueue: string[] = [];
 let roundRemaining = 0;
@@ -168,7 +167,7 @@ function renderGrid() {
             const stars = starsForPuzzle(player!, puzzle.id);
             const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
             return `<button type="button" class="puzzle-tile${puzzle.id === next?.puzzleId ? ' next-suggest' : ''}" data-puzzle="${puzzle.id}">
-              ${miniBoardFromPuzzle(puzzle.fen, puzzle.stars)}
+              ${miniBoardFromPuzzle(puzzle.fen, puzzle.stars, puzzle.hero)}
               <strong>#${i + 1}</strong>
               <div class="stars-row">${starStr}</div>
             </button>`;
@@ -221,6 +220,7 @@ function boardHtml(): string {
   const legal = selectedSq ? session.legalTargets(selectedSq) : [];
   return renderBoardHtml({
     chess: session.chess,
+    heroColor: session.puzzle.hero,
     stars: new Set(session.puzzle.stars ?? []),
     collectedStars: session.collectedStars,
     selectedSq,
@@ -246,7 +246,7 @@ function renderPlay() {
     ? `<p class="try-again" role="status">Hmm, try again if it wiggles — you got this!</p>`
     : '';
   app.innerHTML = `
-    <section class="screen play-screen">
+    <section class="screen play-screen" data-puzzle-id="${puzzleId}">
       <div class="top-bar">
         <button type="button" class="btn chip secondary" data-action="grid">🧩 Puzzles</button>
         <button type="button" class="btn chip secondary" data-action="prev" ${prev ? '' : 'disabled'}>◀ Prev</button>
@@ -315,6 +315,18 @@ function bindBoard() {
       render();
       return;
     }
+    const movingPiece = session.chess.get(sq as import('chess.js').Square);
+    if (movingPiece?.color === session.puzzle.hero) {
+      selectedSq = sq;
+      render();
+      return;
+    }
+    const legal = session.legalTargets(selectedSq);
+    if (!legal.includes(sq)) {
+      selectedSq = null;
+      render();
+      return;
+    }
     const from = selectedSq;
     const result = session.tryHeroMove(from, sq);
     selectedSq = null;
@@ -335,41 +347,11 @@ function bindBoard() {
     if (result === 'win') onWin();
   };
 
-  board.querySelectorAll('[data-sq]').forEach((el) => {
-    const sq = (el as HTMLElement).dataset.sq!;
-    el.addEventListener('click', () => onSq(sq));
-    el.addEventListener('dragstart', (e) => {
-      if (!session) return;
-      const piece = session.chess.get(sq as import('chess.js').Square);
-      if (piece?.color === session.puzzle.hero) dragFrom = sq;
-      else e.preventDefault();
-    });
-  });
-
-  let pointerFrom: string | null = null;
-  board.addEventListener('pointerdown', (e) => {
+  // Single input path: one delegated click per tap (pointerup + click double-fired before).
+  board.addEventListener('click', (e) => {
     const t = (e.target as HTMLElement).closest('[data-sq]') as HTMLElement | null;
-    pointerFrom = t?.dataset.sq ?? null;
-  });
-  board.addEventListener('pointerup', (e) => {
-    const t = (e.target as HTMLElement).closest('[data-sq]') as HTMLElement | null;
-    const to = t?.dataset.sq;
-    if (pointerFrom && to) onSq(to);
-    else if (to) onSq(to);
-    pointerFrom = null;
-  });
-
-  board.addEventListener('dragover', (e) => e.preventDefault());
-  board.addEventListener('drop', (e) => {
-    e.preventDefault();
-    const t = (e.target as HTMLElement).closest('[data-sq]') as HTMLElement | null;
-    const to = t?.dataset.sq;
-    const from = dragFrom ?? pointerFrom;
-    if (from && to && session) {
-      selectedSq = from;
-      onSq(to);
-    }
-    dragFrom = null;
+    if (!t?.dataset.sq) return;
+    onSq(t.dataset.sq);
   });
 }
 
@@ -411,6 +393,7 @@ function celebrateStarsHtml() {
 function renderCelebrate() {
   if (!player || !puzzleId) return renderWorlds();
   const inRound = roundRemaining > 0;
+  const { next: nextPuzzle } = neighborPuzzleIds(puzzleId);
   app.innerHTML = `
     <div class="overlay celebrate-overlay">
       <div class="modal celebrate-modal">
@@ -421,6 +404,7 @@ function renderCelebrate() {
         <div class="celebrate-actions">
           <button type="button" class="btn chip accent" data-action="again">🔁 Play again</button>
           <button type="button" class="btn chip secondary" data-action="grid">🧩 Puzzle list</button>
+          ${nextPuzzle ? `<button type="button" class="btn chip accent" data-action="next-puzzle">Next puzzle ▶</button>` : ''}
           ${inRound ? `<button type="button" class="btn chip accent" data-action="round-next">Next in round (${roundRemaining - 1} left)</button>` : ''}
         </div>
       </div>
@@ -434,6 +418,10 @@ function renderCelebrate() {
     screen = 'grid';
     worldId = w ?? worldId;
     render();
+  });
+  app.querySelector('[data-action="next-puzzle"]')?.addEventListener('click', () => {
+    const n = neighborPuzzleIds(puzzleId!).next;
+    if (n) startPuzzle(n);
   });
   app.querySelector('[data-action="round-next"]')?.addEventListener('click', () => {
     roundRemaining--;
