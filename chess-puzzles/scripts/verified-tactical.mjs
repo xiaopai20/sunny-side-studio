@@ -104,7 +104,7 @@ export const tacticalWorlds = [
   {
     id: 'fork',
     title: 'Forks',
-    emoji: '🍴',
+    emoji: '♞',
     blurb: 'Attack two at once!',
     puzzles: [
       { id: 'fork-1', type: 'fork', fen: '7k/8/8/8/8/3b4/8/3N3K w - - 0 1', hero: 'w', instruction: 'Fork with knight!', solution: ['d1f2'], previewPiece: 'n' },
@@ -117,7 +117,7 @@ export const tacticalWorlds = [
   {
     id: 'pin',
     title: 'Pins',
-    emoji: '📌',
+    emoji: '♗',
     blurb: 'Hold a piece still!',
     puzzles: [
       { id: 'pin-1', type: 'pin', fen: '7k/8/8/8/8/3q4/8/4R2K w - - 0 1', hero: 'w', instruction: 'Rook pins the queen!', solution: ['e1e3'], previewPiece: 'r' },

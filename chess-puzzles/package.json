@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "npm run validate-puzzles",
+    "write-version": "node scripts/write-version.mjs",
+    "prebuild": "npm run write-version && npm run validate-puzzles",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "generate-puzzles": "node scripts/generate-puzzles.mjs",

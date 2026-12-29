@@ -16,7 +16,8 @@ import {
   conceptForPuzzle,
   type ConceptId,
 } from './conceptDemos';
-import { hintTextMessage, illegalMoveMessage, notBestMessage } from './feedback';
+import { hintTextMessage } from './feedback';
+import { wrongMoveMessage } from './wrongMoveFeedback';
 import type { PlayerId } from './types';
 import {
   getProgress,
@@ -40,7 +41,7 @@ import { WORLD_EXPLAINERS, coachSeen, markCoachSeen } from './coaches';
 
 type Screen = 'pick' | 'worlds' | 'grid' | 'play' | 'celebrate';
 
-const BUILD_VERSION = 'v2026-12-29g';
+const BUILD_VERSION = 'v2026-12-29h';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
 let screen: Screen = 'pick';
@@ -60,6 +61,7 @@ let feedbackText: string | null = null;
 let feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 let opponentHighlight: { from: string; to: string } | null = null;
 let boardInputLocked = false;
+let yourTurnBanner = false;
 
 function showFeedback(message: string) {
   feedbackText = message;
@@ -298,6 +300,7 @@ function startPuzzle(id: string) {
   if (feedbackTimer) clearTimeout(feedbackTimer);
   opponentHighlight = null;
   boardInputLocked = false;
+  yourTurnBanner = false;
   session = new PuzzleSession(found.puzzle);
   selectedSq = null;
   worldId = found.world.id;
@@ -416,6 +419,8 @@ function messageSlotHtml(): string {
     inner = `<p class="slot-msg hint-msg" role="status">💡 ${hintTextMessage(session.puzzle, lvl as 1 | 2)}</p>`;
   } else if (feedbackText) {
     inner = `<p class="slot-msg feedback-msg" role="status">${feedbackText}</p>`;
+  } else if (yourTurnBanner) {
+    inner = `<p class="slot-msg your-turn-msg" role="status">Your turn!</p>`;
   } else {
     const tap = tapCoachSlotHtml();
     if (tap) inner = tap;
@@ -434,6 +439,7 @@ function runOpponentReplyAnimation(): void {
     const outcome = session.applyPendingOpponent();
     opponentHighlight = null;
     boardInputLocked = false;
+    yourTurnBanner = true;
     speakText('Your turn!');
     render();
     if (outcome === 'win') onWin();
@@ -442,6 +448,7 @@ function runOpponentReplyAnimation(): void {
 
 function afterHeroMove(result: 'win' | 'wrong' | 'continue' | 'opponent'): void {
   feedbackText = null;
+  yourTurnBanner = false;
   if (result === 'opponent') {
     runOpponentReplyAnimation();
     return;
@@ -661,9 +668,7 @@ function bindBoard() {
     const huntType = session.starHunt?.type;
     if (!legal.includes(sq)) {
       playGentleWrong();
-      showFeedback(
-        illegalMoveMessage(session.puzzle, huntType),
-      );
+      showFeedback(wrongMoveMessage(session.puzzle, from, sq, huntType));
       if (session.puzzle.type !== 'star_hunt') session.tries++;
       bounce(sq);
       selectedSq = null;
@@ -673,7 +678,7 @@ function bindBoard() {
     selectedSq = null;
     if (result === 'wrong') {
       playGentleWrong();
-      showFeedback(notBestMessage(session.puzzle, from, sq));
+      showFeedback(wrongMoveMessage(session.puzzle, from, sq, huntType));
       if (session.puzzle.type !== 'star_hunt') session.tries++;
       bounce(sq);
       return;
@@ -901,4 +906,23 @@ function bindCommon() {
   });
 }
 
+async function ensureFreshBuild(): Promise<void> {
+  const onceKey = 'chess-puzzles-build-reload';
+  try {
+    const res = await fetch(`${import.meta.env.BASE_URL}version.json?_=${Date.now()}`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) return;
+    const data = (await res.json()) as { version?: string };
+    if (data.version && data.version !== BUILD_VERSION && !sessionStorage.getItem(onceKey)) {
+      sessionStorage.setItem(onceKey, '1');
+      location.reload();
+    }
+    if (data.version === BUILD_VERSION) sessionStorage.removeItem(onceKey);
+  } catch {
+    /* offline or missing version.json */
+  }
+}
+
+void ensureFreshBuild();
 render();

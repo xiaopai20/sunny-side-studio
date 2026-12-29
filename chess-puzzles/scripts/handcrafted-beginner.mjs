@@ -4,7 +4,7 @@ export const starWorlds = [
   {
     id: 'rook-stars',
     title: 'Rook Stars',
-    emoji: '🏰',
+    emoji: '♖',
     blurb: 'Rooks go straight like a tower!',
     puzzles: [
       { id: 'rook-1', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/4R2K w - - 0 1', hero: 'w', instruction: 'Move the rook to every star!', stars: ['e4', 'e7', 'h7'], maxMoves: 3, solution: ['e1e4', 'e4e7', 'e7h7'], previewPiece: 'r' },
@@ -18,7 +18,7 @@ export const starWorlds = [
   {
     id: 'bishop-stars',
     title: 'Bishop Stars',
-    emoji: '⛪',
+    emoji: '♗',
     blurb: 'Bishops zoom diagonally!',
     puzzles: [
       { id: 'bish-1', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/6KB w - - 0 1', hero: 'w', instruction: 'Move the bishop to every star!', stars: ['g2', 'c6', 'a4'], maxMoves: 3, solution: ['h1g2', 'g2c6', 'c6a4'], previewPiece: 'b' },
@@ -32,7 +32,7 @@ export const starWorlds = [
   {
     id: 'queen-stars',
     title: 'Queen Stars',
-    emoji: '👑',
+    emoji: '♕',
     blurb: 'The queen goes anywhere!',
     puzzles: [
       { id: 'queen-1', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/4Q2K w - - 0 1', hero: 'w', instruction: 'Queen power! Every star!', stars: ['e5', 'e8', 'b5'], maxMoves: 3, solution: ['e1e5', 'e5e8', 'e8b5'], previewPiece: 'q' },
@@ -46,7 +46,7 @@ export const starWorlds = [
   {
     id: 'king-stars',
     title: 'King Stars',
-    emoji: '🤴',
+    emoji: '♔',
     blurb: 'One step at a time.',
     puzzles: [
       { id: 'king-1', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/K7 w - - 0 1', hero: 'w', instruction: 'Walk to each star!', stars: ['b2', 'c3', 'd4'], maxMoves: 3, solution: ['a1b2', 'b2c3', 'c3d4'], previewPiece: 'k' },
@@ -60,7 +60,7 @@ export const starWorlds = [
   {
     id: 'knight-stars',
     title: 'Knight Stars',
-    emoji: '🐴',
+    emoji: '♞',
     blurb: 'Knights jump in an L!',
     puzzles: [
       { id: 'knight-1', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/N6K w - - 0 1', hero: 'w', instruction: 'Hop to every star!', stars: ['c2', 'e3', 'f5'], maxMoves: 3, solution: ['a1c2', 'c2e3', 'e3f5'], previewPiece: 'n' },
@@ -74,7 +74,7 @@ export const starWorlds = [
   {
     id: 'pawn-stars',
     title: 'Pawn Stars',
-    emoji: '⚔️',
+    emoji: '♟',
     blurb: 'Pawns march forward!',
     puzzles: [
       { id: 'pawn-1', type: 'star_hunt', fen: 'k7/8/8/8/8/8/4P3/7K w - - 0 1', hero: 'w', instruction: 'March up the board!', stars: ['e3', 'e4', 'e5'], maxMoves: 3, solution: ['e2e3', 'e3e4', 'e4e5'], previewPiece: 'p' },

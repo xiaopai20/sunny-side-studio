@@ -446,10 +446,22 @@ h2 {
 @media (orientation: portrait) {
   .play-screen {
     --board-side: min(
-      calc(100dvh - var(--play-chrome) - 220px),
-      calc(100vw - 28px),
-      520px
+      94vw,
+      calc(100dvh - var(--play-chrome) - 268px)
     );
+  }
+  .play-main {
+    flex-direction: column;
+  }
+  .play-board-area {
+    order: 1;
+    flex: 0 0 auto;
+  }
+  .play-panel {
+    order: 2;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
   }
 }
 
@@ -695,6 +707,16 @@ h2 {
   background: linear-gradient(135deg, #dfe6fd, #c8d6ff);
   color: #2d3436;
   border: 2px solid #a8b8f0;
+}
+
+.your-turn-msg {
+  background: linear-gradient(135deg, #00b894, #00cec9);
+  color: #fff;
+  border: 3px solid #006266;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 4px 14px rgba(0, 184, 148, 0.45);
 }
 
 .feedback-msg {

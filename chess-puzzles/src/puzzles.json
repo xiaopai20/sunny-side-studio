@@ -53,7 +53,7 @@
     {
       "id": "rook-stars",
       "title": "Rook Stars",
-      "emoji": "🏰",
+      "emoji": "♖",
       "blurb": "Rooks go straight like a tower!",
       "puzzles": [
         {
@@ -205,7 +205,7 @@
     {
       "id": "bishop-stars",
       "title": "Bishop Stars",
-      "emoji": "⛪",
+      "emoji": "♗",
       "blurb": "Bishops zoom diagonally!",
       "puzzles": [
         {
@@ -357,7 +357,7 @@
     {
       "id": "queen-stars",
       "title": "Queen Stars",
-      "emoji": "👑",
+      "emoji": "♕",
       "blurb": "The queen goes anywhere!",
       "puzzles": [
         {
@@ -509,7 +509,7 @@
     {
       "id": "king-stars",
       "title": "King Stars",
-      "emoji": "🤴",
+      "emoji": "♔",
       "blurb": "One step at a time.",
       "puzzles": [
         {
@@ -661,7 +661,7 @@
     {
       "id": "knight-stars",
       "title": "Knight Stars",
-      "emoji": "🐴",
+      "emoji": "♞",
       "blurb": "Knights jump in an L!",
       "puzzles": [
         {
@@ -813,7 +813,7 @@
     {
       "id": "pawn-stars",
       "title": "Pawn Stars",
-      "emoji": "⚔️",
+      "emoji": "♟",
       "blurb": "Pawns march forward!",
       "puzzles": [
         {
@@ -2004,7 +2004,7 @@
     {
       "id": "forks",
       "title": "Fork Attack",
-      "emoji": "🍴",
+      "emoji": "♞",
       "blurb": "One piece attacks two!",
       "puzzles": [
         {
@@ -2182,7 +2182,7 @@
     {
       "id": "pins",
       "title": "Pin Power",
-      "emoji": "📌",
+      "emoji": "♗",
       "blurb": "A piece is stuck!",
       "puzzles": [
         {

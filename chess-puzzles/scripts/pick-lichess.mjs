@@ -49,7 +49,7 @@ const POOLS = [
   {
     id: 'forks',
     title: 'Fork Attack',
-    emoji: '🍴',
+    emoji: '♞',
     blurb: 'One piece attacks two!',
     type: 'fork',
     need: 10,
@@ -61,7 +61,7 @@ const POOLS = [
   {
     id: 'pins',
     title: 'Pin Power',
-    emoji: '📌',
+    emoji: '♗',
     blurb: 'A piece is stuck!',
     type: 'pin',
     need: 10,
