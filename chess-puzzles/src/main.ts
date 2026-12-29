@@ -24,6 +24,7 @@ import {
 } from './audio';
 import { PuzzleSession } from './puzzleEngine';
 import { themeForWorld } from './worldThemes';
+import { WORLD_EXPLAINERS, coachSeen, markCoachSeen } from './coaches';
 
 type Screen = 'pick' | 'worlds' | 'grid' | 'play' | 'celebrate';
 
@@ -89,9 +90,22 @@ function trackHtml(p: PlayerId) {
   </div>`;
 }
 
+const ICON_SPEAKER =
+  '<svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 00-2.25-3.9v7.8A4.49 4.49 0 0016.5 12zm0-7.5v2.17a7 7 0 010 10.66V17.5a9 9 0 000-15z"/></svg>';
+const ICON_MUTED =
+  '<svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 4V6L7 10H3zm14.5 2l3-3 1.5 1.5-3 3 3 3-1.5 1.5-3-3-3 3-1.5-1.5 3-3-3-3L17 9l3 3z"/></svg>';
+const ICON_READ =
+  '<svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 00-7.75 13.6L3 21l4.4-1.25A9 9 0 1012 3zm0 2a7 7 0 110 14 7 7 0 010-14z"/></svg>';
+
 function soundBtn() {
-  const label = isMuted() ? 'Sound off' : 'Sound on';
-  return `<button type="button" class="btn chip" data-action="mute" aria-label="${label}">🔊 <span>${isMuted() ? 'Off' : 'On'}</span></button>`;
+  const label = isMuted() ? 'Turn sound on' : 'Turn sound off';
+  const icon = isMuted() ? ICON_MUTED : ICON_SPEAKER;
+  const text = isMuted() ? 'Sound off' : 'Sound on';
+  return `<button type="button" class="btn chip secondary" data-action="mute" aria-label="${label}">${icon}<span>${text}</span></button>`;
+}
+
+function readAloudBtn() {
+  return `<button type="button" class="btn chip secondary" data-action="speak" aria-label="Read instructions aloud">${ICON_READ}<span>Read aloud</span></button>`;
 }
 
 function renderWorlds() {
@@ -115,7 +129,7 @@ function renderWorlds() {
             const suggest = next?.puzzleId && findPuzzle(next.puzzleId)?.world.id === w.id;
             return `<button type="button" class="world-card${suggest ? ' next-suggest' : ''}" data-world="${w.id}" style="background:${theme.bg};border-color:${theme.border}">
               <span class="world-emoji">${w.emoji}</span>
-              <div><strong>${w.title}</strong><br><small>${w.blurb}</small></div>
+              <div><strong>${w.title}</strong><br><span class="world-blurb">${w.blurb}</span></div>
               <span class="world-arrow" style="color:${theme.accent}">→</span>
             </button>`;
           })
@@ -148,6 +162,19 @@ function renderWorlds() {
   });
 }
 
+function worldExplainerOverlay(worldKey: string): string {
+  const info = WORLD_EXPLAINERS[worldKey];
+  if (!info || coachSeen(`world-${worldKey}`)) return '';
+  return `
+    <div class="coach-overlay world-tip" data-coach="world-${worldKey}">
+      <div class="coach-card">
+        <h2>${info.title}</h2>
+        <p>${info.body}</p>
+        <button type="button" class="btn chip accent" data-action="coach-ok">Got it!</button>
+      </div>
+    </div>`;
+}
+
 function renderGrid() {
   if (!player || !worldId) return renderWorlds();
   const world = worlds.find((w) => w.id === worldId)!;
@@ -174,9 +201,15 @@ function renderGrid() {
           })
           .join('')}
       </div>
+      ${worldExplainerOverlay(worldId)}
     </section>`;
 
   bindCommon();
+  app.querySelector('[data-action="coach-ok"]')?.addEventListener('click', () => {
+    const layer = app.querySelector('[data-coach]') as HTMLElement | null;
+    if (layer?.dataset.coach) markCoachSeen(layer.dataset.coach);
+    layer?.remove();
+  });
   app.querySelector('[data-action="back-worlds"]')?.addEventListener('click', () => {
     screen = 'worlds';
     render();
@@ -232,6 +265,21 @@ function boardHtml(): string {
   });
 }
 
+function tapCoachHtml(): string {
+  if (puzzleId !== 'rook-1' || coachSeen('tap-tap')) return '';
+  return `
+    <div class="coach-banner tap-tip" data-coach="tap-tap">
+      <p><strong>How to play:</strong> tap a piece, then tap where it goes!</p>
+      <button type="button" class="btn chip accent" data-action="coach-dismiss">Let's go!</button>
+    </div>`;
+}
+
+function dismissTapCoach(): void {
+  if (coachSeen('tap-tap')) return;
+  markCoachSeen('tap-tap');
+  app.querySelector('.tap-tip')?.remove();
+}
+
 function moveCounterHtml(): string {
   if (!session || session.puzzle.type !== 'star_hunt') return '';
   const best = session.puzzle.maxMoves ?? session.puzzle.heroSolution?.length ?? 0;
@@ -252,7 +300,7 @@ function renderPlay() {
         <button type="button" class="btn chip secondary" data-action="prev" ${prev ? '' : 'disabled'}>◀ Prev</button>
         <button type="button" class="btn chip secondary" data-action="next" ${next ? '' : 'disabled'}>Next ▶</button>
         <button type="button" class="btn chip accent" data-action="hint">💡 Hint</button>
-        <button type="button" class="btn chip secondary" data-action="speak">🔈 Repeat</button>
+        ${readAloudBtn()}
         ${soundBtn()}
       </div>
       <div class="instruction">
@@ -260,12 +308,23 @@ function renderPlay() {
         <span>${found.puzzle.instruction}</span>
       </div>
       ${moveCounterHtml()}
-      <div class="board-wrap">${boardHtml()}</div>
+      ${tapCoachHtml()}
+      <div class="board-wrap" data-board-wrap>
+        <div class="coach-hand" aria-hidden="true" hidden>👆</div>
+        ${boardHtml()}
+      </div>
       ${tryAgainLine}
     </section>`;
 
   bindCommon();
   bindBoard();
+  app.querySelector('[data-action="coach-dismiss"]')?.addEventListener('click', () => {
+    dismissTapCoach();
+    positionCoachHand();
+  });
+  if (puzzleId === 'rook-1' && !coachSeen('tap-tap')) {
+    requestAnimationFrame(() => positionCoachHand());
+  }
   app.querySelector('[data-action="grid"]')?.addEventListener('click', () => {
     screen = 'grid';
     worldId = found.world.id;
@@ -296,11 +355,25 @@ function flashTryAgain() {
   }, 2800);
 }
 
+function positionCoachHand(): void {
+  if (coachSeen('tap-tap')) return;
+  const hand = app.querySelector('.coach-hand') as HTMLElement | null;
+  const e1 = app.querySelector('[data-sq="e1"]') as HTMLElement | null;
+  const wrap = app.querySelector('[data-board-wrap]') as HTMLElement | null;
+  if (!hand || !e1 || !wrap) return;
+  hand.hidden = false;
+  const wr = wrap.getBoundingClientRect();
+  const sr = e1.getBoundingClientRect();
+  hand.style.left = `${sr.left - wr.left + sr.width * 0.55}px`;
+  hand.style.top = `${sr.top - wr.top + sr.height * 0.15}px`;
+}
+
 function bindBoard() {
   const board = app.querySelector('[data-board]');
   if (!board || !session) return;
 
   const onSq = (sq: string) => {
+    dismissTapCoach();
     if (!session) return;
     if (!selectedSq) {
       const piece = session.chess.get(sq as import('chess.js').Square);
@@ -323,8 +396,16 @@ function bindBoard() {
     }
     const legal = session.legalTargets(selectedSq);
     if (!legal.includes(sq)) {
+      session.wrongBounceSq = sq;
+      playGentleWrong();
+      session.tries++;
+      flashTryAgain();
       selectedSq = null;
       render();
+      setTimeout(() => {
+        if (session) session.wrongBounceSq = null;
+        render();
+      }, 450);
       return;
     }
     const from = selectedSq;

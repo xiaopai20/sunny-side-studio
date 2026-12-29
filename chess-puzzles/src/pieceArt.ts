@@ -26,5 +26,6 @@ export function pieceSvgHtml(piece: { type: string; color: string } | null, clas
   const raw = svgs[svgPath(piece)];
   if (!raw) return '';
   const inner = raw.replace(/<\?xml[^>]*>\s*/i, '').replace(/^<svg/i, '<svg class="piece-svg-inner"');
-  return `<span class="${className}" aria-hidden="true">${inner}</span>`;
+  const tone = piece.color === 'w' ? 'piece-white' : 'piece-black';
+  return `<span class="${className} ${tone}" aria-hidden="true">${inner}</span>`;
 }

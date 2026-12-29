@@ -281,7 +281,9 @@ h2 {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin: 4px 0;
+  margin: 12px 0 4px;
+  position: relative;
+  z-index: 2;
 }
 
 .board,
@@ -395,6 +397,94 @@ h2 {
   gap: 10px;
   align-items: center;
   border: 2px solid #ffeaa7;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.world-blurb {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+
+.btn.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+}
+
+.piece-svg.piece-white {
+  filter: drop-shadow(0 0 1.5px #2d3436) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+.piece-svg.piece-black .piece-svg-inner {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+.coach-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(45, 52, 54, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.coach-banner {
+  background: linear-gradient(135deg, #fff9e6, #ffeaa7);
+  border: 2px solid #f39c12;
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.coach-banner p {
+  margin: 0;
+  flex: 1 1 200px;
+}
+
+.coach-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  border: 4px solid #ffeaa7;
+}
+
+.coach-hand {
+  position: absolute;
+  font-size: 2.5rem;
+  pointer-events: none;
+  animation: point-bob 1s ease-in-out infinite;
+  z-index: 5;
+}
+
+@keyframes point-bob {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(8px) scale(1.08);
+  }
 }
 
 .mascot {
