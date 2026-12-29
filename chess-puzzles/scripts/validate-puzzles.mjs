@@ -1,6 +1,7 @@
 /**
  * Validates every puzzle in src/puzzles.json — run before build.
  */
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -253,4 +254,12 @@ for (const world of data.worlds) {
 const total = data.worlds.reduce((n, w) => n + w.puzzles.length, 0);
 console.log(`Checked ${total} puzzles in ${data.worlds.length} worlds.`);
 if (errors) process.exit(1);
+
+const scriptsDir = dirname(fileURLToPath(import.meta.url));
+const saveTest = spawnSync(process.execPath, [join(scriptsDir, 'test-save-puzzles.mjs')], {
+  cwd: root,
+  stdio: 'inherit',
+});
+if (saveTest.status !== 0) process.exit(saveTest.status ?? 1);
+
 console.log('All puzzles valid.');

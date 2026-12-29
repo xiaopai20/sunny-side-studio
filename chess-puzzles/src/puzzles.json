@@ -1320,18 +1320,26 @@
         {
           "id": "save-3",
           "type": "capture",
-          "fen": "7k/8/8/8/8/6q1/6Q1/4Q1K1 w - - 0 1",
+          "fen": "7k/8/8/8/8/8/4r3/4Q2K w - - 0 1",
           "hero": "w",
-          "instruction": "Your queen is attacked! Step aside!",
+          "instruction": "Save your queen! Move it safe or take the rook!",
           "solution": [
-            "g2g3"
+            "e1e2"
           ],
           "savePiece": true,
           "previewPiece": "q",
           "altSolutions": [
-            "g2g3",
-            "e1e8",
+            "e1c3",
+            "e1b4",
+            "e1a5",
+            "e1e2",
             "e1g3",
+            "e1h4",
+            "e1f1",
+            "e1g1",
+            "e1d1",
+            "e1c1",
+            "e1b1",
             "e1a1"
           ]
         },
@@ -1357,14 +1365,15 @@
           "hero": "w",
           "instruction": "Save your knight! Hop to safety!",
           "solution": [
-            "c2d4"
+            "c2e1"
           ],
           "savePiece": true,
           "previewPiece": "n",
           "altSolutions": [
             "c2a3",
             "c2d4",
-            "c2e3"
+            "c2e3",
+            "c2e1"
           ]
         },
         {
@@ -1379,8 +1388,6 @@
           "savePiece": true,
           "previewPiece": "p",
           "altSolutions": [
-            "d2d3",
-            "d2d4",
             "d2c3"
           ]
         },
@@ -1396,8 +1403,6 @@
           "savePiece": true,
           "previewPiece": "p",
           "altSolutions": [
-            "f2f3",
-            "f2f4",
             "f2e3"
           ]
         },
@@ -1417,7 +1422,9 @@
             "c2d3",
             "c2e4",
             "c2f5",
-            "c2g6"
+            "c2g6",
+            "c2d1",
+            "c2b1"
           ]
         },
         {
@@ -1434,7 +1441,8 @@
           "altSolutions": [
             "d2b3",
             "d2e4",
-            "d2f3"
+            "d2f3",
+            "d2f1"
           ]
         },
         {
@@ -1452,7 +1460,8 @@
             "e2c4",
             "e2b5",
             "e2a6",
-            "e2h5"
+            "e2h5",
+            "e2f1"
           ]
         }
       ]

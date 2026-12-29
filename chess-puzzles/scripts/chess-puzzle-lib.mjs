@@ -101,12 +101,44 @@ function defendedByOtherHero(chess, square, hero) {
 export function heroPieceThreatened(chess, square, hero) {
   const piece = chess.get(square);
   if (!piece || piece.color !== hero || piece.type === 'k') return false;
+  return heroPieceHanging(chess, square, hero);
+}
+
+/** True if enemy can capture on `square` and hero cannot recapture with equal-or-better material. */
+export function heroPieceHanging(chess, square, hero) {
+  const piece = chess.get(square);
+  if (!piece || piece.color !== hero || piece.type === 'k') return false;
   const enemy = hero === 'w' ? 'b' : 'w';
-  const pv = PIECE_VALUES[piece.type] ?? 0;
   const att = attackersOnSquare(chess, square, enemy);
   if (!att.length) return false;
-  if (!defendedByOtherHero(chess, square, hero)) return true;
-  return att.some((a) => a.value < pv);
+  const beforeHero = materialSide(chess, hero);
+  const enemyProbe = fenWithTurn(chess.fen(), enemy);
+  for (const a of att) {
+    const cap = enemyProbe
+      .moves({ verbose: true })
+      .find((m) => m.from === a.from && m.to === square);
+    if (!cap) continue;
+    const afterCap = new Chess(enemyProbe.fen());
+    afterCap.move({ from: cap.from, to: cap.to, promotion: cap.promotion });
+    const recaps = attackersOnSquare(afterCap, square, hero);
+    if (!recaps.length) return true;
+    let canRecapture = false;
+    const heroProbe = fenWithTurn(afterCap.fen(), hero);
+    for (const r of recaps) {
+      const recap = heroProbe
+        .moves({ verbose: true })
+        .find((m) => m.from === r.from && m.to === square);
+      if (!recap) continue;
+      const afterRecap = new Chess(heroProbe.fen());
+      afterRecap.move({ from: recap.from, to: recap.to, promotion: recap.promotion });
+      if (materialSide(afterRecap, hero) >= beforeHero) {
+        canRecapture = true;
+        break;
+      }
+    }
+    if (!canRecapture) return true;
+  }
+  return false;
 }
 
 export function heroHasThreatenedPiece(chess, hero) {
@@ -136,63 +168,132 @@ export function isHeroPositionSafe(chess, hero) {
   return true;
 }
 
-function saveOutcomeOk(chess, hero, minMaterial) {
+function saveOutcomeOk(chess, hero, startHeroMat, startEnemyMat) {
+  const enemy = hero === 'w' ? 'b' : 'w';
   if (chess.turn() === hero && chess.isCheckmate()) return false;
   if (!isHeroPositionSafe(chess, hero)) return false;
-  if (materialSide(chess, hero) < minMaterial) return false;
+  if (materialSide(chess, hero) < startHeroMat) return false;
+  if (materialSide(chess, enemy) > startEnemyMat) return false;
   return true;
 }
 
-/**
- * One-move save survives 2 plies: after hero move M, for every enemy reply R,
- * some hero answer H leaves all hero pieces safe (no unjustified hangs).
- */
-export function safeSaveMoveUcis(fen, hero) {
-  const start = new Chess(fen);
-  if (start.turn() !== hero) return [];
-  const minMaterial = materialSide(start, hero);
-  const out = [];
-  for (const m of start.moves({ verbose: true })) {
-    const uci = m.from + m.to + (m.promotion ?? '');
-    const c1 = new Chess(fen);
-    const mv = c1.move({ from: m.from, to: m.to, promotion: m.promotion });
-    if (!mv) continue;
-    if (c1.turn() === hero) {
-      if (c1.isCheckmate()) continue;
-      if (saveOutcomeOk(c1, hero, minMaterial)) out.push(uci);
-      continue;
+/** Squares where hero has a hanging non-king piece at the start of a save puzzle. */
+export function threatenedHeroSquares(chess, hero) {
+  const out = new Set();
+  const b = chess.board();
+  for (let r = 0; r < 8; r++) {
+    for (let f = 0; f < 8; f++) {
+      const p = b[r][f];
+      if (!p || p.color !== hero || p.type === 'k') continue;
+      const sq = `${'abcdefgh'[f]}${8 - r}`;
+      if (heroPieceHanging(chess, sq, hero)) out.add(sq);
     }
-    const enemyMoves = c1.moves({ verbose: true });
-    let ok = true;
-    for (const em of enemyMoves) {
-      const c2 = new Chess(c1.fen());
-      c2.move({ from: em.from, to: em.to, promotion: em.promotion });
-      if (c2.turn() === hero && c2.isCheckmate()) {
-        ok = false;
-        break;
-      }
-      const answers = c2.moves({ verbose: true });
-      let answered = false;
-      for (const hm of answers) {
-        const c3 = new Chess(c2.fen());
-        const hmv = c3.move({ from: hm.from, to: hm.to, promotion: hm.promotion });
-        if (!hmv) continue;
-        if (saveOutcomeOk(c3, hero, minMaterial)) {
-          answered = true;
-          break;
-        }
-      }
-      if (!answered) {
-        ok = false;
-        break;
-      }
-    }
-    if (ok) out.push(uci);
   }
   return out;
 }
 
-export function validateSaveSemantics(fen, hero, { maxAlts = 8 } = {}) {
+export function isSaveCandidateMove(start, m, threatened, hero) {
+  if (threatened.has(m.from)) return true;
+  if (!m.captured) return false;
+  const enemy = hero === 'w' ? 'b' : 'w';
+  for (const sq of threatened) {
+    for (const a of attackersOnSquare(start, sq, enemy)) {
+      if (a.from === m.to) return true;
+    }
+  }
+  return false;
+}
+
+function enemyHasPawns(chess, enemy) {
+  const b = chess.board();
+  for (const row of b) {
+    for (const p of row) {
+      if (p && p.color === enemy && p.type === 'p') return true;
+    }
+  }
+  return false;
+}
+
+/** Enemy can gain material (promotion/capture) within `plies` half-moves. */
+function enemyCanGainMaterial(chess, hero, startEnemyMat, plies) {
+  const enemy = hero === 'w' ? 'b' : 'w';
+  function search(c, left) {
+    if (materialSide(c, enemy) > startEnemyMat) return true;
+    if (left <= 0) return false;
+    for (const m of c.moves({ verbose: true })) {
+      const n = new Chess(c.fen());
+      n.move({ from: m.from, to: m.to, promotion: m.promotion });
+      if (search(n, left - 1)) return true;
+    }
+    return false;
+  }
+  return search(chess, plies);
+}
+
+/**
+ * Save move: threatened-piece move (or capture attacker), ∀ enemy R ∃ hero H with safe
+ * outcome; if enemy still has pawns, also block promotion tricks within 4 half-moves.
+ */
+export function safeSaveMoveUcis(fen, hero) {
+  const start = new Chess(fen);
+  if (start.turn() !== hero) return [];
+  const startHeroMat = materialSide(start, hero);
+  const enemy = hero === 'w' ? 'b' : 'w';
+  const startEnemyMat = materialSide(start, enemy);
+  const threatened = threatenedHeroSquares(start, hero);
+  const promoPlies = enemyHasPawns(start, enemy) ? 4 : 0;
+  const out = [];
+  for (const m of start.moves({ verbose: true })) {
+    if (!isSaveCandidateMove(start, m, threatened, hero)) continue;
+    const uci = m.from + m.to + (m.promotion ?? '');
+    const c1 = new Chess(fen);
+    const mv = c1.move({ from: m.from, to: m.to, promotion: m.promotion });
+    if (!mv) continue;
+    if (enemyCanGainMaterial(c1, hero, startEnemyMat, promoPlies)) continue;
+
+    if (c1.turn() === hero) {
+      if (c1.isCheckmate()) continue;
+      if (saveOutcomeOk(c1, hero, startHeroMat, startEnemyMat)) out.push(uci);
+      continue;
+    }
+    const enemyReplies1 = c1.moves({ verbose: true }).filter((em) => {
+      if (em.captured || em.san.includes('+') || em.san.includes('#')) return true;
+      if (promoPlies > 0 && em.piece === 'p') return true;
+      return false;
+    });
+    if (enemyReplies1.length === 0) {
+      if (saveOutcomeOk(c1, hero, startHeroMat, startEnemyMat)) out.push(uci);
+      continue;
+    }
+    let moveOk = true;
+    for (const em1 of enemyReplies1) {
+      const c2 = new Chess(c1.fen());
+      c2.move({ from: em1.from, to: em1.to, promotion: em1.promotion });
+      if (c2.turn() === hero && c2.isCheckmate()) {
+        moveOk = false;
+        break;
+      }
+      const heroAnswers = c2.moves({ verbose: true });
+      let foundH = false;
+      for (const hm of heroAnswers) {
+        const c3 = new Chess(c2.fen());
+        c3.move({ from: hm.from, to: hm.to, promotion: hm.promotion });
+        if (!saveOutcomeOk(c3, hero, startHeroMat, startEnemyMat)) continue;
+        if (enemyCanGainMaterial(c3, hero, startEnemyMat, promoPlies)) continue;
+        foundH = true;
+        break;
+      }
+      if (!foundH) {
+        moveOk = false;
+        break;
+      }
+    }
+    if (moveOk) out.push(uci);
+  }
+  return out;
+}
+
+export function validateSaveSemantics(fen, hero, { maxAlts = 24 } = {}) {
   const chess = new Chess(fen);
   assertLegalStart(chess);
   if (chess.turn() !== hero) throw new Error('hero must be to move');
