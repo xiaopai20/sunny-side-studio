@@ -11,11 +11,13 @@ import {
   captureWorld,
   checkWorld,
   saveWorld,
+  mate1EasyWorld,
 } from './handcrafted-beginner.mjs';
 import {
   mateInOneUcis,
   checkUcis,
   safeWinningCaptureUcis,
+  validateSaveSemantics,
   positionKey,
 } from './chess-puzzle-lib.mjs';
 
@@ -99,7 +101,10 @@ function enrichBeginner(p, defaultInstruction) {
   if (p.type === 'check') {
     p.altSolutions = checkUcis(p.fen, p.hero);
     if (!p.altSolutions.includes(p.solution[0])) throw new Error(`${p.id}: solution not a check`);
-  } else if (p.type === 'capture' && !p.savePiece) {
+  } else if (p.type === 'capture' && p.savePiece) {
+    p.altSolutions = validateSaveSemantics(p.fen, p.hero);
+    if (!p.altSolutions.includes(p.solution[0])) throw new Error(`${p.id}: solution not a safe save`);
+  } else if (p.type === 'capture') {
     p.altSolutions = safeWinningCaptureUcis(p.fen, p.hero);
     if (!p.altSolutions.includes(p.solution[0])) throw new Error(`${p.id}: solution not a safe capture`);
   } else if (p.type === 'mate1') {
@@ -114,6 +119,7 @@ const beginnerWorlds = [
   { ...captureWorld, puzzles: captureWorld.puzzles.map((p) => ({ ...p })) },
   { ...checkWorld, puzzles: checkWorld.puzzles.map((p) => ({ ...p })) },
   { ...saveWorld, puzzles: saveWorld.puzzles.map((p) => ({ ...p })) },
+  { ...mate1EasyWorld, puzzles: mate1EasyWorld.puzzles.map((p) => ({ ...p })) },
 ];
 
 const worlds = [...beginnerWorlds, ...lichessWorlds];

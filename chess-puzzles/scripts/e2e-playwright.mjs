@@ -102,8 +102,13 @@ async function dismissConcept(page) {
   await page.locator('[data-action="coach-dismiss"]').click({ timeout: 800 }).catch(() => {});
 }
 
-async function openPuzzle(page, base, worldId, pid) {
+async function clearFreshPlayer(page, base) {
   await page.goto(base);
+  await page.evaluate(() => localStorage.clear());
+}
+
+async function openPuzzle(page, base, worldId, pid) {
+  await clearFreshPlayer(page, base);
   await page.locator('[data-player="youmi"]').click();
   await page.locator(`[data-world="${worldId}"]`).click();
   await page.locator(`[data-puzzle="${pid}"]`).click();
@@ -201,7 +206,7 @@ async function runSuite(name, launchFn, tapFn, base) {
   await openPuzzle(page, base, 'capture-easy', 'cap-1');
   await tapFn(page, 'c1');
   await tapFn(page, 'c2');
-  await page.locator('.feedback-toast').waitFor({ timeout: 4000 });
+  await page.locator('.feedback-msg').waitFor({ timeout: 4000 });
   await page.screenshot({ path: `${artifacts}/e2e-${name}-wrong-toast.png` });
 
   // World map

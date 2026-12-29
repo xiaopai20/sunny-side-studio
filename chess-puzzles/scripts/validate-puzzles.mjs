@@ -12,6 +12,9 @@ import {
   mateInOneUcis,
   checkUcis,
   safeWinningCaptureUcis,
+  safeSaveMoveUcis,
+  validateSaveSemantics,
+  heroHasThreatenedPiece,
   verifyForcedMate2,
   heroMovesFromLine,
   materialSide,
@@ -124,6 +127,52 @@ function validateStarHunt(p) {
     if (stars.has(sq)) collected.add(sq);
   }
   if (collected.size !== stars.size) throw new Error('stars not all collected');
+  const minBfs = starHuntMinMoves(p);
+  if (p.maxMoves != null && p.maxMoves !== minBfs) {
+    throw new Error(`maxMoves ${p.maxMoves} != BFS min ${minBfs}`);
+  }
+}
+
+function starHuntMinMoves(p) {
+  const hero = heroFromFen(p.fen, p.hero, p.previewPiece);
+  if (!hero) throw new Error('no hero');
+  const stars = new Set(p.stars ?? []);
+  let sq = hero.sq;
+  const type = hero.type;
+  const queue = [{ sq, collected: new Set(), moves: 0 }];
+  const seen = new Set();
+  let best = Infinity;
+  while (queue.length) {
+    const { sq: cur, collected, moves } = queue.shift();
+    if (moves > best) continue;
+    const key = `${cur}:${[...collected].sort().join(',')}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (stars.size > 0 && [...stars].every((s) => collected.has(s))) {
+      best = Math.min(best, moves);
+      continue;
+    }
+    for (const to of huntTargets(cur, type)) {
+      const nextCollected = new Set(collected);
+      if (stars.has(to)) nextCollected.add(to);
+      queue.push({ sq: to, collected: nextCollected, moves: moves + 1 });
+    }
+  }
+  if (best === Infinity) throw new Error('star hunt unreachable');
+  return best;
+}
+
+function validateSave(p) {
+  if (!p.savePiece) throw new Error('save puzzle needs savePiece');
+  const alts = validateSaveSemantics(p.fen, p.hero);
+  validateAltSet(p, alts, 'save');
+  const inst = (p.instruction ?? '').toLowerCase();
+  if (!/attack|safe|save|capture|step|jump|hop|slide|escape|away|take/.test(inst)) {
+    throw new Error('save instruction does not mention danger/safety');
+  }
+  if (/attacked/.test(inst) && !heroHasThreatenedPiece(new Chess(p.fen), p.hero)) {
+    throw new Error('instruction claims attacked but no piece threatened');
+  }
 }
 
 function validateAltSet(p, computed, label) {
@@ -176,8 +225,8 @@ for (const world of data.worlds) {
           validateAltSet(p, checkUcis(p.fen, p.hero), 'check');
           break;
         case 'capture':
-          if (!p.savePiece) validateAltSet(p, safeWinningCaptureUcis(p.fen, p.hero), 'capture');
-          else applyUci(new Chess(p.fen), p.solution[0]);
+          if (p.savePiece) validateSave(p);
+          else validateAltSet(p, safeWinningCaptureUcis(p.fen, p.hero), 'capture');
           break;
         case 'mate1':
           validateAltSet(p, mateInOneUcis(p.fen, p.hero), 'mate1');

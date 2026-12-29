@@ -40,6 +40,7 @@ import { WORLD_EXPLAINERS, coachSeen, markCoachSeen } from './coaches';
 
 type Screen = 'pick' | 'worlds' | 'grid' | 'play' | 'celebrate';
 
+const BUILD_VERSION = 'v2026-12-29d';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
 let screen: Screen = 'pick';
@@ -57,6 +58,8 @@ let roundQueue: string[] = [];
 let roundRemaining = 0;
 let feedbackText: string | null = null;
 let feedbackTimer: ReturnType<typeof setTimeout> | null = null;
+let opponentHighlight: { from: string; to: string } | null = null;
+let boardInputLocked = false;
 
 function showFeedback(message: string) {
   feedbackText = message;
@@ -68,8 +71,11 @@ function showFeedback(message: string) {
   }, 2500);
 }
 
+function versionFooterHtml(): string {
+  return `<p class="build-footer" aria-hidden="true">${BUILD_VERSION}</p>`;
+}
+
 function render() {
-  unlockAudioFromTap();
   if (screen === 'pick') renderPick();
   else if (screen === 'worlds') renderWorlds();
   else if (screen === 'grid') renderGrid();
@@ -95,10 +101,12 @@ function renderPick() {
           <p>Tricks & mates!</p>
         </button>
       </div>
+      ${versionFooterHtml()}
     </section>`;
 
   app.querySelectorAll('[data-player]').forEach((el) => {
     el.addEventListener('click', () => {
+      unlockAudioFromTap();
       player = (el as HTMLElement).dataset.player as PlayerId;
       screen = 'worlds';
       render();
@@ -110,7 +118,8 @@ function trackHtml(p: PlayerId) {
   const prog = getProgress(p);
   const max = allPuzzles().length * 3;
   const pct = Math.min(100, (prog.totalTrackStars / max) * 100);
-  return `<div class="track">
+  return `<div class="track" role="group" aria-label="Star progress">
+    <span class="track-label">⭐ ${prog.totalTrackStars} / ${max}</span>
     <div class="reward-track" aria-hidden="true"><div class="reward-fill" style="width:${pct}%"></div></div>
     ${prog.trophies.map((t) => `<span class="trophy">${t}</span>`).join('')}
   </div>`;
@@ -187,6 +196,7 @@ function renderWorlds() {
           })
           .join('')}
       </div>
+      ${versionFooterHtml()}
     </section>`;
 
   bindCommon();
@@ -254,6 +264,7 @@ function renderGrid() {
           .join('')}
       </div>
       ${worldExplainerOverlay(worldId)}
+      ${versionFooterHtml()}
     </section>`;
 
   bindCommon();
@@ -268,6 +279,7 @@ function renderGrid() {
   });
   app.querySelectorAll('[data-puzzle]').forEach((el) => {
     el.addEventListener('click', () => {
+      unlockAudioFromTap();
       puzzleId = (el as HTMLElement).dataset.puzzle!;
       startPuzzle(puzzleId);
     });
@@ -284,12 +296,14 @@ function startPuzzle(id: string) {
   clearConfetti();
   feedbackText = null;
   if (feedbackTimer) clearTimeout(feedbackTimer);
+  opponentHighlight = null;
+  boardInputLocked = false;
   session = new PuzzleSession(found.puzzle);
   selectedSq = null;
   worldId = found.world.id;
   puzzleId = id;
   screen = 'play';
-  const concept = conceptForPuzzle(found.puzzle);
+  const concept = conceptForPuzzle(found.puzzle, found.world.id);
   showConceptDemo =
     concept && !coachSeen(conceptCoachKey(concept)) ? concept : null;
   speakInstruction(found.puzzle.instruction);
@@ -321,6 +335,8 @@ function boardHtml(): string {
     hintFrom: hints.from,
     hintTo: hints.to,
     bounceSq: session.wrongBounceSq,
+    oppFrom: opponentHighlight?.from,
+    oppTo: opponentHighlight?.to,
     boardAttr: 'data-board',
     starHuntHero:
       session.puzzle.type === 'star_hunt' && session.starHunt
@@ -333,19 +349,18 @@ function boardHtml(): string {
   });
 }
 
-function tapCoachHtml(): string {
+function tapCoachSlotHtml(): string {
   if (puzzleId !== 'rook-1' || coachSeen('tap-tap')) return '';
-  return `
-    <div class="coach-banner tap-tip" data-coach="tap-tap">
-      <p><strong>How to play:</strong> tap a piece, then tap where it goes!</p>
-      <button type="button" class="btn chip accent" data-action="coach-dismiss">Let's go!</button>
-    </div>`;
+  return `<div class="slot-msg tap-msg" data-coach="tap-tap">
+    <p><strong>Tap a piece</strong>, then <strong>tap where it goes!</strong></p>
+    <button type="button" class="btn chip accent" data-action="coach-dismiss">Let's go!</button>
+  </div>`;
 }
 
 function dismissTapCoach(): void {
   if (coachSeen('tap-tap')) return;
   markCoachSeen('tap-tap');
-  app.querySelector('.tap-tip')?.remove();
+  render();
 }
 
 function moveCounterHtml(): string {
@@ -354,17 +369,39 @@ function moveCounterHtml(): string {
   return `<p class="move-counter">Moves: <strong>${session.heroMoveIndex}</strong> / best ${best}</p>`;
 }
 
+function conceptDemoVisual(concept: ConceptId): string {
+  if (concept === 'moving') {
+    return `<div class="concept-anim concept-moving" aria-hidden="true">
+      <div class="demo-board-mini">
+        <span class="demo-ghost-piece">♜</span>
+        <span class="demo-path-arrows">→ → ★</span>
+      </div>
+      <span class="demo-hand-tap">👆</span>
+    </div>`;
+  }
+  if (concept === 'checkmate' || concept === 'check') {
+    return `<div class="concept-anim concept-checkmate" aria-hidden="true">
+      <span class="concept-piece">♛</span>
+      <span class="concept-arrow">→</span>
+      <span class="concept-target">♚</span>
+      <span class="demo-checkmark">✓</span>
+    </div>`;
+  }
+  const demo = CONCEPT_DEMOS[concept];
+  return `<div class="concept-anim" aria-hidden="true">
+    <span class="concept-piece">${demo.emoji}</span>
+    <span class="concept-arrow">${demo.arrow}</span>
+    <span class="concept-target">★</span>
+  </div>`;
+}
+
 function conceptOverlayHtml(concept: ConceptId | null): string {
   if (!concept) return '';
   const demo = CONCEPT_DEMOS[concept];
   return `
     <div class="coach-overlay concept-demo" data-concept="${concept}">
       <div class="coach-card concept-card">
-        <div class="concept-anim" aria-hidden="true">
-          <span class="concept-piece">${demo.emoji}</span>
-          <span class="concept-arrow">${demo.arrow}</span>
-          <span class="concept-target">★</span>
-        </div>
+        ${conceptDemoVisual(concept)}
         <h2>${demo.title}</h2>
         <p>${demo.line}</p>
         <button type="button" class="btn chip accent" data-action="concept-ok">Let's play!</button>
@@ -372,53 +409,96 @@ function conceptOverlayHtml(concept: ConceptId | null): string {
     </div>`;
 }
 
-function hintBannerHtml(): string {
-  if (!session || session.hintLevel <= 0) return '';
-  const lvl = session.hintLevel >= 2 ? 2 : 1;
-  return `<p class="hint-banner" role="status">💡 ${hintTextMessage(session.puzzle, lvl as 1 | 2)}</p>`;
+function messageSlotHtml(): string {
+  let inner = `<p class="slot-msg slot-placeholder" aria-hidden="true">&nbsp;</p>`;
+  if (session && session.hintLevel > 0) {
+    const lvl = session.hintLevel >= 2 ? 2 : 1;
+    inner = `<p class="slot-msg hint-msg" role="status">💡 ${hintTextMessage(session.puzzle, lvl as 1 | 2)}</p>`;
+  } else if (feedbackText) {
+    inner = `<p class="slot-msg feedback-msg" role="status">${feedbackText}</p>`;
+  } else {
+    const tap = tapCoachSlotHtml();
+    if (tap) inner = tap;
+  }
+  return `<div class="message-slot">${inner}</div>`;
+}
+
+function runOpponentReplyAnimation(): void {
+  if (!session?.pendingOpponentUci) return;
+  const uci = session.pendingOpponentUci;
+  opponentHighlight = { from: uci.slice(0, 2), to: uci.slice(2, 4) };
+  boardInputLocked = true;
+  render();
+  window.setTimeout(() => {
+    if (!session) return;
+    const outcome = session.applyPendingOpponent();
+    opponentHighlight = null;
+    boardInputLocked = false;
+    speakText('Your turn!');
+    render();
+    if (outcome === 'win') onWin();
+  }, 800);
+}
+
+function afterHeroMove(result: 'win' | 'wrong' | 'continue' | 'opponent'): void {
+  feedbackText = null;
+  if (result === 'opponent') {
+    runOpponentReplyAnimation();
+    return;
+  }
+  if (result === 'continue') render();
+  if (result === 'win') onWin();
 }
 
 function renderPlay() {
   if (!player || !session || !puzzleId) return renderWorlds();
   const found = findPuzzle(puzzleId)!;
   const { prev, next, nextWorld } = neighborsInWorld(puzzleId);
-  const concept = conceptForPuzzle(found.puzzle);
-  const feedbackLine = feedbackText
-    ? `<p class="feedback-toast" role="status">${feedbackText}</p>`
-    : '';
+  const concept = conceptForPuzzle(found.puzzle, found.world.id);
   const avatar = player === 'youmi' ? '🌸' : '🦋';
   app.innerHTML = `
     <section class="screen play-screen" data-puzzle-id="${puzzleId}">
-      <div class="puzzle-context">
-        <strong>${found.world.emoji} ${found.world.title} #${found.index + 1}</strong>
-        <span>Earn up to ⭐⭐⭐</span>
+      <div class="play-chrome">
+        <div class="puzzle-context">
+          <strong>${found.world.emoji} ${found.world.title} #${found.index + 1}</strong>
+          <span>Earn up to ⭐⭐⭐</span>
+        </div>
+        <div class="top-bar play-toolbar">
+          <button type="button" class="btn chip secondary" data-action="home" aria-label="Home world map">🏠 Home</button>
+          <button type="button" class="btn chip secondary player-avatar-btn" data-action="switch" aria-label="Switch player">${avatar}</button>
+          <button type="button" class="btn chip secondary" data-action="grid">🧩 Puzzles</button>
+          <button type="button" class="btn chip secondary" data-action="prev" ${prev ? '' : 'disabled'}>◀ Prev</button>
+          ${next ? `<button type="button" class="btn chip secondary" data-action="next">Next ▶</button>` : ''}
+          ${!next && nextWorld ? `<button type="button" class="btn chip secondary" data-action="next-world">Next world →</button>` : ''}
+          <button type="button" class="btn chip accent" data-action="hint">💡 Hint</button>
+          ${concept ? `<button type="button" class="btn chip secondary" data-action="show-how">Show me how</button>` : ''}
+          ${soundBtn()}
+        </div>
       </div>
-      <div class="top-bar play-toolbar">
-        <button type="button" class="btn chip secondary" data-action="home" aria-label="Home world map">🏠 Home</button>
-        <button type="button" class="btn chip secondary player-avatar-btn" data-action="switch" aria-label="Switch player">${avatar}</button>
-        <button type="button" class="btn chip secondary" data-action="grid">🧩 Puzzles</button>
-        <button type="button" class="btn chip secondary" data-action="prev" ${prev ? '' : 'disabled'}>◀ Prev</button>
-        ${next ? `<button type="button" class="btn chip secondary" data-action="next">Next ▶</button>` : ''}
-        ${!next && nextWorld ? `<button type="button" class="btn chip secondary" data-action="next-world">Next world →</button>` : ''}
-        <button type="button" class="btn chip accent" data-action="hint">💡 Hint</button>
-        ${concept ? `<button type="button" class="btn chip secondary" data-action="show-how">Show me how</button>` : ''}
-        ${soundBtn()}
+      <div class="play-main">
+        <aside class="play-panel">
+          <button type="button" class="instruction instruction-chick" data-action="speak" aria-label="Tap the chick to hear the instruction again">
+            <span class="instruction-chick-body">
+              <span class="mascot chick">🐣</span>
+              <span class="instruction-copy">
+                <span class="instruction-text">${found.puzzle.instruction}</span>
+                <span class="chick-hint">Tap me to hear it!</span>
+              </span>
+            </span>
+          </button>
+          ${messageSlotHtml()}
+          ${moveCounterHtml()}
+        </aside>
+        <div class="play-board-area">
+          <div class="board-wrap" data-board-wrap>
+            <div class="coach-hand tap-hand" aria-hidden="true" hidden>👆</div>
+            <div class="coach-hand hint-hand" aria-hidden="true" hidden>👆</div>
+            ${boardHtml()}
+          </div>
+        </div>
       </div>
-      <button type="button" class="instruction instruction-chick" data-action="speak" aria-label="Tap the chick to hear the instruction again">
-        <span class="mascot chick">🐣</span>
-        <span class="instruction-text">${found.puzzle.instruction}</span>
-        <span class="chick-hint">Tap me to hear it!</span>
-      </button>
-      ${hintBannerHtml()}
-      ${moveCounterHtml()}
-      ${tapCoachHtml()}
-      <div class="board-wrap" data-board-wrap>
-        <div class="coach-hand tap-hand" aria-hidden="true" hidden>👆</div>
-        <div class="coach-hand hint-hand" aria-hidden="true" hidden>👆</div>
-        ${boardHtml()}
-      </div>
-      ${feedbackLine}
       ${showConceptDemo ? conceptOverlayHtml(showConceptDemo) : ''}
+      ${versionFooterHtml()}
     </section>`;
 
   bindCommon();
@@ -443,8 +523,11 @@ function renderPlay() {
     app.querySelector('.concept-demo')?.remove();
   });
   app.querySelector('[data-action="show-how"]')?.addEventListener('click', () => {
+    unlockAudioFromTap();
     if (!concept) return;
     showConceptDemo = concept;
+    const demo = CONCEPT_DEMOS[concept];
+    speakText(demo.line);
     render();
   });
   app.querySelector('[data-action="coach-dismiss"]')?.addEventListener('click', () => {
@@ -472,6 +555,7 @@ function renderPlay() {
     }
   });
   app.querySelector('[data-action="hint"]')?.addEventListener('click', () => {
+    unlockAudioFromTap();
     feedbackText = null;
     if (feedbackTimer) clearTimeout(feedbackTimer);
     session!.bumpHint();
@@ -482,6 +566,7 @@ function renderPlay() {
     requestAnimationFrame(() => positionHintHand());
   });
   app.querySelector('[data-action="speak"]')?.addEventListener('click', () => {
+    unlockAudioFromTap();
     speakInstruction(found.puzzle.instruction);
   });
   requestAnimationFrame(() => {
@@ -551,8 +636,9 @@ function bindBoard() {
   };
 
   const onSq = (sq: string) => {
+    unlockAudioFromTap();
     dismissTapCoach();
-    if (!session) return;
+    if (!session || boardInputLocked) return;
     if (!selectedSq) {
       if (isHeroSq(sq)) {
         selectedSq = sq;
@@ -592,9 +678,7 @@ function bindBoard() {
       bounce(sq);
       return;
     }
-    feedbackText = null;
-    if (result === 'continue') render();
-    if (result === 'win') onWin();
+    afterHeroMove(result);
   };
 
   const beginDrag = (sq: string) => {
@@ -811,6 +895,7 @@ function renderCelebrate() {
 
 function bindCommon() {
   app.querySelector('[data-action="mute"]')?.addEventListener('click', () => {
+    unlockAudioFromTap();
     toggleMute();
     render();
   });

@@ -19,6 +19,8 @@ export type BoardRenderOpts = {
   legalTargets?: string[];
   hintFrom?: string;
   hintTo?: string;
+  oppFrom?: string;
+  oppTo?: string;
   bounceSq?: string | null;
   heroColor?: 'w' | 'b';
   mini?: boolean;
@@ -63,6 +65,8 @@ export function renderBoardHtml(opts: BoardRenderOpts): string {
         opts.bounceSq === sq ? 'bounce' : '',
         opts.hintFrom === sq ? 'hint-from hint-pulse' : '',
         opts.hintTo === sq ? 'hint-to hint-pulse' : '',
+        opts.oppFrom === sq ? 'opp-from' : '',
+        opts.oppTo === sq ? 'opp-to' : '',
         opts.selectedSq === sq ? 'selected' : '',
         moveHint,
       ]

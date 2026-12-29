@@ -1285,124 +1285,175 @@
         {
           "id": "save-1",
           "type": "capture",
-          "fen": "7k/8/8/8/8/8/5r2/5R1K w - - 0 1",
+          "fen": "7k/8/8/8/8/6r1/6R1/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Capture the attacker!",
+          "instruction": "Your rook is attacked! Step away!",
           "solution": [
-            "f1f2"
+            "g2g3"
           ],
           "savePiece": true,
-          "previewPiece": "r"
+          "previewPiece": "r",
+          "altSolutions": [
+            "g2g3"
+          ]
         },
         {
           "id": "save-2",
           "type": "capture",
-          "fen": "7k/8/8/8/8/4r3/8/4R2K w - - 0 1",
+          "fen": "7k/8/8/8/8/8/3r4/3R2K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Capture the attacking rook!",
+          "instruction": "Your rook is attacked! Move it safe!",
           "solution": [
-            "e1e3"
+            "d1d2"
           ],
           "savePiece": true,
-          "previewPiece": "r"
+          "previewPiece": "r",
+          "altSolutions": [
+            "d1d2",
+            "d1e1",
+            "d1f1",
+            "d1c1",
+            "d1b1",
+            "d1a1"
+          ]
         },
         {
           "id": "save-3",
           "type": "capture",
-          "fen": "7k/8/8/4q3/8/8/8/4Q2K w - - 0 1",
+          "fen": "7k/8/8/8/8/6q1/6Q1/4Q1K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Move your queen away!",
+          "instruction": "Your queen is attacked! Step aside!",
           "solution": [
-            "e1e3"
+            "g2g3"
           ],
           "savePiece": true,
-          "previewPiece": "q"
+          "previewPiece": "q",
+          "altSolutions": [
+            "g2g3",
+            "e1e8",
+            "e1g3",
+            "e1a1"
+          ]
         },
         {
           "id": "save-4",
           "type": "capture",
-          "fen": "7k/8/8/8/8/3B4/3q4/7K w - - 0 1",
+          "fen": "7k/8/8/8/3q4/8/1B6/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Jump the bishop out!",
+          "instruction": "Your bishop is attacked! Jump away!",
           "solution": [
-            "d3e4"
+            "b2d4"
           ],
           "savePiece": true,
-          "previewPiece": "b"
+          "previewPiece": "b",
+          "altSolutions": [
+            "b2d4"
+          ]
         },
         {
           "id": "save-5",
           "type": "capture",
-          "fen": "7k/8/8/8/8/8/2n5/3N3K w - - 0 1",
+          "fen": "7k/8/8/8/4q3/8/4N3/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Hop your knight away!",
+          "instruction": "Your knight is attacked! Hop to safety!",
           "solution": [
-            "d1e3"
+            "e2c3"
           ],
           "savePiece": true,
-          "previewPiece": "n"
+          "previewPiece": "n",
+          "altSolutions": [
+            "e2c3",
+            "e2g3",
+            "e2c1"
+          ]
         },
         {
           "id": "save-6",
           "type": "capture",
-          "fen": "7k/8/8/8/8/4p3/3P4/7K w - - 0 1",
+          "fen": "7k/8/8/8/8/2p5/3P4/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Capture the pawn!",
+          "instruction": "Your pawn is attacked! Capture the attacker!",
           "solution": [
-            "d2e3"
+            "d2c3"
           ],
+          "savePiece": true,
           "previewPiece": "p",
           "altSolutions": [
-            "d2e3"
+            "d2d3",
+            "d2d4",
+            "d2c3"
           ]
         },
         {
           "id": "save-7",
           "type": "capture",
-          "fen": "7k/8/8/4q3/8/8/8/4B2K w - - 0 1",
+          "fen": "7k/8/8/8/8/4p3/5P2/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Move the bishop safe!",
+          "instruction": "Your pawn is attacked! Take the pawn!",
           "solution": [
-            "e1c3"
+            "f2e3"
           ],
           "savePiece": true,
-          "previewPiece": "b"
+          "previewPiece": "p",
+          "altSolutions": [
+            "f2f3",
+            "f2f4",
+            "f2e3"
+          ]
         },
         {
           "id": "save-8",
           "type": "capture",
-          "fen": "7k/8/8/8/3r4/8/3R4/4K3 w - - 0 1",
+          "fen": "7k/8/8/8/q7/8/2B5/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Trade rooks!",
+          "instruction": "Your bishop is attacked! Slide safe!",
           "solution": [
-            "d2d4"
+            "c2d3"
           ],
           "savePiece": true,
-          "previewPiece": "r"
+          "previewPiece": "b",
+          "altSolutions": [
+            "c2a4",
+            "c2d3",
+            "c2f5",
+            "c2g6",
+            "c2b1"
+          ]
         },
         {
           "id": "save-9",
           "type": "capture",
-          "fen": "7k/8/8/8/8/3q4/8/4Q2K w - - 0 1",
+          "fen": "7k/8/8/8/4q3/8/2B5/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Step your queen aside!",
+          "instruction": "Your bishop is attacked! Move safe!",
           "solution": [
-            "e1d1"
+            "c2b3"
           ],
           "savePiece": true,
-          "previewPiece": "q"
+          "previewPiece": "b",
+          "altSolutions": [
+            "c2b3",
+            "c2e4",
+            "c2d1"
+          ]
         },
         {
           "id": "save-10",
           "type": "capture",
-          "fen": "7k/8/8/8/8/4q3/8/4Q2K w - - 0 1",
+          "fen": "7k/8/8/8/2q5/8/4B3/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Queen jumps to safety!",
+          "instruction": "Your bishop is attacked! Escape!",
           "solution": [
-            "e1e3"
+            "e2c4"
           ],
           "savePiece": true,
-          "previewPiece": "q"
+          "previewPiece": "b",
+          "altSolutions": [
+            "e2c4",
+            "e2f3",
+            "e2h5",
+            "e2d1"
+          ]
         }
       ]
     },
@@ -1410,194 +1461,177 @@
       "id": "mate1-easy",
       "title": "Checkmate in 1",
       "emoji": "⭐",
-      "blurb": "One move wins the game!",
+      "blurb": "One move wins — easy positions!",
+      "instruction": "Find checkmate in one move!",
       "puzzles": [
         {
-          "id": "m1e-1",
+          "id": "m1-1",
           "type": "mate1",
-          "fen": "2r3k1/6pp/p1q2r2/1pn2p2/1B1pPP2/3Pn1QB/1PP2R1P/6RK w - - 4 25",
+          "fen": "7k/4Q3/6K1/8/8/8/8/8 w - - 0 1",
           "hero": "w",
-          "instruction": "Find checkmate in one move!",
           "solution": [
-            "g3g7"
+            "e7e8"
           ],
+          "instruction": "Your queen corners the king!",
           "previewPiece": "q",
-          "lichessId": "00c89",
-          "lichessRating": 400,
-          "opponentReplies": false,
-          "source": "lichess",
           "altSolutions": [
-            "g3g7"
+            "e7d8",
+            "e7e8",
+            "e7f8",
+            "e7g7",
+            "e7h7"
           ]
         },
         {
-          "id": "m1e-2",
+          "id": "m1-2",
           "type": "mate1",
-          "fen": "r2q3k/ppp3bp/3pPp2/2n1n3/4P2P/1B3P2/PPP3Q1/2K3RR w - - 0 24",
+          "fen": "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1",
           "hero": "w",
-          "instruction": "Find checkmate in one move!",
           "solution": [
-            "g2g7"
+            "f7e8"
           ],
+          "instruction": "Queen checkmate on the back row!",
           "previewPiece": "q",
-          "lichessId": "00lhe",
-          "lichessRating": 403,
-          "opponentReplies": false,
-          "source": "lichess",
           "altSolutions": [
-            "g2g7"
+            "f7e8",
+            "f7f8",
+            "f7g7",
+            "f7h7"
           ]
         },
         {
-          "id": "m1e-3",
+          "id": "m1-3",
           "type": "mate1",
-          "fen": "r1b1k1nr/1pp2p2/p7/1q5p/6p1/4PP2/PPPQ1P2/2KR3R w kq - 0 18",
+          "fen": "7k/3Q4/6K1/8/8/8/8/8 w - - 0 1",
           "hero": "w",
-          "instruction": "Find checkmate in one move!",
           "solution": [
-            "d2d8"
+            "d7c8"
           ],
+          "instruction": "Slide the queen to mate!",
           "previewPiece": "q",
-          "lichessId": "00Gyu",
-          "lichessRating": 434,
-          "opponentReplies": false,
-          "source": "lichess",
           "altSolutions": [
-            "d2d8"
+            "d7c8",
+            "d7d8",
+            "d7e8",
+            "d7g7",
+            "d7h7"
           ]
         },
         {
-          "id": "m1e-4",
+          "id": "m1-4",
           "type": "mate1",
-          "fen": "Q4rk1/p1p3p1/6P1/8/3P4/7P/q3r3/B4RK1 w - - 2 35",
+          "fen": "6k1/4Q3/6K1/8/8/8/8/8 w - - 0 1",
           "hero": "w",
-          "instruction": "Find checkmate in one move!",
           "solution": [
-            "a8f8"
+            "e7d8"
           ],
+          "instruction": "Queen finishes the king!",
           "previewPiece": "q",
-          "lichessId": "008o6",
-          "lichessRating": 467,
-          "opponentReplies": false,
-          "source": "lichess",
           "altSolutions": [
-            "a8f8",
-            "f1f8"
+            "e7d8",
+            "e7e8",
+            "e7g7"
           ]
         },
         {
-          "id": "m1e-5",
+          "id": "m1-5",
           "type": "mate1",
-          "fen": "6k1/2p2ppp/pnp5/B7/2P3PP/1P2PPR1/r3b2r/3R2K1 w - - 2 30",
+          "fen": "6k1/3Q4/6K1/8/8/8/8/8 w - - 0 1",
           "hero": "w",
-          "instruction": "Find checkmate in one move!",
           "solution": [
-            "d1d8"
+            "d7e8"
           ],
+          "instruction": "Trap the king with your queen!",
+          "previewPiece": "q",
+          "altSolutions": [
+            "d7c8",
+            "d7d8",
+            "d7e8",
+            "d7g7"
+          ]
+        },
+        {
+          "id": "m1-6",
+          "type": "mate1",
+          "fen": "7k/4R3/6K1/8/8/8/8/8 w - - 0 1",
+          "hero": "w",
+          "solution": [
+            "e7e8"
+          ],
+          "instruction": "Your rook gives checkmate!",
           "previewPiece": "r",
-          "lichessId": "008Nz",
-          "lichessRating": 470,
-          "opponentReplies": false,
-          "source": "lichess",
           "altSolutions": [
-            "d1d8"
+            "e7e8"
           ]
         },
         {
-          "id": "m1e-6",
+          "id": "m1-7",
           "type": "mate1",
-          "fen": "r2q1rk1/1b3ppp/p2p1b2/1p1Pn3/1P2Q3/P1NB3P/1B3PP1/R4RK1 w - - 3 18",
+          "fen": "7k/5R2/6K1/8/8/8/8/8 w - - 0 1",
           "hero": "w",
-          "instruction": "Find checkmate in one move!",
           "solution": [
-            "e4h7"
+            "f7f8"
           ],
-          "previewPiece": "q",
-          "lichessId": "00DU5",
-          "lichessRating": 471,
-          "opponentReplies": false,
-          "source": "lichess",
-          "altSolutions": [
-            "e4h7"
-          ]
-        },
-        {
-          "id": "m1e-7",
-          "type": "mate1",
-          "fen": "2r3k1/5p1p/4pP2/3p3P/8/5P2/p5P1/1bR3K1 w - - 1 31",
-          "hero": "w",
-          "instruction": "Find checkmate in one move!",
-          "solution": [
-            "c1c8"
-          ],
+          "instruction": "Rook to the back rank — mate!",
           "previewPiece": "r",
-          "lichessId": "00FHX",
-          "lichessRating": 473,
-          "opponentReplies": false,
-          "source": "lichess",
           "altSolutions": [
-            "c1c8"
+            "f7f8"
           ]
         },
         {
-          "id": "m1e-8",
+          "id": "m1-8",
           "type": "mate1",
-          "fen": "r2q1k1r/pbp1bppp/1p2p3/1B1nN3/3P1Q2/8/PPP2PPP/R1B2RK1 w - - 6 13",
+          "fen": "7k/3R4/6K1/8/8/8/8/8 w - - 0 1",
           "hero": "w",
-          "instruction": "Find checkmate in one move!",
           "solution": [
-            "f4f7"
+            "d7d8"
           ],
-          "previewPiece": "q",
-          "lichessId": "00dOP",
-          "lichessRating": 481,
-          "opponentReplies": false,
-          "source": "lichess",
-          "altSolutions": [
-            "f4f7"
-          ]
-        },
-        {
-          "id": "m1e-9",
-          "type": "mate1",
-          "fen": "1r3rk1/2p1qppb/p2n4/1p2p1Pp/4Qn1P/2P1N3/PPB2P1K/3R2R1 w - - 0 29",
-          "hero": "w",
-          "instruction": "Find checkmate in one move!",
-          "solution": [
-            "e4h7"
-          ],
-          "previewPiece": "q",
-          "lichessId": "00GRa",
-          "lichessRating": 482,
-          "opponentReplies": false,
-          "source": "lichess",
-          "altSolutions": [
-            "e4h7"
-          ]
-        },
-        {
-          "id": "m1e-10",
-          "type": "mate1",
-          "fen": "R2r2k1/6pp/3N4/1nP5/6P1/1P3P2/P2K2n1/8 w - - 2 31",
-          "hero": "w",
-          "instruction": "Find checkmate in one move!",
-          "solution": [
-            "a8d8"
-          ],
+          "instruction": "Rook slides up for mate!",
           "previewPiece": "r",
-          "lichessId": "00NR5",
-          "lichessRating": 486,
-          "opponentReplies": false,
-          "source": "lichess",
           "altSolutions": [
-            "a8d8"
+            "d7d8"
+          ]
+        },
+        {
+          "id": "m1-9",
+          "type": "mate1",
+          "fen": "6k1/2Q5/6K1/8/8/8/8/8 w - - 0 1",
+          "hero": "w",
+          "solution": [
+            "c7c8"
+          ],
+          "instruction": "Queen to the back rank — mate!",
+          "previewPiece": "q",
+          "altSolutions": [
+            "c7b8",
+            "c7c8",
+            "c7d8",
+            "c7g7"
+          ]
+        },
+        {
+          "id": "m1-10",
+          "type": "mate1",
+          "fen": "7k/2Q5/6K1/8/8/8/8/8 w - - 0 1",
+          "hero": "w",
+          "solution": [
+            "c7b8"
+          ],
+          "instruction": "One queen move wins!",
+          "previewPiece": "q",
+          "altSolutions": [
+            "c7b8",
+            "c7c8",
+            "c7d8",
+            "c7g7",
+            "c7h7"
           ]
         }
       ]
     },
     {
       "id": "mate1-more",
-      "title": "More Mates in 1",
+      "title": "More checkmates",
       "emoji": "🌟",
       "blurb": "Trickier one-move wins!",
       "puzzles": [

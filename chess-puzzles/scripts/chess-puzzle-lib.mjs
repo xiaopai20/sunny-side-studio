@@ -67,6 +67,101 @@ export function checkUcis(fen, hero) {
   return out;
 }
 
+function fenWithTurn(fen, turn) {
+  const parts = fen.split(' ');
+  parts[1] = turn;
+  return new Chess(parts.join(' '));
+}
+
+/** Enemy pieces that can move to `square` (attack/capture). */
+export function attackersOnSquare(chess, square, attackerColor) {
+  const probe = fenWithTurn(chess.fen(), attackerColor);
+  const out = [];
+  for (const m of probe.moves({ verbose: true })) {
+    if (m.to !== square) continue;
+    const p = probe.get(m.from);
+    if (!p) continue;
+    out.push({ from: m.from, value: PIECE_VALUES[p.type] ?? 0 });
+  }
+  return out;
+}
+
+function defendedByOtherHero(chess, square, hero) {
+  const probe = fenWithTurn(chess.fen(), hero);
+  for (const m of probe.moves({ verbose: true })) {
+    if (m.to !== square) continue;
+    if (m.from === square) continue;
+    const p = probe.get(m.from);
+    if (p && p.color === hero) return true;
+  }
+  return false;
+}
+
+/** Non-king hero piece on square is in danger (save-puzzle semantics). */
+export function heroPieceThreatened(chess, square, hero) {
+  const piece = chess.get(square);
+  if (!piece || piece.color !== hero || piece.type === 'k') return false;
+  const enemy = hero === 'w' ? 'b' : 'w';
+  const pv = PIECE_VALUES[piece.type] ?? 0;
+  const att = attackersOnSquare(chess, square, enemy);
+  if (!att.length) return false;
+  if (!defendedByOtherHero(chess, square, hero)) return true;
+  return att.some((a) => a.value < pv);
+}
+
+export function heroHasThreatenedPiece(chess, hero) {
+  const b = chess.board();
+  for (let r = 0; r < 8; r++) {
+    for (let f = 0; f < 8; f++) {
+      const p = b[r][f];
+      if (!p || p.color !== hero || p.type === 'k') continue;
+      const sq = `${'abcdefgh'[f]}${8 - r}`;
+      if (heroPieceThreatened(chess, sq, hero)) return true;
+    }
+  }
+  return false;
+}
+
+/** Hero non-king pieces must not be threatened. */
+export function isHeroPositionSafe(chess, hero) {
+  const b = chess.board();
+  for (let r = 0; r < 8; r++) {
+    for (let f = 0; f < 8; f++) {
+      const p = b[r][f];
+      if (!p || p.color !== hero || p.type === 'k') continue;
+      const sq = `${'abcdefgh'[f]}${8 - r}`;
+      if (heroPieceThreatened(chess, sq, hero)) return false;
+    }
+  }
+  return true;
+}
+
+/** All one-move saves: no hanging hero pieces after the move. */
+export function safeSaveMoveUcis(fen, hero) {
+  const chess = new Chess(fen);
+  if (chess.turn() !== hero) return [];
+  const out = [];
+  for (const m of chess.moves({ verbose: true })) {
+    const t = new Chess(fen);
+    const mv = t.move({ from: m.from, to: m.to, promotion: m.promotion });
+    if (!mv) continue;
+    if (t.turn() === hero && t.isCheckmate()) continue;
+    if (isHeroPositionSafe(t, hero)) out.push(m.from + m.to + (m.promotion ?? ''));
+  }
+  return out;
+}
+
+export function validateSaveSemantics(fen, hero, { maxAlts = 6 } = {}) {
+  const chess = new Chess(fen);
+  assertLegalStart(chess);
+  if (chess.turn() !== hero) throw new Error('hero must be to move');
+  if (!heroHasThreatenedPiece(chess, hero)) throw new Error('save: no threatened piece at start');
+  const alts = safeSaveMoveUcis(fen, hero);
+  if (alts.length === 0) throw new Error('save: no safe moves');
+  if (alts.length > maxAlts) throw new Error(`save: too many safe moves (${alts.length})`);
+  return alts;
+}
+
 /** Captures that reduce enemy material and don't leave hero mated. */
 export function safeWinningCaptureUcis(fen, hero) {
   const chess = new Chess(fen);
@@ -80,7 +175,17 @@ export function safeWinningCaptureUcis(fen, hero) {
     const mv = t.move({ from: m.from, to: m.to, promotion: m.promotion });
     if (!mv) continue;
     if (materialSide(t, enemy) >= beforeEnemy) continue;
+    const capVal = PIECE_VALUES[mv.captured] ?? 0;
+    const mover = chess.get(m.from);
+    const moverVal = mover ? (PIECE_VALUES[mover.type] ?? 0) : 0;
+    const destThreat = heroPieceThreatened(t, mv.to, hero);
+    if (destThreat && capVal < moverVal) continue;
     if (t.turn() === hero && t.isCheckmate()) continue;
+    if (t.turn() !== hero && t.isCheckmate()) {
+      out.push(mv.from + mv.to + (mv.promotion ?? ''));
+      continue;
+    }
+    if (heroPieceThreatened(t, mv.to, hero)) continue;
     out.push(mv.from + mv.to + (mv.promotion ?? ''));
   }
   return out;

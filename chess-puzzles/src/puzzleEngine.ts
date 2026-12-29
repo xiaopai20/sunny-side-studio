@@ -19,6 +19,8 @@ export class PuzzleSession {
   tries = 0;
   hintsUsed = 0;
   collectedStars = new Set<string>();
+  /** Mate2: opponent reply applied after animation in UI. */
+  pendingOpponentUci: string | null = null;
   /** Star hunt: lone piece on empty board */
   starHunt: { sq: string; type: HuntPiece } | null = null;
 
@@ -74,7 +76,11 @@ export class PuzzleSession {
     return uci === this.puzzle.solution[0] || alts.includes(uci);
   }
 
-  tryHeroMove(from: string, to: string, promotion?: string): 'win' | 'wrong' | 'continue' {
+  tryHeroMove(
+    from: string,
+    to: string,
+    promotion?: string,
+  ): 'win' | 'wrong' | 'continue' | 'opponent' {
     const uci = from + to + (promotion ?? '');
 
     if (this.puzzle.type === 'star_hunt' && this.starHunt) {
@@ -105,12 +111,8 @@ export class PuzzleSession {
       this.chess.move({ from, to, promotion });
       this.lineIndex++;
       if (this.lineIndex < this.puzzle.solution.length && this.chess.turn() !== this.puzzle.hero) {
-        const opp = this.puzzle.solution[this.lineIndex++]!;
-        this.chess.move({
-          from: opp.slice(0, 2),
-          to: opp.slice(2, 4),
-          promotion: opp.length > 4 ? opp[4] : undefined,
-        });
+        this.pendingOpponentUci = this.puzzle.solution[this.lineIndex]!;
+        return 'opponent';
       }
       if (this.chess.isCheckmate()) return 'win';
       return 'continue';
@@ -139,6 +141,20 @@ export class PuzzleSession {
     const to = expected.slice(2, 4);
     if (this.hintLevel === 1) return { from };
     return { from, to };
+  }
+
+  applyPendingOpponent(): 'win' | 'continue' {
+    const opp = this.pendingOpponentUci;
+    if (!opp) return 'continue';
+    this.pendingOpponentUci = null;
+    this.chess.move({
+      from: opp.slice(0, 2),
+      to: opp.slice(2, 4),
+      promotion: opp.length > 4 ? opp[4] : undefined,
+    });
+    this.lineIndex++;
+    if (this.chess.isCheckmate()) return 'win';
+    return 'continue';
   }
 
   bumpHint(): void {

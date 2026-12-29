@@ -11,6 +11,7 @@ export function toggleMute(): boolean {
   return muted;
 }
 
+/** Call from a real user gesture (button click), not on page load. */
 export function unlockAudioFromTap(): void {
   if (unlocked) return;
   unlocked = true;

@@ -23,20 +23,8 @@ const DB = process.env.LICHESS_PUZZLE_DB ?? '/tmp/lichess_db_puzzle.csv.zst';
 
 const POOLS = [
   {
-    id: 'mate1-easy',
-    title: 'Checkmate in 1',
-    emoji: '⭐',
-    blurb: 'One move wins the game!',
-    type: 'mate1',
-    need: 10,
-    themeAll: ['mateIn1'],
-    ratingMin: 400,
-    ratingMax: 800,
-    instruction: 'Find checkmate in one move!',
-  },
-  {
     id: 'mate1-more',
-    title: 'More Mates in 1',
+    title: 'More checkmates',
     emoji: '🌟',
     blurb: 'Trickier one-move wins!',
     type: 'mate1',
@@ -84,7 +72,7 @@ const POOLS = [
   },
   {
     id: 'win-material',
-    title: 'Win Pieces',
+    title: 'Win a Piece',
     emoji: '💎',
     blurb: 'Grab something free!',
     type: 'win_material',
@@ -92,7 +80,7 @@ const POOLS = [
     themeAny: ['hangingPiece', 'capturingDefender', 'trappedPiece', 'skewer'],
     ratingMin: 400,
     ratingMax: 1100,
-    instruction: 'Win material with the best move!',
+    instruction: 'Win a piece with the best move!',
   },
 ];
 
