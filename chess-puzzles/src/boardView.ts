@@ -61,8 +61,8 @@ export function renderBoardHtml(opts: BoardRenderOpts): string {
         light ? 'light' : 'dark',
         stars.has(sq) && !collected.has(sq) ? 'star' : '',
         opts.bounceSq === sq ? 'bounce' : '',
-        opts.hintFrom === sq ? 'hint-from' : '',
-        opts.hintTo === sq ? 'hint-to' : '',
+        opts.hintFrom === sq ? 'hint-from hint-pulse' : '',
+        opts.hintTo === sq ? 'hint-to hint-pulse' : '',
         opts.selectedSq === sq ? 'selected' : '',
         moveHint,
       ]

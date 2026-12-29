@@ -5,10 +5,18 @@ import {
   neighborPuzzleIds,
   neighborsInWorld,
   nextUpLabel,
+  suggestedWorldId,
+  worldGroups,
   worldStarTotal,
   worlds,
 } from './catalog';
-import { illegalMoveMessage, notBestMessage } from './feedback';
+import {
+  CONCEPT_DEMOS,
+  conceptCoachKey,
+  conceptForPuzzle,
+  type ConceptId,
+} from './conceptDemos';
+import { hintTextMessage, illegalMoveMessage, notBestMessage } from './feedback';
 import type { PlayerId } from './types';
 import {
   getProgress,
@@ -24,6 +32,7 @@ import {
   playHappySuccess,
   playHintPing,
   speakInstruction,
+  speakText,
 } from './audio';
 import { PuzzleSession } from './puzzleEngine';
 import { themeForWorld } from './worldThemes';
@@ -41,6 +50,9 @@ let session: PuzzleSession | null = null;
 let selectedSq: string | null = null;
 let celebrateStars = 0;
 let celebrateMessage = '';
+let celebrateTitle = 'Great job!';
+let celebrateSticker: string | null = null;
+let showConceptDemo: ConceptId | null = null;
 let roundQueue: string[] = [];
 let roundRemaining = 0;
 let feedbackText: string | null = null;
@@ -108,9 +120,6 @@ const ICON_SPEAKER =
   '<svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 00-2.25-3.9v7.8A4.49 4.49 0 0016.5 12zm0-7.5v2.17a7 7 0 010 10.66V17.5a9 9 0 000-15z"/></svg>';
 const ICON_MUTED =
   '<svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 4V6L7 10H3zm14.5 2l3-3 1.5 1.5-3 3 3 3-1.5 1.5-3-3-3 3-1.5-1.5 3-3-3-3L17 9l3 3z"/></svg>';
-const ICON_READ =
-  '<svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 00-7.75 13.6L3 21l4.4-1.25A9 9 0 1012 3zm0 2a7 7 0 110 14 7 7 0 010-14z"/></svg>';
-
 function soundBtn() {
   const label = isMuted() ? 'Turn sound on' : 'Turn sound off';
   const icon = isMuted() ? ICON_MUTED : ICON_SPEAKER;
@@ -118,15 +127,40 @@ function soundBtn() {
   return `<button type="button" class="btn chip secondary" data-action="mute" aria-label="${label}">${icon}<span>${text}</span></button>`;
 }
 
-function readAloudBtn() {
-  return `<button type="button" class="btn chip secondary" data-action="speak" aria-label="Read instructions aloud">${ICON_READ}<span>Read aloud</span></button>`;
+function worldTileHtml(
+  w: (typeof worlds)[0],
+  player: PlayerId,
+  suggestIds: Set<string>,
+): string {
+  const theme = themeForWorld(w.id);
+  const wStars = worldStarTotal(player, w);
+  const maxW = w.puzzles.length * 3;
+  const suggest = suggestIds.has(w.id);
+  return `<button type="button" class="world-tile${suggest ? ' next-suggest' : ''}" data-world="${w.id}" style="--tile-accent:${theme.accent};background:${theme.bg};border-color:${theme.border}">
+    <span class="world-tile-art" aria-hidden="true">${w.emoji}</span>
+    <strong class="world-tile-title">${w.title}</strong>
+    <span class="world-tile-stars">⭐ ${wStars}/${maxW}</span>
+  </button>`;
 }
 
 function renderWorlds() {
   if (!player) return renderPick();
   const next = nextUpLabel(player, getProgress(player).puzzles);
+  const suggestIds = new Set<string>();
+  const p = player;
+  const startWorld = suggestedWorldId[p];
+  if (startWorld) suggestIds.add(startWorld);
+  if (next?.puzzleId) {
+    const fw = findPuzzle(next.puzzleId)?.world.id;
+    if (fw) suggestIds.add(fw);
+  }
+  const prog = getProgress(player);
+  const stickerRow =
+    prog.stickers?.length > 0
+      ? `<p class="sticker-book">Sticker book: ${prog.stickers.join(' ')}</p>`
+      : '';
   app.innerHTML = `
-    <section class="screen worlds-screen">
+    <section class="screen worlds-screen map-screen">
       <div class="top-bar">
         <button type="button" class="btn chip secondary" data-action="switch">👤 Switch player</button>
         <button type="button" class="btn chip secondary" data-action="round">🎯 5-puzzle round</button>
@@ -136,19 +170,20 @@ function renderWorlds() {
       <p class="tagline">Tap any world — everything is open!</p>
       ${next ? `<button type="button" class="next-up-chip" data-action="next-up">Next up: ${next.label} ✨</button>` : ''}
       ${trackHtml(player)}
-      <div class="world-map">
-        ${worlds
-          .map((w) => {
-            const theme = themeForWorld(w.id);
-            const suggest = next?.puzzleId && findPuzzle(next.puzzleId)?.world.id === w.id;
-            const wStars = player ? worldStarTotal(player, w) : 0;
-            const maxW = w.puzzles.length * 3;
-            return `<button type="button" class="world-card${suggest ? ' next-suggest' : ''}" data-world="${w.id}" style="background:${theme.bg};border-color:${theme.border}">
-              <span class="world-emoji">${w.emoji}</span>
-              <div><strong>${w.title}</strong><br><span class="world-blurb">${w.blurb}</span>
-              <span class="world-stars">⭐ ${wStars}/${maxW}</span></div>
-              <span class="world-arrow" style="color:${theme.accent}">→</span>
-            </button>`;
+      ${stickerRow}
+      <div class="world-map-path">
+        ${worldGroups
+          .map((group) => {
+            const tiles = group.worldIds
+              .map((id) => worlds.find((w) => w.id === id))
+              .filter(Boolean)
+              .map((w) => worldTileHtml(w!, p, suggestIds))
+              .join('');
+            return `<section class="map-group" aria-label="${group.title}">
+              <h2 class="map-group-title">${group.title}</h2>
+              <p class="map-group-sub">${group.subtitle}</p>
+              <div class="world-map-grid">${tiles}</div>
+            </section>`;
           })
           .join('')}
       </div>
@@ -239,9 +274,14 @@ function renderGrid() {
   });
 }
 
+function clearConfetti() {
+  document.querySelectorAll('.confetti-layer').forEach((el) => el.remove());
+}
+
 function startPuzzle(id: string) {
   const found = findPuzzle(id);
   if (!found) return;
+  clearConfetti();
   feedbackText = null;
   if (feedbackTimer) clearTimeout(feedbackTimer);
   session = new PuzzleSession(found.puzzle);
@@ -249,6 +289,9 @@ function startPuzzle(id: string) {
   worldId = found.world.id;
   puzzleId = id;
   screen = 'play';
+  const concept = conceptForPuzzle(found.puzzle);
+  showConceptDemo =
+    concept && !coachSeen(conceptCoachKey(concept)) ? concept : null;
   speakInstruction(found.puzzle.instruction);
   render();
 }
@@ -311,43 +354,99 @@ function moveCounterHtml(): string {
   return `<p class="move-counter">Moves: <strong>${session.heroMoveIndex}</strong> / best ${best}</p>`;
 }
 
+function conceptOverlayHtml(concept: ConceptId | null): string {
+  if (!concept) return '';
+  const demo = CONCEPT_DEMOS[concept];
+  return `
+    <div class="coach-overlay concept-demo" data-concept="${concept}">
+      <div class="coach-card concept-card">
+        <div class="concept-anim" aria-hidden="true">
+          <span class="concept-piece">${demo.emoji}</span>
+          <span class="concept-arrow">${demo.arrow}</span>
+          <span class="concept-target">★</span>
+        </div>
+        <h2>${demo.title}</h2>
+        <p>${demo.line}</p>
+        <button type="button" class="btn chip accent" data-action="concept-ok">Let's play!</button>
+      </div>
+    </div>`;
+}
+
+function hintBannerHtml(): string {
+  if (!session || session.hintLevel <= 0) return '';
+  const lvl = session.hintLevel >= 2 ? 2 : 1;
+  return `<p class="hint-banner" role="status">💡 ${hintTextMessage(session.puzzle, lvl as 1 | 2)}</p>`;
+}
+
 function renderPlay() {
   if (!player || !session || !puzzleId) return renderWorlds();
   const found = findPuzzle(puzzleId)!;
   const { prev, next, nextWorld } = neighborsInWorld(puzzleId);
+  const concept = conceptForPuzzle(found.puzzle);
   const feedbackLine = feedbackText
     ? `<p class="feedback-toast" role="status">${feedbackText}</p>`
     : '';
+  const avatar = player === 'youmi' ? '🌸' : '🦋';
   app.innerHTML = `
     <section class="screen play-screen" data-puzzle-id="${puzzleId}">
       <div class="puzzle-context">
         <strong>${found.world.emoji} ${found.world.title} #${found.index + 1}</strong>
         <span>Earn up to ⭐⭐⭐</span>
       </div>
-      <div class="top-bar">
+      <div class="top-bar play-toolbar">
+        <button type="button" class="btn chip secondary" data-action="home" aria-label="Home world map">🏠 Home</button>
+        <button type="button" class="btn chip secondary player-avatar-btn" data-action="switch" aria-label="Switch player">${avatar}</button>
         <button type="button" class="btn chip secondary" data-action="grid">🧩 Puzzles</button>
         <button type="button" class="btn chip secondary" data-action="prev" ${prev ? '' : 'disabled'}>◀ Prev</button>
         ${next ? `<button type="button" class="btn chip secondary" data-action="next">Next ▶</button>` : ''}
-        ${!next && nextWorld ? `<button type="button" class="btn chip secondary" data-action="next-world">Next world → ${nextWorld.title}</button>` : ''}
+        ${!next && nextWorld ? `<button type="button" class="btn chip secondary" data-action="next-world">Next world →</button>` : ''}
         <button type="button" class="btn chip accent" data-action="hint">💡 Hint</button>
-        ${readAloudBtn()}
+        ${concept ? `<button type="button" class="btn chip secondary" data-action="show-how">Show me how</button>` : ''}
         ${soundBtn()}
       </div>
-      <div class="instruction">
-        <span class="mascot">🐣</span>
-        <span>${found.puzzle.instruction}</span>
-      </div>
+      <button type="button" class="instruction instruction-chick" data-action="speak" aria-label="Tap the chick to hear the instruction again">
+        <span class="mascot chick">🐣</span>
+        <span class="instruction-text">${found.puzzle.instruction}</span>
+        <span class="chick-hint">Tap me to hear it!</span>
+      </button>
+      ${hintBannerHtml()}
       ${moveCounterHtml()}
       ${tapCoachHtml()}
       <div class="board-wrap" data-board-wrap>
-        <div class="coach-hand" aria-hidden="true" hidden>👆</div>
+        <div class="coach-hand tap-hand" aria-hidden="true" hidden>👆</div>
+        <div class="coach-hand hint-hand" aria-hidden="true" hidden>👆</div>
         ${boardHtml()}
       </div>
       ${feedbackLine}
+      ${showConceptDemo ? conceptOverlayHtml(showConceptDemo) : ''}
     </section>`;
 
   bindCommon();
   bindBoard();
+  app.querySelector('[data-action="home"]')?.addEventListener('click', () => {
+    screen = 'worlds';
+    render();
+  });
+  app.querySelector('[data-action="switch"]')?.addEventListener('click', () => {
+    screen = 'pick';
+    player = null;
+    session = null;
+    render();
+  });
+  app.querySelector('[data-action="concept-ok"]')?.addEventListener('click', () => {
+    if (showConceptDemo) {
+      markCoachSeen(conceptCoachKey(showConceptDemo));
+      const demo = CONCEPT_DEMOS[showConceptDemo];
+      speakText(demo.line);
+    }
+    showConceptDemo = null;
+    app.querySelector('.concept-demo')?.remove();
+  });
+  app.querySelector('[data-action="show-how"]')?.addEventListener('click', () => {
+    if (!concept) return;
+    showConceptDemo = concept;
+    render();
+  });
   app.querySelector('[data-action="coach-dismiss"]')?.addEventListener('click', () => {
     dismissTapCoach();
     positionCoachHand();
@@ -373,18 +472,42 @@ function renderPlay() {
     }
   });
   app.querySelector('[data-action="hint"]')?.addEventListener('click', () => {
+    feedbackText = null;
+    if (feedbackTimer) clearTimeout(feedbackTimer);
     session!.bumpHint();
     playHintPing();
+    const lvl = session!.hintLevel >= 2 ? 2 : 1;
+    speakText(hintTextMessage(session!.puzzle, lvl as 1 | 2));
     render();
+    requestAnimationFrame(() => positionHintHand());
   });
   app.querySelector('[data-action="speak"]')?.addEventListener('click', () => {
     speakInstruction(found.puzzle.instruction);
   });
+  requestAnimationFrame(() => {
+    if (session!.hintLevel > 0) positionHintHand();
+    else if (puzzleId === 'rook-1' && !coachSeen('tap-tap')) positionCoachHand();
+  });
+}
+
+function positionHintHand(): void {
+  if (!session || session.hintLevel <= 0) return;
+  const hints = session.hintSquares();
+  const targetSq = hints.to ?? hints.from;
+  const hand = app.querySelector('.hint-hand') as HTMLElement | null;
+  const sqEl = targetSq ? (app.querySelector(`[data-sq="${targetSq}"]`) as HTMLElement | null) : null;
+  const wrap = app.querySelector('[data-board-wrap]') as HTMLElement | null;
+  if (!hand || !sqEl || !wrap) return;
+  hand.hidden = false;
+  const wr = wrap.getBoundingClientRect();
+  const sr = sqEl.getBoundingClientRect();
+  hand.style.left = `${sr.left - wr.left + sr.width * 0.45}px`;
+  hand.style.top = `${sr.top - wr.top + sr.height * 0.05}px`;
 }
 
 function positionCoachHand(): void {
   if (coachSeen('tap-tap')) return;
-  const hand = app.querySelector('.coach-hand') as HTMLElement | null;
+  const hand = app.querySelector('.tap-hand') as HTMLElement | null;
   const e1 = app.querySelector('[data-sq="e1"]') as HTMLElement | null;
   const wrap = app.querySelector('[data-board-wrap]') as HTMLElement | null;
   if (!hand || !e1 || !wrap) return;
@@ -464,7 +587,7 @@ function bindBoard() {
     selectedSq = null;
     if (result === 'wrong') {
       playGentleWrong();
-      showFeedback(notBestMessage());
+      showFeedback(notBestMessage(session.puzzle, from, sq));
       if (session.puzzle.type !== 'star_hunt') session.tries++;
       bounce(sq);
       return;
@@ -477,8 +600,6 @@ function bindBoard() {
   const beginDrag = (sq: string) => {
     dragFromSq = sq;
     pointerDrag = false;
-    selectedSq = sq;
-    render();
   };
 
   const moveDrag = (clientX: number, clientY: number) => {
@@ -512,11 +633,6 @@ function bindBoard() {
       suppressClick = true;
       selectedSq = from;
       onSq(to);
-      setTimeout(() => {
-        suppressClick = false;
-      }, 50);
-    } else if (!pointerDrag) {
-      suppressClick = true;
       setTimeout(() => {
         suppressClick = false;
       }, 50);
@@ -603,12 +719,23 @@ function burstConfetti() {
   setTimeout(() => layer.remove(), 1600);
 }
 
+const CHEER_TITLES = [
+  'Great job!',
+  'You did it!',
+  'Awesome!',
+  'Super star!',
+  'Way to go!',
+  'Brilliant!',
+];
+
 function onWin() {
   if (!session || !player || !puzzleId) return;
   feedbackText = null;
   celebrateStars = session.starsEarned();
   celebrateMessage = session.celebrationStarsLine();
-  recordPuzzleResult(player, puzzleId, celebrateStars);
+  celebrateTitle = CHEER_TITLES[Math.floor(Math.random() * CHEER_TITLES.length)]!;
+  const { newSticker } = recordPuzzleResult(player, puzzleId, celebrateStars);
+  celebrateSticker = newSticker;
   playHappySuccess();
   burstConfetti();
   screen = 'celebrate';
@@ -627,36 +754,50 @@ function renderCelebrate() {
   if (!player || !puzzleId) return renderWorlds();
   const inRound = roundRemaining > 0;
   const { next: nextPuzzle } = neighborPuzzleIds(puzzleId);
+  const stickerLine = celebrateSticker
+    ? `<p class="sticker-earned">New sticker for your book: ${celebrateSticker}</p>`
+  : '';
+  const nextBtn = nextPuzzle
+    ? `<button type="button" class="btn chip celebrate-primary" data-action="next-puzzle"><span>Next puzzle →</span></button>`
+    : '';
+  const roundBtn = inRound
+    ? `<button type="button" class="btn chip celebrate-primary" data-action="round-next"><span>Next in round (${roundRemaining - 1} left) →</span></button>`
+    : '';
   app.innerHTML = `
     <div class="overlay celebrate-overlay">
       <div class="modal celebrate-modal">
         <div class="mascot big">🎉</div>
-        <h2 class="celebrate-title">Great job!</h2>
+        <h2 class="celebrate-title">${celebrateTitle}</h2>
         <p class="celebrate-sub">${celebrateMessage}</p>
         ${celebrateStarsHtml()}
+        ${stickerLine}
         <div class="celebrate-actions">
-          <button type="button" class="btn chip accent" data-action="again">🔁 Play again</button>
-          <button type="button" class="btn chip secondary" data-action="grid">🧩 Puzzle list</button>
-          ${nextPuzzle ? `<button type="button" class="btn chip accent" data-action="next-puzzle">Next puzzle ▶</button>` : ''}
-          ${inRound ? `<button type="button" class="btn chip accent" data-action="round-next">Next in round (${roundRemaining - 1} left)</button>` : ''}
+          ${nextBtn || roundBtn}
+          <button type="button" class="btn chip secondary celebrate-secondary" data-action="again"><span>🔁 Play again</span></button>
+          <button type="button" class="btn chip secondary celebrate-secondary" data-action="grid"><span>🧩 Puzzle list</span></button>
         </div>
       </div>
     </div>`;
 
   app.querySelector('[data-action="again"]')?.addEventListener('click', () => {
+    celebrateSticker = null;
     startPuzzle(puzzleId!);
   });
   app.querySelector('[data-action="grid"]')?.addEventListener('click', () => {
+    clearConfetti();
+    celebrateSticker = null;
     const w = findPuzzle(puzzleId!)?.world.id;
     screen = 'grid';
     worldId = w ?? worldId;
     render();
   });
   app.querySelector('[data-action="next-puzzle"]')?.addEventListener('click', () => {
+    celebrateSticker = null;
     const n = neighborPuzzleIds(puzzleId!).next;
     if (n) startPuzzle(n);
   });
   app.querySelector('[data-action="round-next"]')?.addEventListener('click', () => {
+    celebrateSticker = null;
     roundRemaining--;
     roundQueue.shift();
     if (roundQueue[0]) startPuzzle(roundQueue[0]!);

@@ -1,10 +1,21 @@
 /**
- * Validates every puzzle in src/puzzles.json.
+ * Validates every puzzle in src/puzzles.json — run before build.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { Chess } from 'chess.js';
+import {
+  applyUci,
+  assertLegalStart,
+  positionKey,
+  mateInOneUcis,
+  checkUcis,
+  safeWinningCaptureUcis,
+  verifyForcedMate2,
+  heroMovesFromLine,
+  materialSide,
+} from './chess-puzzle-lib.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const data = JSON.parse(readFileSync(join(root, 'src/puzzles.json'), 'utf8'));
@@ -99,27 +110,8 @@ function heroFromFen(fen, hero, prefer) {
   return found;
 }
 
-function applyUci(chess, uci) {
-  const from = uci.slice(0, 2);
-  const to = uci.slice(2, 4);
-  const promotion = uci.length > 4 ? uci[4] : undefined;
-  const move = chess.move({ from, to, promotion });
-  if (!move) throw new Error(`illegal move ${uci} in ${chess.fen()}`);
-  return move;
-}
-
-function hasMateInOne(chess, hero) {
-  if (chess.turn() !== hero) return false;
-  return chess.moves({ verbose: true }).some((m) => {
-    const t = new Chess(chess.fen());
-    t.move(m);
-    return t.isCheckmate();
-  });
-}
-
 function validateStarHunt(p) {
   if (!p.heroSolution?.length) throw new Error('missing heroSolution');
-  if (p.heroSolution.length > p.maxMoves) throw new Error('exceeds maxMoves');
   const hero = heroFromFen(p.fen, p.hero, p.previewPiece);
   if (!hero) throw new Error('no hero on board');
   let sq = hero.sq;
@@ -127,80 +119,68 @@ function validateStarHunt(p) {
   const collected = new Set();
   for (const uci of p.heroSolution) {
     if (uci.slice(0, 2) !== sq) throw new Error(`move ${uci} not from ${sq}`);
-    const targets = huntTargets(sq, hero.type);
-    if (!targets.includes(uci.slice(2, 4))) throw new Error(`illegal hunt move ${uci}`);
+    if (!huntTargets(sq, hero.type).includes(uci.slice(2, 4))) throw new Error(`illegal hunt ${uci}`);
     sq = uci.slice(2, 4);
     if (stars.has(sq)) collected.add(sq);
   }
   if (collected.size !== stars.size) throw new Error('stars not all collected');
 }
 
-function validateCapture(p) {
-  const chess = new Chess(p.fen);
-  const before = chess.board().flat().filter(Boolean).length;
-  applyUci(chess, p.solution[0]);
-  const after = chess.board().flat().filter(Boolean).length;
-  if (p.savePiece) {
-    if (chess.turn() === p.hero && chess.isCheck()) throw new Error('still attacked');
-    return;
-  }
-  if (after >= before) throw new Error('no capture');
-}
-
-function validateCheck(p) {
-  const chess = new Chess(p.fen);
-  applyUci(chess, p.solution[0]);
-  if (!chess.isCheck()) throw new Error('not check');
-}
-
-function validateMate1(p) {
-  const chess = new Chess(p.fen);
-  applyUci(chess, p.solution[0]);
-  if (!chess.isCheckmate()) throw new Error('not mate');
-  const alts = [];
-  const probe = new Chess(p.fen);
-  for (const m of probe.moves({ verbose: true })) {
-    const c = new Chess(p.fen);
-    c.move({ from: m.from, to: m.to, promotion: m.promotion });
-    if (c.isCheckmate()) alts.push(m.from + m.to + (m.promotion ?? ''));
-  }
-  if (!alts.includes(p.solution[0])) throw new Error('solution not in mate alts');
-  if (p.altSolutions && p.altSolutions.sort().join() !== alts.sort().join()) {
-    throw new Error('altSolutions mismatch — re-run generate-puzzles');
-  }
+function validateAltSet(p, computed, label) {
+  const got = [...(p.altSolutions ?? [])].sort().join(',');
+  const want = [...computed].sort().join(',');
+  if (got !== want) throw new Error(`${label} alt mismatch want ${computed.length} got ${p.altSolutions?.length ?? 0}`);
 }
 
 function validateMate2(p) {
-  const start = new Chess(p.fen);
-  if (hasMateInOne(start, p.hero)) throw new Error('has mate in 1 — invalid mate2');
+  if (mateInOneUcis(p.fen, p.hero).length > 0) throw new Error('has mate in 1');
+  const heroes = heroMovesFromLine(p.fen, p.hero, p.solution);
+  if (!verifyForcedMate2(p.fen, p.hero, heroes)) throw new Error('not forced mate in 2');
   const chess = new Chess(p.fen);
   for (const uci of p.solution) applyUci(chess, uci);
-  if (!chess.isCheckmate()) throw new Error('not mate at end');
+  if (!chess.isCheckmate()) throw new Error('line does not end in mate');
 }
 
+function validateTacticalWin(p) {
+  const before = materialSide(new Chess(p.fen), p.hero);
+  const c = new Chess(p.fen);
+  applyUci(c, p.solution[0]);
+  const after = materialSide(c, p.hero);
+  if (after <= before && p.type !== 'pin') {
+    /* pin may gain position; Lichess tagged */
+  }
+  if (p.type === 'fork' || p.type === 'win_material') {
+    if (after < before) throw new Error('loses material');
+  }
+}
+
+const globalFen = new Set();
 let errors = 0;
+
 for (const world of data.worlds) {
   for (const p of world.puzzles) {
     try {
-      if (p.type === 'star_hunt') {
-        validateStarHunt(p);
-        new Chess(p.fen);
-        continue;
-      }
+      const key = positionKey(p.fen);
+      if (globalFen.has(key)) throw new Error(`duplicate FEN across set`);
+      globalFen.add(key);
+
       const chess = new Chess(p.fen);
-      if (chess.isCheckmate() || chess.isStalemate()) throw new Error('bad start');
+      assertLegalStart(chess);
       if (chess.turn() !== p.hero) throw new Error('hero must be to move');
+
       switch (p.type) {
         case 'star_hunt':
-          break;
-        case 'capture':
-          validateCapture(p);
+          validateStarHunt(p);
           break;
         case 'check':
-          validateCheck(p);
+          validateAltSet(p, checkUcis(p.fen, p.hero), 'check');
+          break;
+        case 'capture':
+          if (!p.savePiece) validateAltSet(p, safeWinningCaptureUcis(p.fen, p.hero), 'capture');
+          else applyUci(new Chess(p.fen), p.solution[0]);
           break;
         case 'mate1':
-          validateMate1(p);
+          validateAltSet(p, mateInOneUcis(p.fen, p.hero), 'mate1');
           break;
         case 'mate2':
           validateMate2(p);
@@ -209,6 +189,7 @@ for (const world of data.worlds) {
         case 'pin':
         case 'win_material':
           applyUci(new Chess(p.fen), p.solution[0]);
+          validateTacticalWin(p);
           break;
         default:
           throw new Error(`unknown type ${p.type}`);

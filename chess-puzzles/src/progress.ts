@@ -5,8 +5,10 @@ const KEY = 'chess-puzzle-quest-v1';
 
 type Store = Partial<Record<PlayerId, PlayerProgress>>;
 
+const STICKER_POOL = ['🦄', '🚀', '🌈', '🐸', '🦊', '🍕', '🎸', '⚽', '🐳', '🦖', '🍦', '🎈'];
+
 function emptyPlayer(): PlayerProgress {
-  return { puzzles: {}, totalTrackStars: 0, trophies: ['⭐'] };
+  return { puzzles: {}, totalTrackStars: 0, trophies: ['⭐'], stickers: [], puzzlesSolvedCount: 0 };
 }
 
 function loadStore(): Store {
@@ -49,17 +51,30 @@ export function recordPuzzleResult(
   player: PlayerId,
   puzzleId: string,
   stars: number,
-): PuzzleRecord {
+): { record: PuzzleRecord; newSticker: string | null } {
   const store = loadStore();
   const p = store[player] ?? emptyPlayer();
+  if (!p.stickers) p.stickers = [];
+  if (p.puzzlesSolvedCount == null) p.puzzlesSolvedCount = Object.values(p.puzzles).filter((r) => r.solved).length;
   const prev = p.puzzles[puzzleId] ?? { bestStars: 0, solved: false };
   const bestStars = Math.max(prev.bestStars, stars);
   const rec: PuzzleRecord = { bestStars, solved: true };
   p.puzzles[puzzleId] = rec;
+  let newSticker: string | null = null;
+  if (!prev.solved) {
+    p.puzzlesSolvedCount++;
+    if (p.puzzlesSolvedCount % 3 === 0) {
+      const pick = STICKER_POOL[(p.puzzlesSolvedCount / 3 - 1) % STICKER_POOL.length]!;
+      if (!p.stickers.includes(pick)) {
+        p.stickers.push(pick);
+        newSticker = pick;
+      }
+    }
+  }
   recomputeTrack(p);
   store[player] = p;
   saveStore(store);
-  return rec;
+  return { record: rec, newSticker };
 }
 
 export function starsForPuzzle(player: PlayerId, puzzleId: string): number {

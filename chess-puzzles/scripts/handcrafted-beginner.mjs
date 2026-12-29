@@ -1,0 +1,148 @@
+/** Hand-crafted beginner worlds — each puzzle has a unique position. */
+
+export const starWorlds = [
+  {
+    id: 'rook-stars',
+    title: 'Rook Stars',
+    emoji: '🏰',
+    blurb: 'Rooks go straight like a tower!',
+    puzzles: [
+      { id: 'rook-1', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/4R2K w - - 0 1', hero: 'w', instruction: 'Move the rook to every star!', stars: ['e4', 'e7', 'h7'], maxMoves: 3, solution: ['e1e4', 'e4e7', 'e7h7'], previewPiece: 'r' },
+      { id: 'rook-2', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/R6K w - - 0 1', hero: 'w', instruction: 'Catch all the stars!', stars: ['a4', 'd4', 'd8'], maxMoves: 3, solution: ['a1a4', 'a4d4', 'd4d8'], previewPiece: 'r' },
+      { id: 'rook-3', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/5R1K w - - 0 1', hero: 'w', instruction: 'Slide to each star!', stars: ['f4', 'c4', 'c8'], maxMoves: 3, solution: ['f1f4', 'f4c4', 'c4c8'], previewPiece: 'r' },
+      { id: 'rook-4', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/3R3K w - - 0 1', hero: 'w', instruction: 'Three moves — get them all!', stars: ['d4', 'd7', 'a7'], maxMoves: 3, solution: ['d1d4', 'd4d7', 'd7a7'], previewPiece: 'r' },
+      { id: 'rook-5', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/1R6K w - - 0 1', hero: 'w', instruction: 'b-file rocket!', stars: ['b4', 'b7', 'h7'], maxMoves: 3, solution: ['b1b4', 'b4b7', 'b7h7'], previewPiece: 'r' },
+      { id: 'rook-6', type: 'star_hunt', fen: 'k7/8/8/8/8/8/1R6/6K1 w - - 0 1', hero: 'w', instruction: 'Zip along the stars!', stars: ['b6', 'h6', 'h1'], maxMoves: 3, solution: ['b2b6', 'b6h6', 'h6h1'], previewPiece: 'r' },
+    ],
+  },
+  {
+    id: 'bishop-stars',
+    title: 'Bishop Stars',
+    emoji: '⛪',
+    blurb: 'Bishops zoom diagonally!',
+    puzzles: [
+      { id: 'bish-1', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/6KB w - - 0 1', hero: 'w', instruction: 'Move the bishop to every star!', stars: ['g2', 'c6', 'a4'], maxMoves: 3, solution: ['h1g2', 'g2c6', 'c6a4'], previewPiece: 'b' },
+      { id: 'bish-2', type: 'star_hunt', fen: 'k7/8/8/8/8/8/3B4/7K w - - 0 1', hero: 'w', instruction: 'Diagonal hops to the stars!', stars: ['a5', 'd8', 'h4'], maxMoves: 3, solution: ['d2a5', 'a5d8', 'd8h4'], previewPiece: 'b' },
+      { id: 'bish-3', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/2B4K w - - 0 1', hero: 'w', instruction: 'Collect each star!', stars: ['b2', 'f6', 'g7'], maxMoves: 3, solution: ['c1b2', 'b2f6', 'f6g7'], previewPiece: 'b' },
+      { id: 'bish-4', type: 'star_hunt', fen: 'k7/8/8/8/8/8/5B2/7K w - - 0 1', hero: 'w', instruction: 'Light-square adventure!', stars: ['g3', 'h4', 'g5'], maxMoves: 3, solution: ['f2g3', 'g3h4', 'h4g5'], previewPiece: 'b' },
+      { id: 'bish-5', type: 'star_hunt', fen: 'k7/8/8/8/8/3B4/8/7K w - - 0 1', hero: 'w', instruction: 'Climb the long diagonal!', stars: ['f5', 'g6', 'h7'], maxMoves: 3, solution: ['d3f5', 'f5g6', 'g6h7'], previewPiece: 'b' },
+      { id: 'bish-6', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/6B1K w - - 0 1', hero: 'w', instruction: 'Dark bishop voyage!', stars: ['f2', 'c5', 'e7'], maxMoves: 3, solution: ['g1f2', 'f2c5', 'c5e7'], previewPiece: 'b' },
+    ],
+  },
+  {
+    id: 'queen-stars',
+    title: 'Queen Stars',
+    emoji: '👑',
+    blurb: 'The queen goes anywhere!',
+    puzzles: [
+      { id: 'queen-1', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/4Q2K w - - 0 1', hero: 'w', instruction: 'Queen power! Every star!', stars: ['e5', 'e8', 'b5'], maxMoves: 3, solution: ['e1e5', 'e5e8', 'e8b5'], previewPiece: 'q' },
+      { id: 'queen-2', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/2Q4K w - - 0 1', hero: 'w', instruction: 'Straight and diagonal!', stars: ['c4', 'f4', 'f7'], maxMoves: 3, solution: ['c1c4', 'c4f4', 'f4f7'], previewPiece: 'q' },
+      { id: 'queen-3', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/3Q3K w - - 0 1', hero: 'w', instruction: 'Visit each star!', stars: ['d5', 'd8', 'h4'], maxMoves: 3, solution: ['d1d5', 'd5d8', 'd8h4'], previewPiece: 'q' },
+      { id: 'queen-4', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/1Q5K w - - 0 1', hero: 'w', instruction: 'Sweep the board!', stars: ['b4', 'g4', 'g8'], maxMoves: 3, solution: ['b1b4', 'b4g4', 'g4g8'], previewPiece: 'q' },
+      { id: 'queen-5', type: 'star_hunt', fen: 'k7/8/8/8/8/8/5Q2/7K w - - 0 1', hero: 'w', instruction: 'Queen on the f-file!', stars: ['f4', 'a4', 'a8'], maxMoves: 3, solution: ['f2f4', 'f4a4', 'a4a8'], previewPiece: 'q' },
+      { id: 'queen-6', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/6Q1K w - - 0 1', hero: 'w', instruction: 'Zoom to every star!', stars: ['g5', 'd5', 'd8'], maxMoves: 3, solution: ['g1g5', 'g5d5', 'd5d8'], previewPiece: 'q' },
+    ],
+  },
+  {
+    id: 'king-stars',
+    title: 'King Stars',
+    emoji: '🤴',
+    blurb: 'One step at a time.',
+    puzzles: [
+      { id: 'king-1', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/K7 w - - 0 1', hero: 'w', instruction: 'Walk to each star!', stars: ['b2', 'c3', 'd4'], maxMoves: 3, solution: ['a1b2', 'b2c3', 'c3d4'], previewPiece: 'k' },
+      { id: 'king-2', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/2K5 w - - 0 1', hero: 'w', instruction: 'Tiny king steps!', stars: ['b2', 'c3', 'd4'], maxMoves: 3, solution: ['c1b2', 'b2c3', 'c3d4'], previewPiece: 'k' },
+      { id: 'king-3', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/4K3 w - - 0 1', hero: 'w', instruction: 'Guide your king!', stars: ['e2', 'e3', 'e4'], maxMoves: 3, solution: ['e1e2', 'e2e3', 'e3e4'], previewPiece: 'k' },
+      { id: 'king-4', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/6K1 w - - 0 1', hero: 'w', instruction: 'Step to the stars!', stars: ['g2', 'g3', 'h4'], maxMoves: 3, solution: ['g1g2', 'g2g3', 'g3h4'], previewPiece: 'k' },
+      { id: 'king-5', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/5K2 w - - 0 1', hero: 'w', instruction: 'King on f1!', stars: ['f2', 'g3', 'h4'], maxMoves: 3, solution: ['f1f2', 'f2g3', 'g3h4'], previewPiece: 'k' },
+      { id: 'king-6', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/1K6 w - - 0 1', hero: 'w', instruction: 'Corner king steps!', stars: ['b2', 'c2', 'c3'], maxMoves: 3, solution: ['b1b2', 'b2c2', 'c2c3'], previewPiece: 'k' },
+    ],
+  },
+  {
+    id: 'knight-stars',
+    title: 'Knight Stars',
+    emoji: '🐴',
+    blurb: 'Knights jump in an L!',
+    puzzles: [
+      { id: 'knight-1', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/N6K w - - 0 1', hero: 'w', instruction: 'Hop to every star!', stars: ['c2', 'e3', 'f5'], maxMoves: 3, solution: ['a1c2', 'c2e3', 'e3f5'], previewPiece: 'n' },
+      { id: 'knight-2', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/6NK w - - 0 1', hero: 'w', instruction: 'L-shaped jumps!', stars: ['f3', 'h4', 'g6'], maxMoves: 3, solution: ['g1f3', 'f3h4', 'h4g6'], previewPiece: 'n' },
+      { id: 'knight-3', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/1N5K w - - 0 1', hero: 'w', instruction: 'Jump for stars!', stars: ['c3', 'b5', 'd6'], maxMoves: 3, solution: ['b1c3', 'c3b5', 'b5d6'], previewPiece: 'n' },
+      { id: 'knight-4', type: 'star_hunt', fen: 'k7/8/8/8/8/8/8/3N3K w - - 0 1', hero: 'w', instruction: 'Knight adventure!', stars: ['e3', 'f5', 'h6'], maxMoves: 3, solution: ['d1e3', 'e3f5', 'f5h6'], previewPiece: 'n' },
+      { id: 'knight-5', type: 'star_hunt', fen: 'k7/8/8/8/8/8/5N2/7K w - - 0 1', hero: 'w', instruction: 'Leap along the trail!', stars: ['d3', 'e5', 'g6'], maxMoves: 3, solution: ['f2d3', 'd3e5', 'e5g6'], previewPiece: 'n' },
+      { id: 'knight-6', type: 'star_hunt', fen: 'k7/8/8/8/8/8/2N5/7K w - - 0 1', hero: 'w', instruction: 'Six hops to glory!', stars: ['e3', 'f5', 'h6'], maxMoves: 3, solution: ['c2e3', 'e3f5', 'f5h6'], previewPiece: 'n' },
+    ],
+  },
+  {
+    id: 'pawn-stars',
+    title: 'Pawn Stars',
+    emoji: '⚔️',
+    blurb: 'Pawns march forward!',
+    puzzles: [
+      { id: 'pawn-1', type: 'star_hunt', fen: 'k7/8/8/8/8/8/4P3/7K w - - 0 1', hero: 'w', instruction: 'March up the board!', stars: ['e3', 'e4', 'e5'], maxMoves: 3, solution: ['e2e3', 'e3e4', 'e4e5'], previewPiece: 'p' },
+      { id: 'pawn-2', type: 'star_hunt', fen: 'k7/8/8/8/8/8/3P4/7K w - - 0 1', hero: 'w', instruction: 'Forward to each star!', stars: ['d3', 'd4', 'd5'], maxMoves: 3, solution: ['d2d3', 'd3d4', 'd4d5'], previewPiece: 'p' },
+      { id: 'pawn-3', type: 'star_hunt', fen: 'k7/8/8/8/8/8/2P5/7K w - - 0 1', hero: 'w', instruction: 'Pawn on the c-file!', stars: ['c3', 'c4', 'c5'], maxMoves: 3, solution: ['c2c3', 'c3c4', 'c4c5'], previewPiece: 'p' },
+      { id: 'pawn-4', type: 'star_hunt', fen: 'k7/8/8/8/8/8/7P/6K1 w - - 0 1', hero: 'w', instruction: 'h-pawn march!', stars: ['h3', 'h4', 'h5'], maxMoves: 3, solution: ['h2h3', 'h3h4', 'h4h5'], previewPiece: 'p' },
+      { id: 'pawn-5', type: 'star_hunt', fen: 'k7/8/8/8/8/8/5P2/6K1 w - - 0 1', hero: 'w', instruction: 'f-pawn steps!', stars: ['f3', 'f4', 'f5'], maxMoves: 3, solution: ['f2f3', 'f3f4', 'f4f5'], previewPiece: 'p' },
+      { id: 'pawn-6', type: 'star_hunt', fen: 'k7/8/8/8/8/8/6P1/6K1 w - - 0 1', hero: 'w', instruction: 'g-pawn climb!', stars: ['g3', 'g4', 'g5'], maxMoves: 3, solution: ['g2g3', 'g3g4', 'g4g5'], previewPiece: 'p' },
+    ],
+  },
+];
+
+export const captureWorld = {
+  id: 'capture-easy',
+  title: 'Capture It',
+  emoji: '🎯',
+  blurb: 'Take a piece that is free!',
+  instruction: 'Capture something the other player left behind!',
+  puzzles: [
+    { id: 'cap-1', type: 'capture', fen: '7k/8/8/8/8/8/1p6/2K5 w - - 0 1', hero: 'w', solution: ['c1b2'], previewPiece: 'k' },
+    { id: 'cap-2', type: 'capture', fen: '7k/8/8/8/8/8/r7/R6K w - - 0 1', hero: 'w', solution: ['a1a2'], previewPiece: 'r' },
+    { id: 'cap-3', type: 'capture', fen: '7k/8/8/8/8/3n4/4Q3/7K w - - 0 1', hero: 'w', solution: ['e2d3'], previewPiece: 'q' },
+    { id: 'cap-4', type: 'capture', fen: '7k/8/8/8/8/3n4/4B3/7K w - - 0 1', hero: 'w', solution: ['e2d3'], previewPiece: 'b' },
+    { id: 'cap-5', type: 'capture', fen: '7k/8/8/8/3r4/8/8/3R3K w - - 0 1', hero: 'w', solution: ['d1d4'], previewPiece: 'r' },
+    { id: 'cap-6', type: 'capture', fen: '7k/8/8/8/8/5n2/8/4N2K w - - 0 1', hero: 'w', solution: ['e1f3'], previewPiece: 'n' },
+    { id: 'cap-7', type: 'capture', fen: '7k/8/8/8/4p3/8/8/4Q2K w - - 0 1', hero: 'w', solution: ['e1e4'], previewPiece: 'q' },
+    { id: 'cap-8', type: 'capture', fen: '7k/p7/8/8/8/8/8/R5K1 w - - 0 1', hero: 'w', solution: ['a1a7'], previewPiece: 'r' },
+    { id: 'cap-9', type: 'capture', fen: '7k/8/8/8/8/2n5/8/1N5K w - - 0 1', hero: 'w', solution: ['b1c3'], previewPiece: 'n' },
+    { id: 'cap-10', type: 'capture', fen: '7k/8/8/8/8/4b3/8/5N1K w - - 0 1', hero: 'w', solution: ['f1e3'], previewPiece: 'n' },
+  ],
+};
+
+export const checkWorld = {
+  id: 'check',
+  title: 'Check!',
+  emoji: '❗',
+  blurb: 'Say Check! to the enemy king.',
+  instruction: 'Give check to the other king!',
+  puzzles: [
+    { id: 'chk-1', type: 'check', fen: '7k/R7/8/8/8/8/8/7K w - - 0 1', hero: 'w', solution: ['a7a8'], previewPiece: 'r' },
+    { id: 'chk-2', type: 'check', fen: '6k1/8/8/8/8/8/8/4Q2K w - - 0 1', hero: 'w', solution: ['e1e8'], previewPiece: 'q' },
+    { id: 'chk-3', type: 'check', fen: '6k1/8/8/8/8/8/r7/4R2K w - - 0 1', hero: 'w', solution: ['e1e8'], previewPiece: 'r' },
+    { id: 'chk-4', type: 'check', fen: '7k/8/8/8/8/5Q2/8/6K1 w - - 0 1', hero: 'w', solution: ['f3f8'], previewPiece: 'q' },
+    { id: 'chk-5', type: 'check', fen: '6k1/8/8/8/8/8/8/2K4R w - - 0 1', hero: 'w', solution: ['h1h8'], previewPiece: 'r' },
+    { id: 'chk-6', type: 'check', fen: '6k1/6pp/8/8/8/8/8/4Q2K w - - 0 1', hero: 'w', solution: ['e1e8'], previewPiece: 'q' },
+    { id: 'chk-7', type: 'check', fen: '6k1/8/8/8/8/8/ppp5/4R2K w - - 0 1', hero: 'w', solution: ['e1e8'], previewPiece: 'r' },
+    { id: 'chk-8', type: 'check', fen: '5k2/8/8/8/8/8/8/4R1K1 w - - 0 1', hero: 'w', solution: ['e1e8'], previewPiece: 'r' },
+    { id: 'chk-9', type: 'check', fen: '6k1/8/8/8/8/8/8/5RK1 w - - 0 1', hero: 'w', solution: ['f1f8'], previewPiece: 'r' },
+    { id: 'chk-10', type: 'check', fen: '7k/6pp/8/8/8/8/8/4Q2K w - - 0 1', hero: 'w', solution: ['e1e8'], previewPiece: 'q' },
+  ],
+};
+
+export const saveWorld = {
+  id: 'capture-save',
+  title: 'Save Your Piece',
+  emoji: '🛡️',
+  blurb: 'Your piece is under attack!',
+  instruction: 'Save your piece — move away or capture!',
+  puzzles: [
+    { id: 'save-1', type: 'capture', fen: '7k/8/8/8/8/8/5r2/5R1K w - - 0 1', hero: 'w', instruction: 'Capture the attacker!', solution: ['f1f2'], savePiece: true, previewPiece: 'r' },
+    { id: 'save-2', type: 'capture', fen: '7k/8/8/8/8/4r3/8/4R2K w - - 0 1', hero: 'w', instruction: 'Capture the attacking rook!', solution: ['e1e3'], savePiece: true, previewPiece: 'r' },
+    { id: 'save-3', type: 'capture', fen: '7k/8/8/4q3/8/8/8/4Q2K w - - 0 1', hero: 'w', instruction: 'Move your queen away!', solution: ['e1e3'], savePiece: true, previewPiece: 'q' },
+    { id: 'save-4', type: 'capture', fen: '7k/8/8/8/8/3B4/3q4/7K w - - 0 1', hero: 'w', instruction: 'Jump the bishop out!', solution: ['d3e4'], savePiece: true, previewPiece: 'b' },
+    { id: 'save-5', type: 'capture', fen: '7k/8/8/8/8/8/2n5/3N3K w - - 0 1', hero: 'w', instruction: 'Hop your knight away!', solution: ['d1e3'], savePiece: true, previewPiece: 'n' },
+    { id: 'save-6', type: 'capture', fen: '7k/8/8/8/8/4p3/3P4/7K w - - 0 1', hero: 'w', instruction: 'Capture the pawn!', solution: ['d2e3'], previewPiece: 'p' },
+    { id: 'save-7', type: 'capture', fen: '7k/8/8/4q3/8/8/8/4B2K w - - 0 1', hero: 'w', instruction: 'Move the bishop safe!', solution: ['e1c3'], savePiece: true, previewPiece: 'b' },
+    { id: 'save-8', type: 'capture', fen: '7k/8/8/8/3r4/8/3R4/4K3 w - - 0 1', hero: 'w', instruction: 'Trade rooks!', solution: ['d2d4'], savePiece: true, previewPiece: 'r' },
+    { id: 'save-9', type: 'capture', fen: '7k/8/8/8/8/3q4/8/4Q2K w - - 0 1', hero: 'w', instruction: 'Step your queen aside!', solution: ['e1d1'], savePiece: true, previewPiece: 'q' },
+    { id: 'save-10', type: 'capture', fen: '7k/8/8/8/8/4q3/8/4Q2K w - - 0 1', hero: 'w', instruction: 'Queen jumps to safety!', solution: ['e1e3'], savePiece: true, previewPiece: 'q' },
+  ],
+};

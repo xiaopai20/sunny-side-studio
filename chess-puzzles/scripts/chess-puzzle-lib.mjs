@@ -1,0 +1,217 @@
+/**
+ * Shared puzzle chess helpers for generate + validate.
+ */
+import { Chess } from 'chess.js';
+
+const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+export function applyUci(chess, uci) {
+  const from = uci.slice(0, 2);
+  const to = uci.slice(2, 4);
+  const promotion = uci.length > 4 ? uci[4] : undefined;
+  const move = chess.move({ from, to, promotion });
+  if (!move) throw new Error(`illegal move ${uci} at ${chess.fen()}`);
+  return move;
+}
+
+export function positionKey(fen) {
+  return fen.split(' ').slice(0, 3).join(' ');
+}
+
+export function materialSide(chess, color) {
+  const b = chess.board();
+  let s = 0;
+  for (const row of b) {
+    for (const p of row) {
+      if (p && p.color === color) s += PIECE_VALUES[p.type] ?? 0;
+    }
+  }
+  return s;
+}
+
+/** Opponent of side-to-move must not already be in check (illegal FEN). */
+export function assertLegalStart(chess) {
+  if (chess.isCheckmate() || chess.isStalemate()) {
+    throw new Error('game already over');
+  }
+  const parts = chess.fen().split(' ');
+  const turn = parts[1];
+  parts[1] = turn === 'w' ? 'b' : 'w';
+  const opp = new Chess(parts.join(' '));
+  if (opp.isCheck()) {
+    throw new Error('illegal position: side not to move is in check');
+  }
+}
+
+export function mateInOneUcis(fen, hero) {
+  const chess = new Chess(fen);
+  if (chess.turn() !== hero) return [];
+  const out = [];
+  for (const m of chess.moves({ verbose: true })) {
+    const t = new Chess(fen);
+    t.move({ from: m.from, to: m.to, promotion: m.promotion });
+    if (t.isCheckmate()) out.push(m.from + m.to + (m.promotion ?? ''));
+  }
+  return out;
+}
+
+export function checkUcis(fen, hero) {
+  const chess = new Chess(fen);
+  if (chess.turn() !== hero) return [];
+  const out = [];
+  for (const m of chess.moves({ verbose: true })) {
+    const t = new Chess(fen);
+    const mv = t.move({ from: m.from, to: m.to, promotion: m.promotion });
+    if (mv && t.isCheck()) out.push(mv.from + mv.to + (mv.promotion ?? ''));
+  }
+  return out;
+}
+
+/** Captures that reduce enemy material and don't leave hero mated. */
+export function safeWinningCaptureUcis(fen, hero) {
+  const chess = new Chess(fen);
+  if (chess.turn() !== hero) return [];
+  const enemy = hero === 'w' ? 'b' : 'w';
+  const beforeEnemy = materialSide(chess, enemy);
+  const out = [];
+  for (const m of chess.moves({ verbose: true })) {
+    if (!m.captured) continue;
+    const t = new Chess(fen);
+    const mv = t.move({ from: m.from, to: m.to, promotion: m.promotion });
+    if (!mv) continue;
+    if (materialSide(t, enemy) >= beforeEnemy) continue;
+    if (t.turn() === hero && t.isCheckmate()) continue;
+    out.push(mv.from + mv.to + (mv.promotion ?? ''));
+  }
+  return out;
+}
+
+/** True if hero can force checkmate within `plies` hero moves (full moves = plies/2). */
+export function canForceMateWithin(fen, hero, maxHeroMoves) {
+  const chess = new Chess(fen);
+  if (chess.turn() !== hero) return false;
+
+  function search(c, heroMovesLeft, maximizing) {
+    if (c.isCheckmate()) return !maximizing ? false : true;
+    if (c.isStalemate() || heroMovesLeft === 0) return false;
+    const side = c.turn();
+    const moves = c.moves({ verbose: true });
+    if (maximizing) {
+      for (const m of moves) {
+        const n = new Chess(c.fen());
+        n.move({ from: m.from, to: m.to, promotion: m.promotion });
+        if (n.isCheckmate()) return true;
+        if (search(n, heroMovesLeft - 1, false)) return true;
+      }
+      return false;
+    }
+    let anyEscape = false;
+    for (const m of moves) {
+      const n = new Chess(c.fen());
+      n.move({ from: m.from, to: m.to, promotion: m.promotion });
+      if (search(n, heroMovesLeft, true)) anyEscape = true;
+      else return false;
+    }
+    return anyEscape;
+  }
+
+  return search(chess, maxHeroMoves, true);
+}
+
+/** Mate in 2: no mate in 1; first hero move from line forces mate on every defense. */
+export function verifyForcedMate2(fen, hero, solutionUcis) {
+  if (mateInOneUcis(fen, hero).length > 0) return false;
+  if (!solutionUcis.length) return false;
+  const first = solutionUcis[0];
+  const c1 = new Chess(fen);
+  applyUci(c1, first);
+  if (c1.turn() === hero) return false;
+  for (const m of c1.moves({ verbose: true })) {
+    const c2 = new Chess(c1.fen());
+    c2.move({ from: m.from, to: m.to, promotion: m.promotion });
+    if (mateInOneUcis(c2.fen(), hero).length === 0) return false;
+  }
+  return true;
+}
+
+export function heroMovesFromLine(fen, hero, moves) {
+  const chess = new Chess(fen);
+  const heroOnly = [];
+  for (const uci of moves) {
+    const side = chess.turn();
+    if (side === hero) heroOnly.push(uci);
+    applyUci(chess, uci);
+  }
+  return heroOnly;
+}
+
+/** Lichess: FEN before opponent setup; Moves[0] is setup. Returns play position. */
+export function lichessRowToPlay(row) {
+  const moves = row.moves.trim().split(/\s+/).filter(Boolean);
+  if (moves.length < 2) return null;
+  const chess = new Chess(row.fen);
+  try {
+    applyUci(chess, moves[0]);
+  } catch {
+    return null;
+  }
+  const hero = chess.turn();
+  const playFen = chess.fen();
+  const playMoves = moves.slice(1);
+  return {
+    lichessId: row.id,
+    rating: row.rating,
+    themes: row.themes,
+    hero,
+    fen: playFen,
+    solution: playMoves,
+    setupUci: moves[0],
+    startFen: row.fen,
+  };
+}
+
+export function parseCsvLine(line) {
+  const parts = [];
+  let cur = '';
+  let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      inQ = !inQ;
+      continue;
+    }
+    if (ch === ',' && !inQ) {
+      parts.push(cur);
+      cur = '';
+      continue;
+    }
+    cur += ch;
+  }
+  parts.push(cur);
+  if (parts.length < 8) return null;
+  return {
+    id: parts[0],
+    fen: parts[1],
+    moves: parts[2],
+    rating: parseInt(parts[3], 10),
+    themes: parts[7] ?? '',
+  };
+}
+
+export function themesMatch(themesStr, required) {
+  const set = new Set(themesStr.split(/\s+/));
+  return required.every((t) => set.has(t));
+}
+
+export function themesHasAny(themesStr, anyOf) {
+  const set = new Set(themesStr.split(/\s+/));
+  return anyOf.some((t) => set.has(t));
+}
+
+export function inferPreviewPiece(fen, hero, solutionUci) {
+  const from = solutionUci.slice(0, 2);
+  const chess = new Chess(fen);
+  const p = chess.get(from);
+  if (p && p.color === hero) return p.type;
+  return 'q';
+}

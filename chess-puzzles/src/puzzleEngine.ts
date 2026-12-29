@@ -147,34 +147,16 @@ export class PuzzleSession {
   }
 
   starsEarned(): number {
-    if (this.puzzle.type === 'star_hunt') {
-      const best = this.puzzle.maxMoves ?? this.puzzle.heroSolution?.length ?? 3;
-      let s = 3;
-      if (this.heroMoveIndex > best) s = Math.max(1, 3 - (this.heroMoveIndex - best));
-      if (this.hintsUsed > 0) s = Math.max(1, s - 1);
-      if (this.hintsUsed > 1) s = Math.max(1, s - 1);
-      return s;
-    }
-    let s = 3;
-    if (this.tries > 0) s--;
-    if (this.hintsUsed > 0) s--;
-    if (this.hintsUsed > 1) s--;
-    return Math.max(1, s);
+    if (this.hintLevel >= 2) return 1;
+    if (this.hintsUsed > 0) return 2;
+    return 3;
   }
 
   celebrationStarsLine(): string {
     const n = this.starsEarned();
-    if (this.puzzle.type === 'star_hunt') {
-      const best = this.puzzle.maxMoves ?? 3;
-      if (n === 3 && this.hintsUsed === 0 && this.heroMoveIndex <= best) {
-        return '3 stars — perfect path, no hints!';
-      }
-      if (this.hintsUsed > 0) return `${n} stars — solved with a hint, still great!`;
-      if (this.heroMoveIndex > best) return `${n} stars — you got every star!`;
-      return `${n} stars — awesome!`;
-    }
-    if (n === 3 && this.hintsUsed === 0 && this.tries === 0) return '3 stars — no hints, first try!';
-    if (this.hintsUsed > 0) return `${n} stars — solved with a hint, still great!`;
-    return `${n} stars — nice work!`;
+    const word = n === 1 ? 'star' : 'stars';
+    if (n === 3) return `3 stars — you did it all by yourself!`;
+    if (n === 2) return `2 ${word} — a tiny hint and you figured it out!`;
+    return `1 ${word} — you still solved it, high five!`;
   }
 }

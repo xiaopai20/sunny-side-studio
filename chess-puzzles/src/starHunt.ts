@@ -68,13 +68,13 @@ export function buildStarHuntFen(sq: string, type: HuntPiece, hero: 'w' | 'b'): 
   if (type === 'k') {
     place(hero === 'w' ? 'a8' : 'h1', hero === 'w' ? 'k' : 'K');
   } else {
-    for (const corner of ['a8', 'h8']) {
+    for (const corner of ['h8', 'a8']) {
       if (corner !== sq) {
         place(corner, 'k');
         break;
       }
     }
-    for (const corner of ['a1', 'h1']) {
+    for (const corner of ['h1', 'a1']) {
       if (corner !== sq) {
         place(corner, 'K');
         break;

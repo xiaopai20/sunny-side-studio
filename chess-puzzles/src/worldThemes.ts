@@ -9,6 +9,7 @@ export const WORLD_THEME: Record<string, { bg: string; border: string; accent: s
   'capture-save': { bg: 'linear-gradient(135deg,#d4efdf,#a9dfbf)', border: '#52be80', accent: '#1e8449' },
   check: { bg: 'linear-gradient(135deg,#fadbd8,#f1948a)', border: '#e74c3c', accent: '#c0392b' },
   'mate1-easy': { bg: 'linear-gradient(135deg,#d6eaff,#85c1ff)', border: '#3498db', accent: '#5b8def' },
+  'mate1-more': { bg: 'linear-gradient(135deg,#f5e6ff,#d7b8ff)', border: '#9b59b6', accent: '#8e44ad' },
   'mate1-queen': { bg: 'linear-gradient(135deg,#f5e6ff,#d7b8ff)', border: '#9b59b6', accent: '#8e44ad' },
   'mate1-tricky': { bg: 'linear-gradient(135deg,#ffe6f0,#ffb8d9)', border: '#e84393', accent: '#fd79a8' },
   mate2: { bg: 'linear-gradient(135deg,#e8f8f5,#76d7c4)', border: '#1abc9c', accent: '#16a085' },

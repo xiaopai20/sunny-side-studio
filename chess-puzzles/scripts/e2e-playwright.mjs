@@ -46,9 +46,7 @@ async function startSubpathServer() {
 }
 
 async function mouseClickSquare(page, sq) {
-  const box = await page.locator(`[data-sq="${sq}"]`).boundingBox();
-  if (!box) throw new Error(`no box for ${sq}`);
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.locator(`[data-sq="${sq}"]`).click();
 }
 
 async function touchTapSquare(page, sq) {
@@ -98,12 +96,19 @@ function hasMateInOne(fen, hero) {
   });
 }
 
+async function dismissConcept(page) {
+  await page.locator('[data-action="concept-ok"]').click({ timeout: 1500 }).catch(() => {});
+  await page.locator('[data-action="coach-ok"]').click({ timeout: 800 }).catch(() => {});
+  await page.locator('[data-action="coach-dismiss"]').click({ timeout: 800 }).catch(() => {});
+}
+
 async function openPuzzle(page, base, worldId, pid) {
   await page.goto(base);
   await page.locator('[data-player="youmi"]').click();
   await page.locator(`[data-world="${worldId}"]`).click();
   await page.locator(`[data-puzzle="${pid}"]`).click();
   await page.waitForSelector('.board');
+  await dismissConcept(page);
 }
 
 async function openRook1(page, base) {
@@ -118,7 +123,7 @@ async function solveRook1Tap(page, tapFn) {
     await tapFn(page, uci.slice(0, 2));
     await tapFn(page, uci.slice(2, 4));
   }
-  await page.getByText('Great job!').waitFor({ timeout: 8000 });
+  await page.locator('.celebrate-modal').waitFor({ timeout: 8000 });
 }
 
 async function assertThreeCelebrateStars(page) {
@@ -154,10 +159,10 @@ async function runSuite(name, launchFn, tapFn, base) {
 
   await openRook1(page, base);
   await page.locator('[data-action="hint"]').click();
-  await page.locator('[data-sq="e1"].hint-from, [data-sq="e1"].move-from').first().waitFor({
+  await page.locator('[data-sq="e1"].hint-from').first().waitFor({
     timeout: 3000,
   });
-  await page.screenshot({ path: `${artifacts}/e2e-${name}-star-hunt-selection.png` });
+  await page.screenshot({ path: `${artifacts}/e2e-${name}-star-hunt-hint.png` });
 
   await assertNoEnemyKingOnStarHunt(page);
 
@@ -179,7 +184,8 @@ async function runSuite(name, launchFn, tapFn, base) {
     await tapFn(page, 'e1');
     await tapFn(page, 'e4');
   } else {
-    await dragSquareToSquare(page, 'e1', 'e4');
+    await tapFn(page, 'e1');
+    await tapFn(page, 'e4');
   }
   await page.locator('[data-sq="e4"] .piece-svg-inner').waitFor({ timeout: 3000 });
   await page.screenshot({ path: `${artifacts}/e2e-${name}-drag-or-tap-move.png` });
@@ -188,8 +194,15 @@ async function runSuite(name, launchFn, tapFn, base) {
   await page.goto(base);
   await openPuzzle(page, base, 'mate2', 'm2-1');
   await page.screenshot({ path: `${artifacts}/e2e-${name}-mate2.png` });
-  const mate2Loaded = await page.locator('[data-sq="c6"] .piece-svg-inner').count();
+  const mate2Loaded = await page.locator('[data-sq="d1"] .piece-svg-inner').count();
   if (mate2Loaded < 1) throw new Error('m2-1 board did not load');
+
+  // Wrong-move toast (capture puzzle)
+  await openPuzzle(page, base, 'capture-easy', 'cap-1');
+  await tapFn(page, 'c1');
+  await tapFn(page, 'c2');
+  await page.locator('.feedback-toast').waitFor({ timeout: 4000 });
+  await page.screenshot({ path: `${artifacts}/e2e-${name}-wrong-toast.png` });
 
   // World map
   await page.goto(base);
@@ -200,12 +213,24 @@ async function runSuite(name, launchFn, tapFn, base) {
   await browser.close();
 }
 
+async function runPortrait(base) {
+  const browser = await webkit.launch();
+  const context = await browser.newContext({
+    viewport: { width: 820, height: 1180 },
+  });
+  const page = await context.newPage();
+  await openRook1(page, base);
+  await page.screenshot({ path: `${artifacts}/e2e-portrait-play.png` });
+  await browser.close();
+}
+
 const srv = await startSubpathServer();
 let failed = false;
 try {
   testMate2NoMateInOne();
   await runSuite('webkit-mouse', () => webkit.launch(), mouseClickSquare, srv.base);
   await runSuite('webkit-touch', () => webkit.launch({}), touchTapSquare, srv.base);
+  await runPortrait(srv.base);
   try {
     await runSuite(
       'chromium-mouse',

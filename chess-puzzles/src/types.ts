@@ -43,8 +43,17 @@ export type PuzzleRecord = {
   solved: boolean;
 };
 
+export type WorldGroup = {
+  id: string;
+  title: string;
+  subtitle: string;
+  worldIds: string[];
+};
+
 export type PlayerProgress = {
   puzzles: Record<string, PuzzleRecord>;
   totalTrackStars: number;
   trophies: string[];
+  stickers: string[];
+  puzzlesSolvedCount: number;
 };

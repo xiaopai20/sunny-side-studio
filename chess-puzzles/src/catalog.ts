@@ -4,6 +4,8 @@ import type { PlayerId, Puzzle, World } from './types';
 
 export const catalog = data;
 export const worlds: World[] = data.worlds as World[];
+export const worldGroups = catalog.meta.worldGroups;
+export const suggestedWorldId = catalog.meta.suggestedWorld;
 
 export function allPuzzles(): { world: World; puzzle: Puzzle; index: number }[] {
   const list: { world: World; puzzle: Puzzle; index: number }[] = [];

@@ -25,8 +25,36 @@ export function illegalMoveMessage(puzzle: Puzzle, huntType?: HuntPiece): string
   return RULE[(p.charAt(0) as HuntPiece) in RULE ? (p.charAt(0) as HuntPiece) : 'q'];
 }
 
-export function notBestMessage(): string {
+export function notBestMessage(puzzle: Puzzle, from?: string, to?: string): string {
+  if (puzzle.type === 'capture' && !puzzle.savePiece) {
+    const mentionsPawn =
+      /pawn/i.test(puzzle.instruction) ||
+      (puzzle.previewPiece?.startsWith('p') && /capture|take/i.test(puzzle.instruction));
+    if (mentionsPawn) {
+      const color = puzzle.hero === 'w' ? 'black' : 'white';
+      return `Look! The ${color} pawn has no friends. Take it!`;
+    }
+    return 'That move is safe, but there is a capture that wins more!';
+  }
+  if (puzzle.type === 'check') {
+    return 'You gave check — nice! There is an even stronger check here.';
+  }
+  if (puzzle.type === 'mate1') {
+    return 'Close! Look for a move that checkmates the king.';
+  }
+  if (from && to && puzzle.solution[0]?.startsWith(from)) {
+    return 'Good try! Can you find an even better square?';
+  }
   return 'Good try! Can you find an even better move?';
+}
+
+export function hintTextMessage(puzzle: Puzzle, level: 1 | 2): string {
+  const p = pieceName(puzzle);
+  if (level === 1) return `Use your ${p}!`;
+  if (puzzle.type === 'capture' && !puzzle.savePiece) return 'Take the piece!';
+  if (puzzle.type === 'check') return 'Give check to the king!';
+  if (puzzle.type === 'mate1') return 'Find checkmate in one move!';
+  return 'Try this square!';
 }
 
 export function pieceName(puzzle: Puzzle): string {

@@ -51,11 +51,16 @@ export function playHintPing() {
   beep(880, 0.08, 'sine', 0.06);
 }
 
-export function speakInstruction(text: string) {
+export function speakText(text: string, force = false) {
   if (typeof speechSynthesis === 'undefined') return;
+  if (muted && !force) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.rate = 0.92;
   u.pitch = 1.05;
   speechSynthesis.speak(u);
+}
+
+export function speakInstruction(text: string) {
+  speakText(text);
 }
