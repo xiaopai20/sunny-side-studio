@@ -1,13 +1,15 @@
 /**
  * E2E on built dist under a GitHub-Pages-style subpath.
- * Real mouse coordinates + WebKit touch taps.
+ * Covers star hunts, drag, mate-in-2, and world map.
  */
 import http from 'node:http';
 import { chromium, webkit } from 'playwright';
+import { Chess } from 'chess.js';
 import {
   startDistServer,
   heroMovesForPuzzle,
   flatPuzzles,
+  puzzles,
 } from './e2e-lib.mjs';
 
 const basePath = '/sunny-side-studio/chess-puzzles';
@@ -53,6 +55,20 @@ async function touchTapSquare(page, sq) {
   await page.locator(`[data-sq="${sq}"]`).tap();
 }
 
+async function dragSquareToSquare(page, from, to) {
+  const fromBox = await page.locator(`[data-sq="${from}"]`).boundingBox();
+  const toBox = await page.locator(`[data-sq="${to}"]`).boundingBox();
+  if (!fromBox || !toBox) throw new Error(`drag boxes missing ${from} ${to}`);
+  const fx = fromBox.x + fromBox.width / 2;
+  const fy = fromBox.y + fromBox.height / 2;
+  const tx = toBox.x + toBox.width / 2;
+  const ty = toBox.y + toBox.height / 2;
+  await page.mouse.move(fx, fy);
+  await page.mouse.down();
+  await page.mouse.move(tx, ty, { steps: 12 });
+  await page.mouse.up();
+}
+
 async function assertDomMatchesChess(page) {
   const e1Rook = await page.locator('[data-sq="e1"] .piece-svg-inner').count();
   const e8Rook = await page.locator('[data-sq="e8"] .piece-svg-inner').count();
@@ -64,17 +80,40 @@ async function assertDomMatchesChess(page) {
   if (e1y <= e8y) throw new Error('e1 must be below e8 on screen');
 }
 
-async function openRook1(page, base) {
+function findPuzzle(id) {
+  for (const w of puzzles.worlds) {
+    const p = w.puzzles.find((x) => x.id === id);
+    if (p) return { world: w, puzzle: p };
+  }
+  throw new Error(`puzzle ${id} not found`);
+}
+
+function hasMateInOne(fen, hero) {
+  const chess = new Chess(fen);
+  if (chess.turn() !== hero) return false;
+  return chess.moves({ verbose: true }).some((m) => {
+    const t = new Chess(fen);
+    t.move(m);
+    return t.isCheckmate();
+  });
+}
+
+async function openPuzzle(page, base, worldId, pid) {
   await page.goto(base);
   await page.locator('[data-player="youmi"]').click();
-  await page.locator('[data-world="rook-stars"]').click();
-  await page.locator('[data-puzzle="rook-1"]').click();
+  await page.locator(`[data-world="${worldId}"]`).click();
+  await page.locator(`[data-puzzle="${pid}"]`).click();
+  await page.waitForSelector('.board');
+}
+
+async function openRook1(page, base) {
+  await openPuzzle(page, base, 'rook-stars', 'rook-1');
   await page.waitForSelector('[data-sq="e1"]');
   await assertDomMatchesChess(page);
 }
 
-async function solveRook1(page, tapFn) {
-  const puzzle = flatPuzzles()[0].puzzle;
+async function solveRook1Tap(page, tapFn) {
+  const { puzzle } = findPuzzle('rook-1');
   for (const uci of heroMovesForPuzzle(puzzle)) {
     await tapFn(page, uci.slice(0, 2));
     await tapFn(page, uci.slice(2, 4));
@@ -82,33 +121,102 @@ async function solveRook1(page, tapFn) {
   await page.getByText('Great job!').waitFor({ timeout: 8000 });
 }
 
-async function runBrowser(name, launchFn, tapFn, base) {
+async function assertThreeCelebrateStars(page) {
+  const filled = await page.locator('.celebrate-star.filled').count();
+  if (filled !== 3) throw new Error(`expected 3 celebration stars, got ${filled}`);
+}
+
+async function assertNoEnemyKingOnStarHunt(page) {
+  const pieces = await page.locator('.board .piece-svg-inner').count();
+  if (pieces !== 1) {
+    throw new Error(`star hunt should show exactly one piece, saw ${pieces}`);
+  }
+}
+
+function testMate2NoMateInOne() {
+  for (const id of ['m2-1', 'm2-2']) {
+    const { puzzle } = findPuzzle(id);
+    if (hasMateInOne(puzzle.fen, puzzle.hero)) {
+      throw new Error(`${id} still has mate in 1`);
+    }
+  }
+}
+
+async function runSuite(name, launchFn, tapFn, base) {
   const browser = await launchFn();
+  const touch = name.includes('touch');
   const context = await browser.newContext(
-    name === 'webkit-touch'
+    touch
       ? { hasTouch: true, viewport: { width: 1180, height: 820 } }
       : { viewport: { width: 1280, height: 800 } },
   );
   const page = await context.newPage();
+
   await openRook1(page, base);
   await page.locator('[data-action="hint"]').click();
-  await page.locator('[data-sq="e1"].hint-from').waitFor({ timeout: 3000 });
-  await solveRook1(page, tapFn);
-  await page.screenshot({ path: `${artifacts}/e2e-${name}-rook1-win.png` });
+  await page.locator('[data-sq="e1"].hint-from, [data-sq="e1"].move-from').first().waitFor({
+    timeout: 3000,
+  });
+  await page.screenshot({ path: `${artifacts}/e2e-${name}-star-hunt-selection.png` });
+
+  await assertNoEnemyKingOnStarHunt(page);
+
+  // Full rook-1 path e1→e4→e7→h7 with 3 stars (no hints)
+  await page.goto(base);
+  await page.locator('[data-player="youmi"]').click();
+  await page.locator('[data-world="rook-stars"]').click();
+  await page.locator('[data-puzzle="rook-1"]').click();
+  await page.waitForSelector('[data-sq="e1"]');
+  await solveRook1Tap(page, tapFn);
+  await assertThreeCelebrateStars(page);
+  await page.screenshot({ path: `${artifacts}/e2e-${name}-celebration.png` });
+
+  // Drag e1→e4 on fresh rook-1
+  await page.locator('.celebrate-actions [data-action="grid"]').click();
+  await page.locator('[data-puzzle="rook-1"]').click();
+  await page.waitForSelector('[data-sq="e1"]');
+  if (touch) {
+    await tapFn(page, 'e1');
+    await tapFn(page, 'e4');
+  } else {
+    await dragSquareToSquare(page, 'e1', 'e4');
+  }
+  await page.locator('[data-sq="e4"] .piece-svg-inner').waitFor({ timeout: 3000 });
+  await page.screenshot({ path: `${artifacts}/e2e-${name}-drag-or-tap-move.png` });
+
+  // Mate in 2 board
+  await page.goto(base);
+  await openPuzzle(page, base, 'mate2', 'm2-1');
+  await page.screenshot({ path: `${artifacts}/e2e-${name}-mate2.png` });
+  const mate2Loaded = await page.locator('[data-sq="c6"] .piece-svg-inner').count();
+  if (mate2Loaded < 1) throw new Error('m2-1 board did not load');
+
+  // World map
+  await page.goto(base);
+  await page.locator('[data-player="youmi"]').click();
+  await page.waitForSelector('[data-world]');
+  await page.screenshot({ path: `${artifacts}/e2e-${name}-world-map.png` });
+
   await browser.close();
 }
 
 const srv = await startSubpathServer();
 let failed = false;
 try {
-  await runBrowser('webkit-mouse', () => webkit.launch(), mouseClickSquare, srv.base);
-  await runBrowser('webkit-touch', () => webkit.launch({}), touchTapSquare, srv.base);
+  testMate2NoMateInOne();
+  await runSuite('webkit-mouse', () => webkit.launch(), mouseClickSquare, srv.base);
+  await runSuite('webkit-touch', () => webkit.launch({}), touchTapSquare, srv.base);
   try {
-    await runBrowser('chromium-mouse', () => chromium.launch({ headless: true }), mouseClickSquare, srv.base);
+    await runSuite(
+      'chromium-mouse',
+      () => chromium.launch({ headless: true }),
+      mouseClickSquare,
+      srv.base,
+    );
   } catch (e) {
     console.warn('Chromium e2e skipped:', e.message);
   }
-  console.log('E2E input tests passed.');
+  console.log('E2E tests passed.');
 } catch (e) {
   console.error('E2E failed:', e);
   failed = true;

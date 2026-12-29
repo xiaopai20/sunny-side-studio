@@ -3,9 +3,12 @@ import {
   allPuzzles,
   findPuzzle,
   neighborPuzzleIds,
+  neighborsInWorld,
   nextUpLabel,
+  worldStarTotal,
   worlds,
 } from './catalog';
+import { illegalMoveMessage, notBestMessage } from './feedback';
 import type { PlayerId } from './types';
 import {
   getProgress,
@@ -37,10 +40,21 @@ let puzzleId: string | null = null;
 let session: PuzzleSession | null = null;
 let selectedSq: string | null = null;
 let celebrateStars = 0;
+let celebrateMessage = '';
 let roundQueue: string[] = [];
 let roundRemaining = 0;
-let showTryAgain = false;
-let tryAgainTimer: ReturnType<typeof setTimeout> | null = null;
+let feedbackText: string | null = null;
+let feedbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+function showFeedback(message: string) {
+  feedbackText = message;
+  if (feedbackTimer) clearTimeout(feedbackTimer);
+  if (screen === 'play') render();
+  feedbackTimer = setTimeout(() => {
+    feedbackText = null;
+    if (screen === 'play') render();
+  }, 2500);
+}
 
 function render() {
   unlockAudioFromTap();
@@ -127,9 +141,12 @@ function renderWorlds() {
           .map((w) => {
             const theme = themeForWorld(w.id);
             const suggest = next?.puzzleId && findPuzzle(next.puzzleId)?.world.id === w.id;
+            const wStars = player ? worldStarTotal(player, w) : 0;
+            const maxW = w.puzzles.length * 3;
             return `<button type="button" class="world-card${suggest ? ' next-suggest' : ''}" data-world="${w.id}" style="background:${theme.bg};border-color:${theme.border}">
               <span class="world-emoji">${w.emoji}</span>
-              <div><strong>${w.title}</strong><br><span class="world-blurb">${w.blurb}</span></div>
+              <div><strong>${w.title}</strong><br><span class="world-blurb">${w.blurb}</span>
+              <span class="world-stars">⭐ ${wStars}/${maxW}</span></div>
               <span class="world-arrow" style="color:${theme.accent}">→</span>
             </button>`;
           })
@@ -194,7 +211,7 @@ function renderGrid() {
             const stars = starsForPuzzle(player!, puzzle.id);
             const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
             return `<button type="button" class="puzzle-tile${puzzle.id === next?.puzzleId ? ' next-suggest' : ''}" data-puzzle="${puzzle.id}">
-              ${miniBoardFromPuzzle(puzzle.fen, puzzle.stars, puzzle.hero)}
+              ${miniBoardFromPuzzle(puzzle.fen, puzzle.stars, puzzle.hero, puzzle.previewPiece)}
               <strong>#${i + 1}</strong>
               <div class="stars-row">${starStr}</div>
             </button>`;
@@ -225,8 +242,8 @@ function renderGrid() {
 function startPuzzle(id: string) {
   const found = findPuzzle(id);
   if (!found) return;
-  showTryAgain = false;
-  if (tryAgainTimer) clearTimeout(tryAgainTimer);
+  feedbackText = null;
+  if (feedbackTimer) clearTimeout(feedbackTimer);
   session = new PuzzleSession(found.puzzle);
   selectedSq = null;
   worldId = found.world.id;
@@ -262,6 +279,14 @@ function boardHtml(): string {
     hintTo: hints.to,
     bounceSq: session.wrongBounceSq,
     boardAttr: 'data-board',
+    starHuntHero:
+      session.puzzle.type === 'star_hunt' && session.starHunt
+        ? {
+            sq: session.starHunt.sq,
+            type: session.starHunt.type,
+            color: session.puzzle.hero,
+          }
+        : undefined,
   });
 }
 
@@ -289,16 +314,21 @@ function moveCounterHtml(): string {
 function renderPlay() {
   if (!player || !session || !puzzleId) return renderWorlds();
   const found = findPuzzle(puzzleId)!;
-  const { prev, next } = neighborPuzzleIds(puzzleId);
-  const tryAgainLine = showTryAgain
-    ? `<p class="try-again" role="status">Hmm, try again if it wiggles — you got this!</p>`
+  const { prev, next, nextWorld } = neighborsInWorld(puzzleId);
+  const feedbackLine = feedbackText
+    ? `<p class="feedback-toast" role="status">${feedbackText}</p>`
     : '';
   app.innerHTML = `
     <section class="screen play-screen" data-puzzle-id="${puzzleId}">
+      <div class="puzzle-context">
+        <strong>${found.world.emoji} ${found.world.title} #${found.index + 1}</strong>
+        <span>Earn up to ⭐⭐⭐</span>
+      </div>
       <div class="top-bar">
         <button type="button" class="btn chip secondary" data-action="grid">🧩 Puzzles</button>
         <button type="button" class="btn chip secondary" data-action="prev" ${prev ? '' : 'disabled'}>◀ Prev</button>
-        <button type="button" class="btn chip secondary" data-action="next" ${next ? '' : 'disabled'}>Next ▶</button>
+        ${next ? `<button type="button" class="btn chip secondary" data-action="next">Next ▶</button>` : ''}
+        ${!next && nextWorld ? `<button type="button" class="btn chip secondary" data-action="next-world">Next world → ${nextWorld.title}</button>` : ''}
         <button type="button" class="btn chip accent" data-action="hint">💡 Hint</button>
         ${readAloudBtn()}
         ${soundBtn()}
@@ -313,7 +343,7 @@ function renderPlay() {
         <div class="coach-hand" aria-hidden="true" hidden>👆</div>
         ${boardHtml()}
       </div>
-      ${tryAgainLine}
+      ${feedbackLine}
     </section>`;
 
   bindCommon();
@@ -336,6 +366,12 @@ function renderPlay() {
   app.querySelector('[data-action="next"]')?.addEventListener('click', () => {
     if (next) startPuzzle(next);
   });
+  app.querySelector('[data-action="next-world"]')?.addEventListener('click', () => {
+    if (nextWorld?.puzzles[0]) {
+      worldId = nextWorld.id;
+      startPuzzle(nextWorld.puzzles[0]!.id);
+    }
+  });
   app.querySelector('[data-action="hint"]')?.addEventListener('click', () => {
     session!.bumpHint();
     playHintPing();
@@ -344,15 +380,6 @@ function renderPlay() {
   app.querySelector('[data-action="speak"]')?.addEventListener('click', () => {
     speakInstruction(found.puzzle.instruction);
   });
-}
-
-function flashTryAgain() {
-  showTryAgain = true;
-  if (tryAgainTimer) clearTimeout(tryAgainTimer);
-  tryAgainTimer = setTimeout(() => {
-    showTryAgain = false;
-    if (screen === 'play') render();
-  }, 2800);
 }
 
 function positionCoachHand(): void {
@@ -372,12 +399,39 @@ function bindBoard() {
   const board = app.querySelector('[data-board]');
   if (!board || !session) return;
 
+  let dragFromSq: string | null = null;
+  let dragGhost: HTMLElement | null = null;
+  let pointerDrag = false;
+  let suppressClick = false;
+  let dragInput: 'pointer' | 'mouse' | null = null;
+
+  const heroSqNow = () =>
+    session?.puzzle.type === 'star_hunt'
+      ? session.heroSquare()
+      : null;
+
+  const isHeroSq = (sq: string) => {
+    if (!session) return false;
+    const hs = heroSqNow();
+    if (hs) return sq === hs;
+    const piece = session.chess.get(sq as import('chess.js').Square);
+    return Boolean(piece && piece.color === session.puzzle.hero);
+  };
+
+  const bounce = (sq: string) => {
+    session!.wrongBounceSq = sq;
+    render();
+    setTimeout(() => {
+      if (session) session.wrongBounceSq = null;
+      render();
+    }, 450);
+  };
+
   const onSq = (sq: string) => {
     dismissTapCoach();
     if (!session) return;
     if (!selectedSq) {
-      const piece = session.chess.get(sq as import('chess.js').Square);
-      if (piece && piece.color === session.puzzle.hero) {
+      if (isHeroSq(sq)) {
         selectedSq = sq;
         render();
       }
@@ -388,48 +442,145 @@ function bindBoard() {
       render();
       return;
     }
-    const movingPiece = session.chess.get(sq as import('chess.js').Square);
-    if (movingPiece?.color === session.puzzle.hero) {
+    if (isHeroSq(sq)) {
       selectedSq = sq;
       render();
       return;
     }
-    const legal = session.legalTargets(selectedSq);
+    const from = selectedSq;
+    const legal = session.legalTargets(from);
+    const huntType = session.starHunt?.type;
     if (!legal.includes(sq)) {
-      session.wrongBounceSq = sq;
       playGentleWrong();
-      session.tries++;
-      flashTryAgain();
+      showFeedback(
+        illegalMoveMessage(session.puzzle, huntType),
+      );
+      if (session.puzzle.type !== 'star_hunt') session.tries++;
+      bounce(sq);
       selectedSq = null;
-      render();
-      setTimeout(() => {
-        if (session) session.wrongBounceSq = null;
-        render();
-      }, 450);
       return;
     }
-    const from = selectedSq;
     const result = session.tryHeroMove(from, sq);
     selectedSq = null;
     if (result === 'wrong') {
-      session.wrongBounceSq = sq;
       playGentleWrong();
-      session.tries++;
-      flashTryAgain();
-      render();
-      setTimeout(() => {
-        if (session) session.wrongBounceSq = null;
-        render();
-      }, 450);
+      showFeedback(notBestMessage());
+      if (session.puzzle.type !== 'star_hunt') session.tries++;
+      bounce(sq);
       return;
     }
-    showTryAgain = false;
+    feedbackText = null;
     if (result === 'continue') render();
     if (result === 'win') onWin();
   };
 
-  // Single input path: one delegated click per tap (pointerup + click double-fired before).
+  const beginDrag = (sq: string) => {
+    dragFromSq = sq;
+    pointerDrag = false;
+    selectedSq = sq;
+    render();
+  };
+
+  const moveDrag = (clientX: number, clientY: number) => {
+    if (!dragFromSq) return;
+    if (!pointerDrag) {
+      pointerDrag = true;
+      dragGhost = document.createElement('div');
+      dragGhost.className = 'drag-ghost';
+      const src = board.querySelector(`[data-sq="${dragFromSq}"] .piece-svg`);
+      if (src) dragGhost.innerHTML = src.innerHTML;
+      board.closest('.board-wrap')?.appendChild(dragGhost);
+    }
+    if (dragGhost) {
+      const wrap = board.closest('.board-wrap')!.getBoundingClientRect();
+      dragGhost.style.left = `${clientX - wrap.left - 24}px`;
+      dragGhost.style.top = `${clientY - wrap.top - 24}px`;
+    }
+  };
+
+  const finishDrag = (clientX: number, clientY: number) => {
+    if (!dragFromSq) return;
+    const under = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
+    const t = under?.closest('[data-sq]') as HTMLElement | null;
+    const to = t?.dataset.sq;
+    dragGhost?.remove();
+    dragGhost = null;
+    const from = dragFromSq;
+    dragFromSq = null;
+    dragInput = null;
+    if (pointerDrag && to) {
+      suppressClick = true;
+      selectedSq = from;
+      onSq(to);
+      setTimeout(() => {
+        suppressClick = false;
+      }, 50);
+    } else if (!pointerDrag) {
+      suppressClick = true;
+      setTimeout(() => {
+        suppressClick = false;
+      }, 50);
+    }
+    pointerDrag = false;
+  };
+
+  board.addEventListener('pointerdown', (e) => {
+    if (dragInput === 'mouse') return;
+    const pe = e as PointerEvent;
+    if (pe.pointerType === 'mouse') return;
+    const t = (pe.target as HTMLElement).closest('[data-sq]') as HTMLElement | null;
+    const sq = t?.dataset.sq;
+    if (!sq || !session || !isHeroSq(sq)) return;
+    dragInput = 'pointer';
+    beginDrag(sq);
+    try {
+      (pe.currentTarget as Element).setPointerCapture(pe.pointerId);
+    } catch {
+      /* ok */
+    }
+  });
+
+  board.addEventListener('pointermove', (e) => {
+    if (dragInput !== 'pointer' || !dragFromSq) return;
+    const pe = e as PointerEvent;
+    moveDrag(pe.clientX, pe.clientY);
+  });
+
+  board.addEventListener('pointerup', (e) => {
+    if (dragInput !== 'pointer') return;
+    const pe = e as PointerEvent;
+    finishDrag(pe.clientX, pe.clientY);
+  });
+  board.addEventListener('pointercancel', (e) => {
+    if (dragInput !== 'pointer') return;
+    const pe = e as PointerEvent;
+    finishDrag(pe.clientX, pe.clientY);
+  });
+
+  board.addEventListener('mousedown', (e) => {
+    const me = e as MouseEvent;
+    if (dragInput === 'pointer') return;
+    if (me.button !== 0) return;
+    const t = (me.target as HTMLElement).closest('[data-sq]') as HTMLElement | null;
+    const sq = t?.dataset.sq;
+    if (!sq || !session || !isHeroSq(sq)) return;
+    dragInput = 'mouse';
+    beginDrag(sq);
+    const onMouseMove = (ev: MouseEvent) => moveDrag(ev.clientX, ev.clientY);
+    const onMouseUp = (ev: MouseEvent) => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+      if (dragInput === 'mouse') finishDrag(ev.clientX, ev.clientY);
+    };
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp, { once: true });
+  });
+
   board.addEventListener('click', (e) => {
+    if (suppressClick) {
+      e.preventDefault();
+      return;
+    }
     const t = (e.target as HTMLElement).closest('[data-sq]') as HTMLElement | null;
     if (!t?.dataset.sq) return;
     onSq(t.dataset.sq);
@@ -454,8 +605,9 @@ function burstConfetti() {
 
 function onWin() {
   if (!session || !player || !puzzleId) return;
-  showTryAgain = false;
+  feedbackText = null;
   celebrateStars = session.starsEarned();
+  celebrateMessage = session.celebrationStarsLine();
   recordPuzzleResult(player, puzzleId, celebrateStars);
   playHappySuccess();
   burstConfetti();
@@ -480,7 +632,7 @@ function renderCelebrate() {
       <div class="modal celebrate-modal">
         <div class="mascot big">🎉</div>
         <h2 class="celebrate-title">Great job!</h2>
-        <p class="celebrate-sub">You earned your stars!</p>
+        <p class="celebrate-sub">${celebrateMessage}</p>
         ${celebrateStarsHtml()}
         <div class="celebrate-actions">
           <button type="button" class="btn chip accent" data-action="again">🔁 Play again</button>

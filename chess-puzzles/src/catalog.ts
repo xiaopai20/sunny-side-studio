@@ -1,4 +1,5 @@
 import data from './puzzles.json';
+import { getProgress } from './progress';
 import type { PlayerId, Puzzle, World } from './types';
 
 export const catalog = data;
@@ -67,4 +68,24 @@ export function neighborPuzzleIds(id: string): { prev: string | null; next: stri
     prev: i > 0 ? flat[i - 1]!.puzzle.id : null,
     next: i >= 0 && i < flat.length - 1 ? flat[i + 1]!.puzzle.id : null,
   };
+}
+
+export function neighborsInWorld(id: string): {
+  prev: string | null;
+  next: string | null;
+  nextWorld: World | null;
+} {
+  const found = findPuzzle(id);
+  if (!found) return { prev: null, next: null, nextWorld: null };
+  const { world, index } = found;
+  const prev = index > 0 ? world.puzzles[index - 1]!.id : null;
+  const next = index < world.puzzles.length - 1 ? world.puzzles[index + 1]!.id : null;
+  const wi = worlds.indexOf(world);
+  const nextWorld = !next && wi >= 0 && wi < worlds.length - 1 ? worlds[wi + 1]! : null;
+  return { prev, next, nextWorld };
+}
+
+export function worldStarTotal(player: PlayerId, world: World): number {
+  const prog = getProgress(player);
+  return world.puzzles.reduce((s, p) => s + (prog.puzzles[p.id]?.bestStars ?? 0), 0);
 }

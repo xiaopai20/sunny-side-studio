@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import { pieceSvgHtml } from './pieceArt';
+import { heroFromFen } from './starHunt';
 
 const FILES = 'abcdefgh';
 
@@ -22,6 +23,8 @@ export type BoardRenderOpts = {
   heroColor?: 'w' | 'b';
   mini?: boolean;
   boardAttr?: string;
+  /** Star hunt: draw only the moving piece (phantom kings hidden). */
+  starHuntHero?: { sq: string; type: string; color: 'w' | 'b' };
 };
 
 export function renderBoardHtml(opts: BoardRenderOpts): string {
@@ -44,8 +47,15 @@ export function renderBoardHtml(opts: BoardRenderOpts): string {
     for (let f = 0; f < 8; f++) {
       const sq = squareName(f, boardRow);
       const rankNum = 8 - boardRow;
-      const piece = board[boardRow]![f];
+      let piece = board[boardRow]![f];
+      if (opts.starHuntHero) {
+        piece =
+          sq === opts.starHuntHero.sq
+            ? ({ type: opts.starHuntHero.type, color: opts.starHuntHero.color } as typeof piece)
+            : null;
+      }
       const light = (f + rankNum) % 2 === 0;
+      const moveHint = !mini && legal.has(sq) ? 'move-hint' : '';
       const classes = [
         sqClass,
         light ? 'light' : 'dark',
@@ -54,14 +64,14 @@ export function renderBoardHtml(opts: BoardRenderOpts): string {
         opts.hintFrom === sq ? 'hint-from' : '',
         opts.hintTo === sq ? 'hint-to' : '',
         opts.selectedSq === sq ? 'selected' : '',
+        moveHint,
       ]
         .filter(Boolean)
         .join(' ');
-      const dot = !mini && legal.has(sq) ? '<span class="dot"></span>' : '';
       const starIcon = mini && stars.has(sq) && !collected.has(sq) ? '<span class="mini-star">⭐</span>' : '';
       const pHtml = piece ? pieceSvgHtml(piece, mini ? 'piece-svg mini' : 'piece-svg') : '';
       const ds = mini ? '' : ` data-sq="${sq}" role="button" tabindex="0"`;
-      html += `<div class="${classes}"${ds}>${dot}${starIcon}${pHtml}</div>`;
+      html += `<div class="${classes}"${ds}>${starIcon}${pHtml}</div>`;
     }
   }
   html += '</div>';
@@ -72,11 +82,14 @@ export function miniBoardFromPuzzle(
   fen: string,
   stars: string[] | undefined,
   hero: 'w' | 'b' = 'w',
+  previewPiece?: string,
 ): string {
+  const h = heroFromFen(fen, hero, previewPiece);
   return renderBoardHtml({
     fen,
     stars: new Set(stars ?? []),
     mini: true,
     heroColor: hero,
+    starHuntHero: h ? { sq: h.sq, type: h.type, color: hero } : undefined,
   });
 }

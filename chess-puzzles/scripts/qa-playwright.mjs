@@ -88,6 +88,7 @@ async function fullFlow(page, tag) {
   if (miniCells < 64) throw new Error(`Mini board cells: ${miniCells}, expected 64`);
 
   await page.locator('[data-puzzle="rook-1"]').click();
+  await page.locator('[data-action="coach-dismiss"]').click({ timeout: 2000 }).catch(() => {});
   await page.screenshot({ path: `${artifacts}/chess-star-hunt-${tag}.png` });
 
   const tryAgain = page.locator('.try-again');
@@ -116,7 +117,7 @@ async function fullFlow(page, tag) {
   await page.locator('[data-world="mate1-easy"]').click();
   await page.locator('[data-puzzle="m1-1"]').click();
   await assertSquareBoard(page);
-  await page.getByRole('button', { name: 'Hint' }).click();
+  await page.locator('[data-action="hint"]').click();
   await tapSquare(page, 'a1');
   await tapSquare(page, 'a8');
   await page.getByText('Great job!');

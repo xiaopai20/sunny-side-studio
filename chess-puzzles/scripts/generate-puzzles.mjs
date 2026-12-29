@@ -106,36 +106,87 @@ function applyUci(chess, uci) {
   if (!move) throw new Error(`illegal ${uci}`);
 }
 
-/** Black king shuffles so hero can move again in star hunts. */
-function blackKingShuffle(chess) {
-  const moves = chess.moves({ verbose: true }).filter((m) => m.piece === 'k');
-  if (!moves.length) return null;
-  moves.sort((a, b) => a.to.charCodeAt(0) - b.to.charCodeAt(0));
-  return moves[0].from + moves[0].to;
-}
+const FILES = 'abcdefgh';
 
-function expandStarHunt(p) {
-  const heroMoves = [...p.solution];
-  p.heroSolution = heroMoves;
-  const chess = new Chess(p.fen);
-  const full = [];
-  for (const uci of heroMoves) {
-    if (chess.turn() !== p.hero) throw new Error(`${p.id}: expected hero turn`);
-    applyUci(chess, uci);
-    full.push(uci);
-    if (chess.turn() !== p.hero) {
-      const bk = blackKingShuffle(chess);
-      if (!bk) throw new Error(`${p.id}: black king stuck`);
-      applyUci(chess, bk);
-      full.push(bk);
+function extractHero(fen, hero, prefer) {
+  const rows = fen.split(' ')[0].split('/');
+  const map = { r: 'r', n: 'n', b: 'b', q: 'q', k: 'k', p: 'p', R: 'r', N: 'n', B: 'b', Q: 'q', K: 'k', P: 'p' };
+  let found = null;
+  for (let row = 0; row < 8; row++) {
+    let f = 0;
+    for (const ch of rows[row]) {
+      if (ch >= '1' && ch <= '8') {
+        f += parseInt(ch, 10);
+        continue;
+      }
+      const t = map[ch];
+      const isHero = ch === ch.toUpperCase() ? hero === 'w' : hero === 'b';
+      if (t && isHero && (!prefer || t === prefer.charAt(0).toLowerCase())) {
+        const rankNum = 8 - row;
+        found = { sq: `${FILES[f]}${rankNum}`, type: t };
+      }
+      f++;
     }
   }
-  p.solution = full;
+  if (!found) throw new Error('hero not found in fen');
+  return found;
+}
+
+/** Valid chess.js FEN: hero + phantom kings (not shown in UI). */
+function buildStarHuntFen(sq, type, hero) {
+  const board = Array.from({ length: 8 }, () => Array(8).fill(''));
+  const place = (s, ch) => {
+    const f = FILES.indexOf(s[0]);
+    const rankNum = parseInt(s[1], 10);
+    board[8 - rankNum][f] = ch;
+  };
+  const heroCh = hero === 'w' ? type.toUpperCase() : type;
+  place(sq, heroCh);
+  if (type === 'k') {
+    place(hero === 'w' ? 'a8' : 'h1', hero === 'w' ? 'k' : 'K');
+  } else {
+    for (const corner of ['a8', 'h8']) {
+      if (corner !== sq) {
+        place(corner, 'k');
+        break;
+      }
+    }
+    for (const corner of ['a1', 'h1']) {
+      if (corner !== sq) {
+        place(corner, 'K');
+        break;
+      }
+    }
+  }
+  const ranks = board.map((rank) => {
+    let s = '';
+    let empty = 0;
+    for (const cell of rank) {
+      if (!cell) empty++;
+      else {
+        if (empty) {
+          s += empty;
+          empty = 0;
+        }
+        s += cell;
+      }
+    }
+    if (empty) s += empty;
+    return s || '8';
+  });
+  return `${ranks.join('/')} ${hero} - - 0 1`;
+}
+
+function finalizeStarHunt(p) {
+  p.heroSolution = [...p.solution];
+  const hero = extractHero(p.fen, p.hero, p.previewPiece);
+  p.fen = buildStarHuntFen(hero.sq, hero.type, p.hero);
+  p.solution = [...p.heroSolution];
 }
 
 for (const world of worlds) {
   for (const p of world.puzzles) {
-    if (p.type === 'star_hunt') expandStarHunt(p);
+    if (p.type === 'star_hunt') finalizeStarHunt(p);
     if (p.type === 'mate1') {
       const chess = new Chess(p.fen);
       const alts = [];
