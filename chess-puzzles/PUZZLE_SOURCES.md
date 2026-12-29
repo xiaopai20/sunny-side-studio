@@ -19,9 +19,16 @@ build applies that move so the player faces the position to solve.
 Star hunts, beginner captures, checks, and “save your piece” puzzles are
 authored for this app (distinct positions, kid-friendly copy).
 
-## Regenerating
+## Regenerating (maintainers only)
+
+Production builds use the committed `src/puzzles.json` only. `npm run build` runs
+`validate-puzzles` via `prebuild`; it does **not** regenerate data.
+
+To refresh the catalog locally (requires `zstd` and the Lichess dump):
 
 ```bash
 npm run generate-puzzles   # needs LICHESS_PUZZLE_DB or /tmp/lichess_db_puzzle.csv.zst
-npm run validate-puzzles
+npm run validate-puzzles   # also runs automatically on build after you commit puzzles.json
 ```
+
+Commit the updated `src/puzzles.json` after a successful generate + validate.
