@@ -83,6 +83,23 @@ if (failed === 0) {
     console.error(`save-6 must be only d2c3, got ${only.join(',')}`);
     failed++;
   }
+
+  const save8 = data.worlds
+    .flatMap((w) => w.puzzles)
+    .find((p) => p.id === 'save-8');
+  const want8 = ['c2b3', 'c2d3', 'c2e4', 'c2f5', 'c2g6'].sort();
+  const got8 = [...(save8?.altSolutions ?? [])].sort();
+  if (want8.join(',') !== got8.join(',')) {
+    console.error(`save-8 alts must be ${want8.join(',')} got ${got8.join(',')}`);
+    failed++;
+  }
+  const safe8 = safeSaveMoveUcis(save8.fen, save8.hero);
+  for (const bad of ['c2b1', 'c2d1']) {
+    if (safe8.includes(bad) || save8.altSolutions.includes(bad)) {
+      console.error(`save-8 must reject ${bad}`);
+      failed++;
+    }
+  }
 }
 
 if (failed > 0) {

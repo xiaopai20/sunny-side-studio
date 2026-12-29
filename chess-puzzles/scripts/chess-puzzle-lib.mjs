@@ -230,6 +230,43 @@ function enemyCanGainMaterial(chess, hero, startEnemyMat, plies) {
   return search(chess, plies);
 }
 
+function heroSquaresAttackedByEnemy(chess, hero) {
+  const enemy = hero === 'w' ? 'b' : 'w';
+  const attacked = new Set();
+  const b = chess.board();
+  for (let r = 0; r < 8; r++) {
+    for (let f = 0; f < 8; f++) {
+      const p = b[r][f];
+      if (!p || p.color !== hero || p.type === 'k') continue;
+      const sq = `${'abcdefgh'[f]}${8 - r}`;
+      if (attackersOnSquare(chess, sq, enemy).length > 0) attacked.add(sq);
+    }
+  }
+  return attacked;
+}
+
+/** Include quiet enemy moves that newly put a hero piece under attack or hanging. */
+export function enemyReplyMustBeAnswered(c1, em, hero, promoPlies) {
+  if (em.captured || em.san.includes('+') || em.san.includes('#')) return true;
+  if (promoPlies > 0 && em.piece === 'p') return true;
+  const c2 = new Chess(c1.fen());
+  c2.move({ from: em.from, to: em.to, promotion: em.promotion });
+  const beforeAtt = heroSquaresAttackedByEnemy(c1, hero);
+  const afterAtt = heroSquaresAttackedByEnemy(c2, hero);
+  for (const sq of afterAtt) {
+    const p = c2.get(sq);
+    if (!beforeAtt.has(sq)) {
+      // Quiet line attacks often missing in chess.js until the rook repositions; bishops only.
+      if (p && p.type === 'b') return true;
+      continue;
+    }
+    if (heroPieceHanging(c2, sq, hero) && !heroPieceHanging(c1, sq, hero)) {
+      if (p && (p.type === 'b' || p.type === 'r' || p.type === 'q')) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Save move: threatened-piece move (or capture attacker), ∀ enemy R ∃ hero H with safe
  * outcome; if enemy still has pawns, also block promotion tricks within 4 half-moves.
@@ -256,11 +293,9 @@ export function safeSaveMoveUcis(fen, hero) {
       if (saveOutcomeOk(c1, hero, startHeroMat, startEnemyMat)) out.push(uci);
       continue;
     }
-    const enemyReplies1 = c1.moves({ verbose: true }).filter((em) => {
-      if (em.captured || em.san.includes('+') || em.san.includes('#')) return true;
-      if (promoPlies > 0 && em.piece === 'p') return true;
-      return false;
-    });
+    const enemyReplies1 = c1.moves({ verbose: true }).filter((em) =>
+      enemyReplyMustBeAnswered(c1, em, hero, promoPlies),
+    );
     if (enemyReplies1.length === 0) {
       if (saveOutcomeOk(c1, hero, startHeroMat, startEnemyMat)) out.push(uci);
       continue;
