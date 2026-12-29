@@ -1,0 +1,18 @@
+{
+  "name": "Chess Puzzle Quest",
+  "short_name": "Chess Quest",
+  "description": "Kid-friendly chess puzzles",
+  "display": "standalone",
+  "background_color": "#dfe6fd",
+  "theme_color": "#6c5ce7",
+  "start_url": "./",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
