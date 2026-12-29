@@ -352,6 +352,11 @@ function victimSquareAfterEnemy(c2, hero, heroTo) {
   return heroTo;
 }
 
+/** Kid copy when a tactical try leaves a hero piece en prise (shared with app wrong-move). */
+export function tacticalThreatMessage(chess, hero, movedTo) {
+  return immediateSaveThreatMessage(chess, hero, movedTo);
+}
+
 function immediateSaveThreatMessage(chess, hero, movedTo) {
   const enemy = hero === 'w' ? 'b' : 'w';
   const onMoved = chess.get(movedTo);

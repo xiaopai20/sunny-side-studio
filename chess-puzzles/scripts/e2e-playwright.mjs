@@ -249,9 +249,16 @@ async function testPin2CheckClue(base, tapFn) {
   await page.waitForSelector('.sq.shake', { timeout: 2000 }).catch(() => {
     throw new Error('pin-2: expected shake on immovable piece');
   });
-  await tapFn(page, 'b4');
-  await tapFn(page, 'c5');
-  await page.locator('.celebrate-modal').waitFor({ timeout: 8000 });
+  await browser.close();
+}
+
+async function testPin2FullLine(base, tapFn) {
+  const browser = await webkit.launch();
+  const page = await browser.newPage({ viewport: { width: 1180, height: 820 } });
+  await openPuzzle(page, base, 'pins', 'pin-2');
+  const { puzzle } = findPuzzle('pin-2');
+  await solveLinePuzzleOnPage(page, puzzle, tapFn);
+  await page.locator('.celebrate-modal').waitFor({ timeout: 12000 });
   await browser.close();
 }
 
@@ -304,6 +311,7 @@ try {
   await testProgressSurvivesReload(srv.base, mouseClickSquare);
   await testTwoMoveLineSolve(srv.base, mouseClickSquare);
   await testPin2CheckClue(srv.base, mouseClickSquare);
+  await testPin2FullLine(srv.base, mouseClickSquare);
   await runSuite('webkit-mouse', () => webkit.launch(), mouseClickSquare, srv.base);
   await runSuite('webkit-touch', () => webkit.launch({}), touchTapSquare, srv.base);
   await runPortrait(srv.base);

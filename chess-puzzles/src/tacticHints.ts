@@ -11,7 +11,10 @@ const THEME_STEP: Record<string, [string, string]> = {
   trappedPiece: ['Cut off where their piece can run!', 'Now win the trapped piece!'],
   pin: ['Pin a piece so it cannot move away!', 'Win the piece or take what is behind!'],
   doubleCheck: ['Give two checks at once—the king must move!', 'Then finish the trick!'],
-  backRankMate: ['Push the king to the back row…', 'Then the checkmate line!'],
+  backRankMate: [
+    'The king is stuck on the back row behind his pawns!',
+    'Then the checkmate line!',
+  ],
   mateIn2: ['Give a check that keeps the king in danger!', 'Then checkmate!'],
 };
 

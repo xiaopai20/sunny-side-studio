@@ -195,6 +195,16 @@ function validateLineTactical(p) {
   if (mateInOneUcis(p.fen, p.hero).length > 0) throw new Error('has mate in 1 at start');
 }
 
+/** Lichess fork/pin/win_material lines: full solution legal, 2+ hero plies. */
+function validateOpponentReplyLine(p) {
+  if (!p.opponentReplies) throw new Error('line needs opponentReplies');
+  const heroes = heroMovesFromLine(p.fen, p.hero, p.solution);
+  if (heroes.length < 2) throw new Error(`expected 2+ hero moves, got ${heroes.length}`);
+  const chess = new Chess(p.fen);
+  for (const uci of p.solution) applyUci(chess, uci);
+  if (mateInOneUcis(p.fen, p.hero).length > 0) throw new Error('has mate in 1 at start');
+}
+
 function validateMate2(p) {
   if (mateInOneUcis(p.fen, p.hero).length > 0) throw new Error('has mate in 1');
   const heroes = heroMovesFromLine(p.fen, p.hero, p.solution);
@@ -256,8 +266,12 @@ for (const world of data.worlds) {
         case 'fork':
         case 'pin':
         case 'win_material':
-          applyUci(new Chess(p.fen), p.solution[0]);
-          validateTacticalWin(p);
+          if (p.opponentReplies && p.solution.length > 1) {
+            validateOpponentReplyLine(p);
+          } else {
+            applyUci(new Chess(p.fen), p.solution[0]);
+            validateTacticalWin(p);
+          }
           break;
         default:
           throw new Error(`unknown type ${p.type}`);

@@ -2759,7 +2759,7 @@
           "previewPiece": "n",
           "lichessId": "011Ob",
           "lichessRating": 592,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "g2g4"
         },
@@ -2777,7 +2777,7 @@
           "previewPiece": "n",
           "lichessId": "009tE",
           "lichessRating": 621,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "f6g5"
         },
@@ -2795,7 +2795,7 @@
           "previewPiece": "n",
           "lichessId": "00Bn4",
           "lichessRating": 689,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "e4e5"
         },
@@ -2813,7 +2813,7 @@
           "previewPiece": "n",
           "lichessId": "01FjT",
           "lichessRating": 709,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "g8e7"
         },
@@ -2831,7 +2831,7 @@
           "previewPiece": "n",
           "lichessId": "00TAb",
           "lichessRating": 722,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "e6d5"
         },
@@ -2849,7 +2849,7 @@
           "previewPiece": "n",
           "lichessId": "017xQ",
           "lichessRating": 747,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "h7g6"
         },
@@ -2867,7 +2867,7 @@
           "previewPiece": "n",
           "lichessId": "00K0G",
           "lichessRating": 777,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "d1e2"
         },
@@ -2885,7 +2885,7 @@
           "previewPiece": "n",
           "lichessId": "016Im",
           "lichessRating": 783,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "d8d5"
         },
@@ -2903,7 +2903,7 @@
           "previewPiece": "n",
           "lichessId": "00TOX",
           "lichessRating": 802,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "a7a6"
         },
@@ -2921,7 +2921,7 @@
           "previewPiece": "n",
           "lichessId": "00qqD",
           "lichessRating": 802,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "e8f7"
         }
@@ -2947,7 +2947,7 @@
           "previewPiece": "r",
           "lichessId": "05EXs",
           "lichessRating": 637,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "c8e8"
         },
@@ -2965,7 +2965,7 @@
           "previewPiece": "k",
           "lichessId": "053Mo",
           "lichessRating": 764,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "b6c5"
         },
@@ -2983,7 +2983,7 @@
           "previewPiece": "n",
           "lichessId": "02kXH",
           "lichessRating": 800,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "a8b8"
         },
@@ -3001,7 +3001,7 @@
           "previewPiece": "r",
           "lichessId": "07046",
           "lichessRating": 816,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "a8d8"
         },
@@ -3019,7 +3019,7 @@
           "previewPiece": "r",
           "lichessId": "02J2r",
           "lichessRating": 846,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "f8f7"
         },
@@ -3069,7 +3069,7 @@
           "previewPiece": "b",
           "lichessId": "088zv",
           "lichessRating": 899,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "c8e8"
         },
@@ -3087,7 +3087,7 @@
           "previewPiece": "b",
           "lichessId": "01gQ1",
           "lichessRating": 908,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "g6g5"
         },
@@ -3105,7 +3105,7 @@
           "previewPiece": "q",
           "lichessId": "06oy2",
           "lichessRating": 913,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "d8d7"
         }
@@ -3211,7 +3211,7 @@
           "previewPiece": "r",
           "lichessId": "02MII",
           "lichessRating": 576,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "c3e2"
         },
@@ -3277,7 +3277,7 @@
           "previewPiece": "r",
           "lichessId": "00eCY",
           "lichessRating": 695,
-          "opponentReplies": false,
+          "opponentReplies": true,
           "source": "lichess",
           "setupUci": "c4d5"
         }

@@ -37,6 +37,8 @@ export class PuzzleSession {
   collectedStars = new Set<string>();
   /** Line puzzle: opponent reply applied after animation in UI. */
   pendingOpponentUci: string | null = null;
+  /** Last opponent UCI applied along the solution (for hints / copy). */
+  lastOpponentUci: string | null = null;
   /** Star hunt: lone piece on empty board */
   starHunt: { sq: string; type: HuntPiece } | null = null;
 
@@ -201,6 +203,7 @@ export class PuzzleSession {
       to: opp.slice(2, 4),
       promotion: opp.length > 4 ? opp[4] : undefined,
     });
+    this.lastOpponentUci = opp;
     this.lineIndex++;
     if (this.chess.isCheckmate()) return 'win';
     return 'continue';
@@ -209,6 +212,20 @@ export class PuzzleSession {
   bumpHint(): void {
     this.hintsUsed++;
     this.hintLevel = Math.min(2, this.hintLevel + 1);
+  }
+
+  /** After opponent moves — new hero step, no carried-over hint squares. */
+  beginHeroStep(): void {
+    this.hintLevel = 0;
+  }
+
+  winCelebrationDelayMs(): number {
+    if (!isLinePuzzle(this.puzzle)) return 0;
+    const lastHero = this.lineHeroMoves[this.heroMoveIndex - 1];
+    if (lastHero && lastHero.length > 4) return 1000;
+    const tail = this.puzzle.solution[this.puzzle.solution.length - 1];
+    if (tail && tail.length > 4 && this.chess.isCheckmate()) return 1000;
+    return 0;
   }
 
   starsEarned(): number {

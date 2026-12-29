@@ -29,6 +29,6 @@ export const WORLD_EXPLAINERS: Record<string, { title: string; body: string }> =
   },
   'sneaky-tricks': {
     title: 'Sneaky tricks',
-    body: 'Look for hidden attacks—skewers, discoveries, and traps. Two moves can win a piece or mate!',
+    body: 'Sneaky moves that surprise the other side! You go, they answer, then you finish the trick.',
   },
 };

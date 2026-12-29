@@ -2,9 +2,10 @@ import { Chess, type Square } from 'chess.js';
 import type { HuntPiece } from './starHunt';
 import type { Puzzle } from './types';
 import { illegalMoveMessage, notBestMessage } from './feedback';
+import { isLinePuzzle } from './linePuzzle';
 // Shared 2-ply save semantics with validate scripts (see chess-puzzle-lib.mjs)
 // @ts-expect-error — resolved at bundle time; types in scripts/chess-puzzle-lib.mjs.d.ts
-import { saveRejectReason } from '../scripts/chess-puzzle-lib.mjs';
+import { saveRejectReason, tacticalThreatMessage } from '../scripts/chess-puzzle-lib.mjs';
 
 /** Kid-friendly wrong-move line when we can infer why; otherwise null. */
 export function specificWrongMessage(
@@ -12,12 +13,14 @@ export function specificWrongMessage(
   from: string,
   to: string,
   huntType?: HuntPiece,
+  positionFen?: string,
 ): string | null {
   if (puzzle.type === 'star_hunt') {
     return illegalMoveMessage(puzzle, huntType);
   }
 
-  const probe = new Chess(puzzle.fen);
+  const startFen = positionFen ?? puzzle.fen;
+  const probe = new Chess(startFen);
   const mv = probe.move({ from: from as Square, to: to as Square });
   if (!mv) return illegalMoveMessage(puzzle, huntType);
 
@@ -42,7 +45,21 @@ export function specificWrongMessage(
     return null;
   }
 
-  if (puzzle.type === 'mate2') {
+  if (puzzle.type === 'mate2' || puzzle.type === 'mate2_easy') {
+    if (!probe.isCheck()) return "That's not check yet!";
+    if (!probe.isCheckmate()) return 'The king can still escape!';
+    return null;
+  }
+
+  if (isLinePuzzle(puzzle)) {
+    const threat = tacticalThreatMessage(probe, puzzle.hero, to);
+    if (threat) return threat;
+    if (/mateIn2|mate/.test(puzzle.themes ?? '') && !probe.isCheck()) {
+      return "That's not check yet!";
+    }
+    if (probe.isCheck() && !probe.isCheckmate()) {
+      return 'The king can still escape!';
+    }
     return null;
   }
 
@@ -54,9 +71,10 @@ export function wrongMoveMessage(
   from: string,
   to: string,
   huntType?: HuntPiece,
+  positionFen?: string,
 ): string {
   return (
-    specificWrongMessage(puzzle, from, to, huntType) ??
+    specificWrongMessage(puzzle, from, to, huntType, positionFen) ??
     notBestMessage(puzzle, from, to)
   );
 }

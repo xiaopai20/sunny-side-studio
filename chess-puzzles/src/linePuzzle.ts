@@ -27,9 +27,14 @@ export function heroStepTotal(puzzle: Puzzle): number {
   return heroMovesFromLine(puzzle.fen, puzzle.hero, puzzle.solution).length;
 }
 
-/** 1-based step label for UI (after `heroMovesPlayed` hero moves). */
-export function heroStepCurrent(heroMovesPlayed: number): number {
-  return Math.min(heroMovesPlayed + 1, 99);
+/** 1-based step label for UI (while hero still has moves in this line). */
+export function heroStepCurrent(
+  heroMovesPlayed: number,
+  waitingForOpponent: boolean,
+): number {
+  const step =
+    waitingForOpponent ? Math.max(1, heroMovesPlayed) : heroMovesPlayed + 1;
+  return Math.min(step, 99);
 }
 
 export function applyUci(chess: Chess, uci: string): void {

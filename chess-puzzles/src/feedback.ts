@@ -1,6 +1,8 @@
+import type { Chess } from 'chess.js';
 import type { HuntPiece } from './starHunt';
 import { isLinePuzzle } from './linePuzzle';
 import { lineHintMessage } from './tacticHints';
+import { positionalHintLevel1 } from './positionalHints';
 import type { Puzzle } from './types';
 
 const PIECE_NAME: Record<string, string> = {
@@ -55,12 +57,20 @@ export function hintTextMessage(
   level: 1 | 2,
   heroMovesPlayed = 0,
   heroInCheckNow = false,
+  chess?: Chess,
+  lastOpponentUci?: string | null,
 ): string {
-  if (heroInCheckNow && level === 1) {
-    if (isLinePuzzle(puzzle)) {
-      return `${lineHintMessage(puzzle, heroMovesPlayed)} (Your king is in check!)`;
-    }
+  if (heroInCheckNow && level === 1 && !isLinePuzzle(puzzle)) {
     return 'Your king is in check — keep him safe first!';
+  }
+  if (isLinePuzzle(puzzle) && level === 1 && chess) {
+    return positionalHintLevel1(
+      chess,
+      puzzle,
+      heroMovesPlayed,
+      lastOpponentUci ?? null,
+      heroInCheckNow,
+    );
   }
   if (isLinePuzzle(puzzle) && level === 1) {
     return lineHintMessage(puzzle, heroMovesPlayed);
