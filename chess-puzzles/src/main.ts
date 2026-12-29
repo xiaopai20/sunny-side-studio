@@ -51,7 +51,7 @@ import { WORLD_EXPLAINERS, coachSeen, markCoachSeen } from './coaches';
 
 type Screen = 'pick' | 'worlds' | 'grid' | 'play' | 'celebrate';
 
-const BUILD_VERSION = 'v2026-12-29m';
+const BUILD_VERSION = 'v2026-12-29n';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
 let screen: Screen = 'pick';
@@ -76,6 +76,7 @@ let shakeSq: string | null = null;
 let lineDemoChess: Chess | null = null;
 let lineDemoArrow: { from: string; to: string } | null = null;
 let lineDemoRunning = false;
+let pendingBuildReload = false;
 
 function showFeedback(message: string) {
   feedbackText = message;
@@ -86,7 +87,21 @@ function versionFooterHtml(): string {
   return `<p class="build-footer" aria-hidden="true">${BUILD_VERSION}</p>`;
 }
 
+function canSafeReloadForBuild(): boolean {
+  if (lineDemoRunning || boardInputLocked) return false;
+  if (session?.pendingOpponentUci) return false;
+  if (screen === 'play') return false;
+  return screen === 'pick' || screen === 'worlds' || screen === 'grid' || screen === 'celebrate';
+}
+
+function maybeApplyPendingBuildReload(): void {
+  if (!pendingBuildReload || !canSafeReloadForBuild()) return;
+  pendingBuildReload = false;
+  void ensureFreshBuild();
+}
+
 function render() {
+  maybeApplyPendingBuildReload();
   if (screen === 'pick') renderPick();
   else if (screen === 'worlds') renderWorlds();
   else if (screen === 'grid') renderGrid();
@@ -413,11 +428,14 @@ function moveCounterHtml(): string {
     if (total <= 1) return '';
     const waiting =
       boardInputLocked || Boolean(session.pendingOpponentUci);
-    const step = heroStepCurrent(session.heroMoveIndex, waiting);
+    const lineComplete = session.heroMoveIndex >= total;
+    const step = lineComplete
+      ? total
+      : Math.min(heroStepCurrent(session.heroMoveIndex, waiting), total);
     const dots = Array.from({ length: total }, (_, i) => {
       const n = i + 1;
-      const done = n < step;
-      const active = n === step;
+      const done = lineComplete || n < step;
+      const active = !lineComplete && n === step;
       const cls = done ? 'done' : active ? 'active' : '';
       return `<span class="line-dot ${cls}" aria-hidden="true"></span>`;
     }).join('');
@@ -1106,22 +1124,35 @@ async function ensureFreshBuild(): Promise<void> {
     );
     if (!res.ok) return;
     const data = (await res.json()) as { version?: string };
-    if (data.version && data.version !== BUILD_VERSION && !sessionStorage.getItem(onceKey)) {
+    if (data.version === BUILD_VERSION) {
+      sessionStorage.removeItem(onceKey);
+      pendingBuildReload = false;
+      return;
+    }
+    if (data.version && data.version !== BUILD_VERSION) {
+      if (!canSafeReloadForBuild()) {
+        pendingBuildReload = true;
+        return;
+      }
+      if (sessionStorage.getItem(onceKey)) return;
       sessionStorage.setItem(onceKey, '1');
       location.reload();
     }
-    if (data.version === BUILD_VERSION) sessionStorage.removeItem(onceKey);
   } catch {
     /* offline or missing version.json */
   }
 }
 
 function watchBuildUpdates(): void {
+  const tick = () => {
+    if (document.visibilityState === 'visible') void ensureFreshBuild();
+  };
   void ensureFreshBuild();
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void ensureFreshBuild();
+    if (document.visibilityState === 'visible') tick();
   });
-  window.addEventListener('focus', () => void ensureFreshBuild());
+  window.addEventListener('focus', tick);
+  window.setInterval(tick, 2 * 60 * 1000);
 }
 
 watchBuildUpdates();
