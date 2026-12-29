@@ -252,6 +252,28 @@ async function testPin2CheckClue(base, tapFn) {
   await browser.close();
 }
 
+async function testPromotionQueenBeforeCelebrate(base, tapFn) {
+  const browser = await webkit.launch();
+  const page = await browser.newPage({ viewport: { width: 1180, height: 820 } });
+  await openPuzzle(page, base, 'two-move-tricks', 't2-1');
+  await tapFn(page, 'e6');
+  await tapFn(page, 'e7');
+  await page.waitForTimeout(950);
+  await tapFn(page, 'e7');
+  await tapFn(page, 'e8');
+  const queen = page.locator('[data-sq="e8"] .piece-svg.piece-white');
+  await queen.waitFor({ timeout: 4000 });
+  if (await page.locator('.celebrate-modal').isVisible().catch(() => false)) {
+    throw new Error('t2-1: celebrate modal opened before queen was shown on e8');
+  }
+  const pawnOnE7 = await page.locator('[data-sq="e7"] .piece-svg').count();
+  if (pawnOnE7 > 0) {
+    throw new Error('t2-1: pawn still visible on e7 after promotion move');
+  }
+  await page.locator('.celebrate-modal').waitFor({ timeout: 2500 });
+  await browser.close();
+}
+
 async function testPin2FullLine(base, tapFn) {
   const browser = await webkit.launch();
   const page = await browser.newPage({ viewport: { width: 1180, height: 820 } });
@@ -312,6 +334,7 @@ try {
   await testTwoMoveLineSolve(srv.base, mouseClickSquare);
   await testPin2CheckClue(srv.base, mouseClickSquare);
   await testPin2FullLine(srv.base, mouseClickSquare);
+  await testPromotionQueenBeforeCelebrate(srv.base, mouseClickSquare);
   await runSuite('webkit-mouse', () => webkit.launch(), mouseClickSquare, srv.base);
   await runSuite('webkit-touch', () => webkit.launch({}), touchTapSquare, srv.base);
   await runPortrait(srv.base);

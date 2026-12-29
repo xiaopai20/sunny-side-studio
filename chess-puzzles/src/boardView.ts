@@ -21,6 +21,8 @@ export type BoardRenderOpts = {
   hintTo?: string;
   oppFrom?: string;
   oppTo?: string;
+  heroFrom?: string;
+  heroTo?: string;
   bounceSq?: string | null;
   shakeSq?: string | null;
   kingCheckSq?: string | null;
@@ -71,6 +73,8 @@ export function renderBoardHtml(opts: BoardRenderOpts): string {
         opts.hintTo === sq ? 'hint-to hint-pulse' : '',
         opts.oppFrom === sq ? 'opp-from' : '',
         opts.oppTo === sq ? 'opp-to' : '',
+        opts.heroFrom === sq ? 'hero-last-from' : '',
+        opts.heroTo === sq ? 'hero-last-to' : '',
         opts.selectedSq === sq ? 'selected' : '',
         moveHint,
       ]

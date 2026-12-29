@@ -2,7 +2,7 @@ import { Chess, type Square } from 'chess.js';
 import type { HuntPiece } from './starHunt';
 import type { Puzzle } from './types';
 import { illegalMoveMessage, notBestMessage } from './feedback';
-import { isLinePuzzle } from './linePuzzle';
+import { heroMovesFromLine, isLinePuzzle } from './linePuzzle';
 // Shared 2-ply save semantics with validate scripts (see chess-puzzle-lib.mjs)
 // @ts-expect-error — resolved at bundle time; types in scripts/chess-puzzle-lib.mjs.d.ts
 import { saveRejectReason, tacticalThreatMessage } from '../scripts/chess-puzzle-lib.mjs';
@@ -54,8 +54,19 @@ export function specificWrongMessage(
   if (isLinePuzzle(puzzle)) {
     const threat = tacticalThreatMessage(probe, puzzle.hero, to);
     if (threat) return threat;
-    if (/mateIn2|mate/.test(puzzle.themes ?? '') && !probe.isCheck()) {
-      return "That's not check yet!";
+    const firstHero = heroMovesFromLine(puzzle.fen, puzzle.hero, puzzle.solution)[0];
+    let firstIsCheck = false;
+    if (firstHero) {
+      const t = new Chess(startFen);
+      const fm = t.move({
+        from: firstHero.slice(0, 2) as Square,
+        to: firstHero.slice(2, 4) as Square,
+        promotion: firstHero.length > 4 ? firstHero[4] : undefined,
+      });
+      firstIsCheck = Boolean(fm && t.isCheck());
+    }
+    if (!probe.isCheck() && firstIsCheck) {
+      return "That's not check yet! Look for a check!";
     }
     if (probe.isCheck() && !probe.isCheckmate()) {
       return 'The king can still escape!';

@@ -39,6 +39,8 @@ export class PuzzleSession {
   pendingOpponentUci: string | null = null;
   /** Last opponent UCI applied along the solution (for hints / copy). */
   lastOpponentUci: string | null = null;
+  /** Solved after "Show me how" line demo (celebration copy). */
+  watchedLineDemo = false;
   /** Star hunt: lone piece on empty board */
   starHunt: { sq: string; type: HuntPiece } | null = null;
 
@@ -224,7 +226,7 @@ export class PuzzleSession {
     const lastHero = this.lineHeroMoves[this.heroMoveIndex - 1];
     if (lastHero && lastHero.length > 4) return 1000;
     const tail = this.puzzle.solution[this.puzzle.solution.length - 1];
-    if (tail && tail.length > 4 && this.chess.isCheckmate()) return 1000;
+    if (tail && tail.length > 4) return 1000;
     return 0;
   }
 
@@ -237,6 +239,9 @@ export class PuzzleSession {
   celebrationStarsLine(): string {
     const n = this.starsEarned();
     const word = n === 1 ? 'star' : 'stars';
+    if (this.watchedLineDemo) {
+      return `${n} ${word} — you did it after watching — now try the next one on your own!`;
+    }
     if (n === 3) return `3 stars — you did it all by yourself!`;
     if (n === 2) return `2 ${word} — a tiny hint and you figured it out!`;
     return `1 ${word} — you still solved it, high five!`;

@@ -295,3 +295,9 @@ const saveTest = spawnSync(process.execPath, [join(scriptsDir, 'test-save-puzzle
 if (saveTest.status !== 0) process.exit(saveTest.status ?? 1);
 
 console.log('All puzzles valid.');
+
+const hintCheck = spawnSync(process.execPath, [join(scriptsDir, 'check-line-hints.mjs')], {
+  cwd: root,
+  stdio: 'inherit',
+});
+if (hintCheck.status !== 0) process.exit(hintCheck.status ?? 1);
