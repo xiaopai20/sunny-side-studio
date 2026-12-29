@@ -7,6 +7,7 @@ import {
   heroFromFen,
   huntTargets,
 } from './starHunt';
+import { heroMovesFromLine, isLinePuzzle } from './linePuzzle';
 
 export class PuzzleSession {
   chess: Chess;
@@ -19,13 +20,18 @@ export class PuzzleSession {
   tries = 0;
   hintsUsed = 0;
   collectedStars = new Set<string>();
-  /** Mate2: opponent reply applied after animation in UI. */
+  /** Line puzzle: opponent reply applied after animation in UI. */
   pendingOpponentUci: string | null = null;
   /** Star hunt: lone piece on empty board */
   starHunt: { sq: string; type: HuntPiece } | null = null;
 
+  readonly lineHeroMoves: string[];
+
   constructor(puzzle: Puzzle) {
     this.puzzle = puzzle;
+    this.lineHeroMoves = isLinePuzzle(puzzle)
+      ? heroMovesFromLine(puzzle.fen, puzzle.hero, puzzle.solution)
+      : [];
     if (puzzle.type === 'star_hunt') {
       const hero = heroFromFen(puzzle.fen, puzzle.hero, puzzle.previewPiece);
       if (!hero) throw new Error(`star hunt missing hero ${puzzle.id}`);
@@ -61,8 +67,8 @@ export class PuzzleSession {
       if (opt) return opt;
       return null;
     }
-    if (this.puzzle.type === 'mate2') {
-      return this.puzzle.solution[this.lineIndex] ?? null;
+    if (isLinePuzzle(this.puzzle)) {
+      return this.lineHeroMoves[this.heroMoveIndex] ?? null;
     }
     return this.puzzle.solution[0] ?? null;
   }
@@ -74,6 +80,40 @@ export class PuzzleSession {
   isMate1Solved(uci: string): boolean {
     const alts = this.puzzle.altSolutions ?? [];
     return uci === this.puzzle.solution[0] || alts.includes(uci);
+  }
+
+  private tryLineHeroMove(
+    from: string,
+    to: string,
+    promotion?: string,
+  ): 'win' | 'wrong' | 'continue' | 'opponent' {
+    const uci = from + to + (promotion ?? '');
+    const expected = this.expectedHeroUci();
+    const isLastHero = this.heroMoveIndex >= this.lineHeroMoves.length - 1;
+    const endsInMate =
+      this.puzzle.type === 'mate2' || this.puzzle.type === 'mate2_easy';
+
+    const probe = new Chess(this.chess.fen());
+    const mv = probe.move({ from, to, promotion });
+    if (!mv) return 'wrong';
+
+    let ok = expected !== null && uci === expected;
+    if (!ok && isLastHero && endsInMate && probe.isCheckmate()) ok = true;
+    if (!ok) return 'wrong';
+
+    this.chess.move({ from, to, promotion });
+    this.heroMoveIndex++;
+    this.lineIndex++;
+    if (
+      this.lineIndex < this.puzzle.solution.length &&
+      this.chess.turn() !== this.puzzle.hero
+    ) {
+      this.pendingOpponentUci = this.puzzle.solution[this.lineIndex]!;
+      return 'opponent';
+    }
+    if (this.chess.isCheckmate()) return 'win';
+    if (isLastHero) return 'win';
+    return 'continue';
   }
 
   tryHeroMove(
@@ -98,24 +138,16 @@ export class PuzzleSession {
       return 'continue';
     }
 
+    if (isLinePuzzle(this.puzzle)) {
+      return this.tryLineHeroMove(from, to, promotion);
+    }
+
     if (this.puzzle.type === 'mate1') {
       const probe = new Chess(this.puzzle.fen);
       const mv = probe.move({ from, to, promotion });
       if (!mv || !probe.isCheckmate() || !this.isMate1Solved(uci)) return 'wrong';
       this.chess.move({ from, to, promotion });
       return 'win';
-    }
-
-    if (this.puzzle.type === 'mate2') {
-      if (uci !== this.expectedHeroUci()) return 'wrong';
-      this.chess.move({ from, to, promotion });
-      this.lineIndex++;
-      if (this.lineIndex < this.puzzle.solution.length && this.chess.turn() !== this.puzzle.hero) {
-        this.pendingOpponentUci = this.puzzle.solution[this.lineIndex]!;
-        return 'opponent';
-      }
-      if (this.chess.isCheckmate()) return 'win';
-      return 'continue';
     }
 
     const probe = new Chess(this.puzzle.fen);

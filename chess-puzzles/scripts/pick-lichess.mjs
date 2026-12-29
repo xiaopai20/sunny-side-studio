@@ -141,6 +141,8 @@ function toPuzzle(pool, play, index) {
     lichessRating: play.rating,
     opponentReplies: pool.type === 'mate2',
     source: 'lichess',
+    setupUci: play.setupUci,
+    themes: play.themes,
   };
 }
 

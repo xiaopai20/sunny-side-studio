@@ -22,6 +22,8 @@ export type BoardRenderOpts = {
   oppFrom?: string;
   oppTo?: string;
   bounceSq?: string | null;
+  shakeSq?: string | null;
+  kingCheckSq?: string | null;
   heroColor?: 'w' | 'b';
   mini?: boolean;
   boardAttr?: string;
@@ -63,6 +65,8 @@ export function renderBoardHtml(opts: BoardRenderOpts): string {
         light ? 'light' : 'dark',
         stars.has(sq) && !collected.has(sq) ? 'star' : '',
         opts.bounceSq === sq ? 'bounce' : '',
+        opts.shakeSq === sq ? 'shake' : '',
+        opts.kingCheckSq === sq ? 'king-check' : '',
         opts.hintFrom === sq ? 'hint-from hint-pulse' : '',
         opts.hintTo === sq ? 'hint-to hint-pulse' : '',
         opts.oppFrom === sq ? 'opp-from' : '',

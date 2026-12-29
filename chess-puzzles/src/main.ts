@@ -17,9 +17,18 @@ import {
   type ConceptId,
 } from './conceptDemos';
 import { hintTextMessage } from './feedback';
+import { heroStepCurrent, heroStepTotal, isLinePuzzle } from './linePuzzle';
+import {
+  CHECK_KEEP_SAFE,
+  findKingSquare,
+  heroInCheck,
+  legalTargetsFor,
+  whyPieceCannotMove,
+} from './positionClues';
 import { wrongMoveMessage } from './wrongMoveFeedback';
 import type { PlayerId } from './types';
 import {
+  ensureProgressHydrated,
   getProgress,
   recordPuzzleResult,
   starsForPuzzle,
@@ -41,7 +50,7 @@ import { WORLD_EXPLAINERS, coachSeen, markCoachSeen } from './coaches';
 
 type Screen = 'pick' | 'worlds' | 'grid' | 'play' | 'celebrate';
 
-const BUILD_VERSION = 'v2026-12-29i';
+const BUILD_VERSION = 'v2026-12-29j';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
 let screen: Screen = 'pick';
@@ -61,6 +70,7 @@ let feedbackText: string | null = null;
 let opponentHighlight: { from: string; to: string } | null = null;
 let boardInputLocked = false;
 let yourTurnBanner = false;
+let shakeSq: string | null = null;
 
 function showFeedback(message: string) {
   feedbackText = message;
@@ -294,6 +304,7 @@ function startPuzzle(id: string) {
   opponentHighlight = null;
   boardInputLocked = false;
   yourTurnBanner = false;
+  shakeSq = null;
   session = new PuzzleSession(found.puzzle);
   selectedSq = null;
   worldId = found.world.id;
@@ -303,6 +314,9 @@ function startPuzzle(id: string) {
   showConceptDemo =
     concept && !coachSeen(conceptCoachKey(concept)) ? concept : null;
   speakInstruction(found.puzzle.instruction);
+  if (heroInCheck(session.chess, session.puzzle.hero)) {
+    speakText(CHECK_KEEP_SAFE);
+  }
   render();
 }
 
@@ -321,6 +335,13 @@ function boardHtml(): string {
   if (!session) return '';
   const hints = session.hintSquares();
   const legal = selectedSq ? session.legalTargets(selectedSq) : [];
+  const setup = session.puzzle.setupUci;
+  const setupFrom = setup?.slice(0, 2);
+  const setupTo = setup?.slice(2, 4);
+  const kingSq =
+    heroInCheck(session.chess, session.puzzle.hero) ?
+      findKingSquare(session.chess, session.puzzle.hero)
+    : null;
   return renderBoardHtml({
     chess: session.chess,
     heroColor: session.puzzle.hero,
@@ -331,8 +352,10 @@ function boardHtml(): string {
     hintFrom: hints.from,
     hintTo: hints.to,
     bounceSq: session.wrongBounceSq,
-    oppFrom: opponentHighlight?.from,
-    oppTo: opponentHighlight?.to,
+    shakeSq,
+    kingCheckSq: kingSq,
+    oppFrom: opponentHighlight?.from ?? setupFrom,
+    oppTo: opponentHighlight?.to ?? setupTo,
     boardAttr: 'data-board',
     starHuntHero:
       session.puzzle.type === 'star_hunt' && session.starHunt
@@ -360,9 +383,28 @@ function dismissTapCoach(): void {
 }
 
 function moveCounterHtml(): string {
-  if (!session || session.puzzle.type !== 'star_hunt') return '';
-  const best = session.puzzle.maxMoves ?? session.puzzle.heroSolution?.length ?? 0;
-  return `<p class="move-counter">Moves: <strong>${session.heroMoveIndex}</strong> / best ${best}</p>`;
+  if (!session) return '';
+  if (session.puzzle.type === 'star_hunt') {
+    const best = session.puzzle.maxMoves ?? session.puzzle.heroSolution?.length ?? 0;
+    return `<p class="move-counter">Moves: <strong>${session.heroMoveIndex}</strong> / best ${best}</p>`;
+  }
+  if (isLinePuzzle(session.puzzle)) {
+    const total = heroStepTotal(session.puzzle);
+    if (total <= 1) return '';
+    const step = heroStepCurrent(session.heroMoveIndex);
+    const dots = Array.from({ length: total }, (_, i) => {
+      const n = i + 1;
+      const done = n < step;
+      const active = n === step;
+      const cls = done ? 'done' : active ? 'active' : '';
+      return `<span class="line-dot ${cls}" aria-hidden="true"></span>`;
+    }).join('');
+    return `<p class="line-progress" aria-label="Step ${step} of ${total}">
+      <span class="line-progress-label">Step ${step} of ${total}</span>
+      <span class="line-progress-dots">${dots}</span>
+    </p>`;
+  }
+  return '';
 }
 
 function conceptDemoVisual(concept: ConceptId): string {
@@ -409,9 +451,12 @@ function messageSlotHtml(): string {
   let inner = `<p class="slot-msg slot-placeholder" aria-hidden="true">&nbsp;</p>`;
   if (session && session.hintLevel > 0) {
     const lvl = session.hintLevel >= 2 ? 2 : 1;
-    inner = `<p class="slot-msg hint-msg" role="status">💡 ${hintTextMessage(session.puzzle, lvl as 1 | 2)}</p>`;
+    const inChk = heroInCheck(session.chess, session.puzzle.hero);
+    inner = `<p class="slot-msg hint-msg" role="status">💡 ${hintTextMessage(session.puzzle, lvl as 1 | 2, session.heroMoveIndex, inChk)}</p>`;
   } else if (feedbackText) {
     inner = `<p class="slot-msg feedback-msg" role="status">${feedbackText}</p>`;
+  } else if (session && heroInCheck(session.chess, session.puzzle.hero)) {
+    inner = `<p class="slot-msg check-msg" role="status">${CHECK_KEEP_SAFE}</p>`;
   } else if (yourTurnBanner) {
     inner = `<p class="slot-msg your-turn-msg" role="status">Your turn!</p>`;
   } else {
@@ -560,7 +605,14 @@ function renderPlay() {
     session!.bumpHint();
     playHintPing();
     const lvl = session!.hintLevel >= 2 ? 2 : 1;
-    speakText(hintTextMessage(session!.puzzle, lvl as 1 | 2));
+    speakText(
+      hintTextMessage(
+        session!.puzzle,
+        lvl as 1 | 2,
+        session!.heroMoveIndex,
+        heroInCheck(session!.chess, session!.puzzle.hero),
+      ),
+    );
     render();
     requestAnimationFrame(() => positionHintHand());
   });
@@ -634,15 +686,40 @@ function bindBoard() {
     }, 450);
   };
 
+  const shake = (sq: string, message: string) => {
+    playGentleWrong();
+    shakeSq = sq;
+    showFeedback(message);
+    speakText(message);
+    render();
+    setTimeout(() => {
+      shakeSq = null;
+      render();
+    }, 450);
+  };
+
+  const trySelectHero = (sq: string): boolean => {
+    if (!session || !isHeroSq(sq)) return false;
+    const moves =
+      session.puzzle.type === 'star_hunt' ?
+        session.legalTargets(sq)
+      : legalTargetsFor(session.chess, sq);
+    if (moves.length > 0) {
+      selectedSq = sq;
+      render();
+      return true;
+    }
+    shake(sq, whyPieceCannotMove(session.chess, sq, session.puzzle.hero));
+    selectedSq = null;
+    return false;
+  };
+
   const onSq = (sq: string) => {
     unlockAudioFromTap();
     dismissTapCoach();
     if (!session || boardInputLocked) return;
     if (!selectedSq) {
-      if (isHeroSq(sq)) {
-        selectedSq = sq;
-        render();
-      }
+      trySelectHero(sq);
       return;
     }
     if (sq === selectedSq) {
@@ -651,8 +728,7 @@ function bindBoard() {
       return;
     }
     if (isHeroSq(sq)) {
-      selectedSq = sq;
-      render();
+      trySelectHero(sq);
       return;
     }
     const from = selectedSq;
@@ -718,6 +794,8 @@ function bindBoard() {
       setTimeout(() => {
         suppressClick = false;
       }, 50);
+    } else if (!pointerDrag && from) {
+      trySelectHero(from);
     }
     pointerDrag = false;
   };
@@ -918,4 +996,4 @@ async function ensureFreshBuild(): Promise<void> {
 }
 
 void ensureFreshBuild();
-render();
+void ensureProgressHydrated().then(() => render());

@@ -1657,7 +1657,8 @@
           "source": "lichess",
           "altSolutions": [
             "c2g6"
-          ]
+          ],
+          "setupUci": "h7g6"
         },
         {
           "id": "m1p-2",
@@ -1675,7 +1676,8 @@
           "source": "lichess",
           "altSolutions": [
             "d6f7"
-          ]
+          ],
+          "setupUci": "b5d5"
         },
         {
           "id": "m1p-3",
@@ -1693,7 +1695,8 @@
           "source": "lichess",
           "altSolutions": [
             "c4e6"
-          ]
+          ],
+          "setupUci": "c8e6"
         },
         {
           "id": "m1p-4",
@@ -1711,7 +1714,8 @@
           "source": "lichess",
           "altSolutions": [
             "f5h7"
-          ]
+          ],
+          "setupUci": "f8f6"
         },
         {
           "id": "m1p-5",
@@ -1729,7 +1733,8 @@
           "source": "lichess",
           "altSolutions": [
             "e1e8"
-          ]
+          ],
+          "setupUci": "b8e8"
         },
         {
           "id": "m1p-6",
@@ -1747,7 +1752,8 @@
           "source": "lichess",
           "altSolutions": [
             "e1e8"
-          ]
+          ],
+          "setupUci": "d8c8"
         },
         {
           "id": "m1p-7",
@@ -1765,7 +1771,8 @@
           "source": "lichess",
           "altSolutions": [
             "f3h3"
-          ]
+          ],
+          "setupUci": "g6g5"
         },
         {
           "id": "m1p-8",
@@ -1783,7 +1790,8 @@
           "source": "lichess",
           "altSolutions": [
             "f1f8"
-          ]
+          ],
+          "setupUci": "f3g2"
         },
         {
           "id": "m1p-9",
@@ -1801,7 +1809,8 @@
           "source": "lichess",
           "altSolutions": [
             "h3c8"
-          ]
+          ],
+          "setupUci": "g7g6"
         },
         {
           "id": "m1p-10",
@@ -1819,7 +1828,8 @@
           "source": "lichess",
           "altSolutions": [
             "d3h7"
-          ]
+          ],
+          "setupUci": "f2g2"
         }
       ]
     },
@@ -1844,7 +1854,8 @@
           "lichessId": "0030b",
           "lichessRating": 538,
           "opponentReplies": true,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "g6e4"
         },
         {
           "id": "m2-2",
@@ -1861,7 +1872,8 @@
           "lichessId": "0042j",
           "lichessRating": 548,
           "opponentReplies": true,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "d6e5"
         },
         {
           "id": "m2-3",
@@ -1878,7 +1890,8 @@
           "lichessId": "0071N",
           "lichessRating": 554,
           "opponentReplies": true,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "b2b1q"
         },
         {
           "id": "m2-4",
@@ -1895,7 +1908,8 @@
           "lichessId": "00JQS",
           "lichessRating": 560,
           "opponentReplies": true,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "f8f7"
         },
         {
           "id": "m2-5",
@@ -1912,7 +1926,8 @@
           "lichessId": "00HAM",
           "lichessRating": 568,
           "opponentReplies": true,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "d8a8"
         },
         {
           "id": "m2-6",
@@ -1929,7 +1944,8 @@
           "lichessId": "00LdT",
           "lichessRating": 587,
           "opponentReplies": true,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "c5d4"
         },
         {
           "id": "m2-7",
@@ -1946,7 +1962,8 @@
           "lichessId": "00Cfq",
           "lichessRating": 591,
           "opponentReplies": true,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "h2e2"
         },
         {
           "id": "m2-8",
@@ -1963,7 +1980,8 @@
           "lichessId": "00EXM",
           "lichessRating": 632,
           "opponentReplies": true,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "e8e3"
         },
         {
           "id": "m2-9",
@@ -1980,7 +1998,8 @@
           "lichessId": "00CpR",
           "lichessRating": 649,
           "opponentReplies": true,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "e8e5"
         },
         {
           "id": "m2-10",
@@ -1997,7 +2016,8 @@
           "lichessId": "008GK",
           "lichessRating": 651,
           "opponentReplies": true,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "d8d1"
         }
       ]
     },
@@ -2022,7 +2042,8 @@
           "lichessId": "011Ob",
           "lichessRating": 592,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "g2g4"
         },
         {
           "id": "fork-2",
@@ -2039,7 +2060,8 @@
           "lichessId": "009tE",
           "lichessRating": 621,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "f6g5"
         },
         {
           "id": "fork-3",
@@ -2056,7 +2078,8 @@
           "lichessId": "00Bn4",
           "lichessRating": 689,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "e4e5"
         },
         {
           "id": "fork-4",
@@ -2073,7 +2096,8 @@
           "lichessId": "01FjT",
           "lichessRating": 709,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "g8e7"
         },
         {
           "id": "fork-5",
@@ -2090,7 +2114,8 @@
           "lichessId": "00TAb",
           "lichessRating": 722,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "e6d5"
         },
         {
           "id": "fork-6",
@@ -2107,7 +2132,8 @@
           "lichessId": "017xQ",
           "lichessRating": 747,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "h7g6"
         },
         {
           "id": "fork-7",
@@ -2124,7 +2150,8 @@
           "lichessId": "00K0G",
           "lichessRating": 777,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "d1e2"
         },
         {
           "id": "fork-8",
@@ -2141,7 +2168,8 @@
           "lichessId": "016Im",
           "lichessRating": 783,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "d8d5"
         },
         {
           "id": "fork-9",
@@ -2158,7 +2186,8 @@
           "lichessId": "00TOX",
           "lichessRating": 802,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "a7a6"
         },
         {
           "id": "fork-10",
@@ -2175,7 +2204,8 @@
           "lichessId": "00qqD",
           "lichessRating": 802,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "e8f7"
         }
       ]
     },
@@ -2200,7 +2230,8 @@
           "lichessId": "05EXs",
           "lichessRating": 637,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "c8e8"
         },
         {
           "id": "pin-2",
@@ -2217,7 +2248,8 @@
           "lichessId": "053Mo",
           "lichessRating": 764,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "b6c5"
         },
         {
           "id": "pin-3",
@@ -2234,7 +2266,8 @@
           "lichessId": "02kXH",
           "lichessRating": 800,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "a8b8"
         },
         {
           "id": "pin-4",
@@ -2251,7 +2284,8 @@
           "lichessId": "07046",
           "lichessRating": 816,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "a8d8"
         },
         {
           "id": "pin-5",
@@ -2268,7 +2302,8 @@
           "lichessId": "02J2r",
           "lichessRating": 846,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "f8f7"
         },
         {
           "id": "pin-6",
@@ -2283,7 +2318,8 @@
           "lichessId": "07qTK",
           "lichessRating": 879,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "g5h6"
         },
         {
           "id": "pin-7",
@@ -2298,7 +2334,8 @@
           "lichessId": "01u1D",
           "lichessRating": 883,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "f8f7"
         },
         {
           "id": "pin-8",
@@ -2315,7 +2352,8 @@
           "lichessId": "088zv",
           "lichessRating": 899,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "c8e8"
         },
         {
           "id": "pin-9",
@@ -2332,7 +2370,8 @@
           "lichessId": "01gQ1",
           "lichessRating": 908,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "g6g5"
         },
         {
           "id": "pin-10",
@@ -2349,7 +2388,8 @@
           "lichessId": "06oy2",
           "lichessRating": 913,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "d8d7"
         }
       ]
     },
@@ -2372,7 +2412,8 @@
           "lichessId": "02IQK",
           "lichessRating": 464,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "f7d8"
         },
         {
           "id": "wm-2",
@@ -2387,7 +2428,8 @@
           "lichessId": "01gl3",
           "lichessRating": 470,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "d8g5"
         },
         {
           "id": "wm-3",
@@ -2402,7 +2444,8 @@
           "lichessId": "0119E",
           "lichessRating": 471,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "e7f8"
         },
         {
           "id": "wm-4",
@@ -2417,7 +2460,8 @@
           "lichessId": "01uI5",
           "lichessRating": 474,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "h5f3"
         },
         {
           "id": "wm-5",
@@ -2432,7 +2476,8 @@
           "lichessId": "01aGC",
           "lichessRating": 499,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "e5e8"
         },
         {
           "id": "wm-6",
@@ -2449,7 +2494,8 @@
           "lichessId": "02MII",
           "lichessRating": 576,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "c3e2"
         },
         {
           "id": "wm-7",
@@ -2464,7 +2510,8 @@
           "lichessId": "00zxV",
           "lichessRating": 634,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "f6e4"
         },
         {
           "id": "wm-8",
@@ -2479,7 +2526,8 @@
           "lichessId": "00vZg",
           "lichessRating": 639,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "g8h8"
         },
         {
           "id": "wm-9",
@@ -2494,7 +2542,8 @@
           "lichessId": "02Or9",
           "lichessRating": 679,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "f6e5"
         },
         {
           "id": "wm-10",
@@ -2511,7 +2560,8 @@
           "lichessId": "00eCY",
           "lichessRating": 695,
           "opponentReplies": false,
-          "source": "lichess"
+          "source": "lichess",
+          "setupUci": "c4d5"
         }
       ]
     }

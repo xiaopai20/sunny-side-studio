@@ -8,6 +8,9 @@ export type PuzzleType =
   | 'check'
   | 'mate1'
   | 'mate2'
+  | 'mate2_easy'
+  | 'two_move_trick'
+  | 'sneaky_trick'
   | 'fork'
   | 'pin'
   | 'win_material';
@@ -26,6 +29,12 @@ export type Puzzle = {
   opponentReplies?: boolean;
   savePiece?: boolean;
   previewPiece?: string;
+  lichessId?: string;
+  lichessRating?: number;
+  themes?: string;
+  source?: string;
+  /** Lichess setup move (opponent) applied before the play position. */
+  setupUci?: string;
 };
 
 export type World = {

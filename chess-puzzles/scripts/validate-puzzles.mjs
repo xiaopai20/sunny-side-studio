@@ -182,6 +182,19 @@ function validateAltSet(p, computed, label) {
   if (got !== want) throw new Error(`${label} alt mismatch want ${computed.length} got ${p.altSolutions?.length ?? 0}`);
 }
 
+function validateLineTactical(p) {
+  if (!p.opponentReplies) throw new Error('line tactical needs opponentReplies');
+  const heroes = heroMovesFromLine(p.fen, p.hero, p.solution);
+  if (heroes.length !== 2) throw new Error(`expected 2 hero moves, got ${heroes.length}`);
+  const chess = new Chess(p.fen);
+  for (const uci of p.solution) applyUci(chess, uci);
+  const before = materialSide(new Chess(p.fen), p.hero);
+  if (!chess.isCheckmate() && materialSide(chess, p.hero) <= before) {
+    throw new Error('line does not win material or mate');
+  }
+  if (mateInOneUcis(p.fen, p.hero).length > 0) throw new Error('has mate in 1 at start');
+}
+
 function validateMate2(p) {
   if (mateInOneUcis(p.fen, p.hero).length > 0) throw new Error('has mate in 1');
   const heroes = heroMovesFromLine(p.fen, p.hero, p.solution);
@@ -233,7 +246,12 @@ for (const world of data.worlds) {
           validateAltSet(p, mateInOneUcis(p.fen, p.hero), 'mate1');
           break;
         case 'mate2':
+        case 'mate2_easy':
           validateMate2(p);
+          break;
+        case 'two_move_trick':
+        case 'sneaky_trick':
+          validateLineTactical(p);
           break;
         case 'fork':
         case 'pin':

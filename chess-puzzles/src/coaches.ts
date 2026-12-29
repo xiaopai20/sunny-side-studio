@@ -1,28 +1,13 @@
-const KEY = 'chess-puzzle-quest-coaches-v1';
-
-type CoachStore = Record<string, boolean>;
-
-function load(): CoachStore {
-  try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as CoachStore) : {};
-  } catch {
-    return {};
-  }
-}
-
-function save(s: CoachStore) {
-  localStorage.setItem(KEY, JSON.stringify(s));
-}
+import { loadCoachStore, saveCoachStore } from './coachStorage';
 
 export function coachSeen(id: string): boolean {
-  return load()[id] === true;
+  return loadCoachStore()[id] === true;
 }
 
 export function markCoachSeen(id: string): void {
-  const s = load();
+  const s = loadCoachStore();
   s[id] = true;
-  save(s);
+  saveCoachStore(s);
 }
 
 export const WORLD_EXPLAINERS: Record<string, { title: string; body: string }> = {
@@ -33,5 +18,17 @@ export const WORLD_EXPLAINERS: Record<string, { title: string; body: string }> =
   'mate1-easy': {
     title: 'What is Checkmate?',
     body: 'Checkmate means the king is in check and cannot escape. One perfect move wins the game!',
+  },
+  'two-move-tricks': {
+    title: 'Two-move tricks',
+    body: 'You get two moves! Your opponent moves in between. Watch what they do, then finish the trick.',
+  },
+  'mate-in-2-easy': {
+    title: 'Mate in two',
+    body: 'Two of your moves to checkmate! Move one, wait for their reply, then finish the king.',
+  },
+  'sneaky-tricks': {
+    title: 'Sneaky tricks',
+    body: 'Look for hidden attacks—skewers, discoveries, and traps. Two moves can win a piece or mate!',
   },
 };

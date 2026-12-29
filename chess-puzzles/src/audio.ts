@@ -1,3 +1,5 @@
+import { requestStoragePersist } from './progressPersistence';
+
 let muted = false;
 let unlocked = false;
 let ctx: AudioContext | null = null;
@@ -13,6 +15,7 @@ export function toggleMute(): boolean {
 
 /** Call from a real user gesture (button click), not on page load. */
 export function unlockAudioFromTap(): void {
+  requestStoragePersist();
   if (unlocked) return;
   unlocked = true;
   try {

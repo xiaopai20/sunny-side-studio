@@ -218,6 +218,57 @@ async function runSuite(name, launchFn, tapFn, base) {
   await browser.close();
 }
 
+async function testPin2CheckClue(base, tapFn) {
+  const browser = await webkit.launch();
+  const page = await browser.newPage({ viewport: { width: 1180, height: 820 } });
+  await openPuzzle(page, base, 'pins', 'pin-2');
+  await page.locator('[data-action="concept-ok"]').click({ timeout: 3000 });
+  await tapFn(page, 'f4');
+  await page.waitForSelector('.feedback-msg', { timeout: 4000 });
+  const msg = await page.locator('.feedback-msg').textContent();
+  if (!msg || !/king is in check/i.test(msg)) {
+    throw new Error(`pin-2: expected check message after Bf4 tap, got "${msg}"`);
+  }
+  await page.waitForSelector('.sq.shake', { timeout: 2000 }).catch(() => {
+    throw new Error('pin-2: expected shake on immovable piece');
+  });
+  await tapFn(page, 'b4');
+  await tapFn(page, 'c5');
+  await page.locator('.celebrate-modal').waitFor({ timeout: 8000 });
+  await browser.close();
+}
+
+async function testProgressSurvivesReload(base, tapFn) {
+  const browser = await webkit.launch();
+  const page = await browser.newPage({ viewport: { width: 1180, height: 820 } });
+  await clearFreshPlayer(page, base);
+  await page.locator('[data-player="youmi"]').click();
+  await page.evaluate(() => {
+    const key = 'chess-puzzle-quest-v1';
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        youmi: {
+          puzzles: { 'rook-1': { bestStars: 3, solved: true } },
+          totalTrackStars: 3,
+          trophies: ['⭐'],
+          stickers: [],
+          puzzlesSolvedCount: 1,
+        },
+      }),
+    );
+  });
+  await page.reload();
+  await page.waitForSelector('[data-player="youmi"]');
+  await page.locator('[data-player="youmi"]').click();
+  await page.locator('[data-world="rook-stars"]').click();
+  const starRow = await page.locator('[data-puzzle="rook-1"] .stars-row').textContent();
+  if (starRow?.trim() !== '★★★') {
+    throw new Error(`progress reload: expected ★★★ on rook-1, got "${starRow}"`);
+  }
+  await browser.close();
+}
+
 async function runPortrait(base) {
   const browser = await webkit.launch();
   const context = await browser.newContext({
@@ -233,6 +284,8 @@ const srv = await startSubpathServer();
 let failed = false;
 try {
   testMate2NoMateInOne();
+  await testProgressSurvivesReload(srv.base, mouseClickSquare);
+  await testPin2CheckClue(srv.base, mouseClickSquare);
   await runSuite('webkit-mouse', () => webkit.launch(), mouseClickSquare, srv.base);
   await runSuite('webkit-touch', () => webkit.launch({}), touchTapSquare, srv.base);
   await runPortrait(srv.base);

@@ -11,13 +11,15 @@ export type ConceptId =
   | 'win_piece';
 
 export function conceptForPuzzle(puzzle: Puzzle, worldId?: string): ConceptId | null {
-  if (worldId === 'mate2') return 'mate2';
+  if (worldId === 'mate2' || worldId === 'mate-in-2-easy') return 'mate2';
+  if (worldId === 'two-move-tricks' || worldId === 'sneaky-tricks') return 'mate2';
   if (worldId === 'win-material') return 'win_piece';
   if (puzzle.type === 'star_hunt') return 'moving';
   if (puzzle.type === 'capture' && !puzzle.savePiece) return 'capture';
   if (puzzle.type === 'check') return 'checkmate';
   if (puzzle.type === 'mate1') return 'checkmate';
-  if (puzzle.type === 'mate2') return 'mate2';
+  if (puzzle.type === 'mate2' || puzzle.type === 'mate2_easy') return 'mate2';
+  if (puzzle.type === 'two_move_trick' || puzzle.type === 'sneaky_trick') return 'mate2';
   if (puzzle.type === 'fork') return 'fork';
   if (puzzle.type === 'pin') return 'pin';
   if (puzzle.type === 'win_material') return 'win_piece';

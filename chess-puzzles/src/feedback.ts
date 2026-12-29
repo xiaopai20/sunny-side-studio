@@ -1,4 +1,6 @@
 import type { HuntPiece } from './starHunt';
+import { isLinePuzzle } from './linePuzzle';
+import { lineHintMessage } from './tacticHints';
 import type { Puzzle } from './types';
 
 const PIECE_NAME: Record<string, string> = {
@@ -48,7 +50,21 @@ export function notBestMessage(puzzle: Puzzle, from?: string, to?: string): stri
   return 'Good try! Can you find an even better move?';
 }
 
-export function hintTextMessage(puzzle: Puzzle, level: 1 | 2): string {
+export function hintTextMessage(
+  puzzle: Puzzle,
+  level: 1 | 2,
+  heroMovesPlayed = 0,
+  heroInCheckNow = false,
+): string {
+  if (heroInCheckNow && level === 1) {
+    if (isLinePuzzle(puzzle)) {
+      return `${lineHintMessage(puzzle, heroMovesPlayed)} (Your king is in check!)`;
+    }
+    return 'Your king is in check — keep him safe first!';
+  }
+  if (isLinePuzzle(puzzle) && level === 1) {
+    return lineHintMessage(puzzle, heroMovesPlayed);
+  }
   const p = pieceName(puzzle);
   if (level === 1) return `Use your ${p}!`;
   if (puzzle.type === 'capture' && !puzzle.savePiece) return 'Take the piece!';
