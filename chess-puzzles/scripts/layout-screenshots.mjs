@@ -50,6 +50,14 @@ for (const vp of viewports) {
   await page.waitForSelector('.feedback-msg', { timeout: 4000 });
   await page.screenshot({ path: `${artifacts}/layout-${vp.name}-wrong-msg.png` });
 
+  await freshOpen(page);
+  await page.locator('[data-player="youmi"]').click();
+  await page.locator('[data-world="capture-save"]').click();
+  await page.locator('[data-puzzle="save-5"]').click();
+  await page.waitForSelector('.board');
+  await page.locator('[data-action="concept-ok"]').click({ timeout: 1500 }).catch(() => {});
+  await page.screenshot({ path: `${artifacts}/layout-${vp.name}-save-puzzle.png` });
+
   await browser.close();
 }
 

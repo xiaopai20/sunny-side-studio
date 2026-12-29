@@ -1280,14 +1280,14 @@
       "title": "Save Your Piece",
       "emoji": "🛡️",
       "blurb": "Your piece is under attack!",
-      "instruction": "Save your piece — move away or capture!",
+      "instruction": "Save your piece! Move it safe or take the attacker!",
       "puzzles": [
         {
           "id": "save-1",
           "type": "capture",
           "fen": "7k/8/8/8/8/6r1/6R1/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Your rook is attacked! Step away!",
+          "instruction": "Save your rook! Move it safe or take the attacker!",
           "solution": [
             "g2g3"
           ],
@@ -1340,7 +1340,7 @@
           "type": "capture",
           "fen": "7k/8/8/8/3q4/8/1B6/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Your bishop is attacked! Jump away!",
+          "instruction": "Save your bishop! Take the attacker or move safe!",
           "solution": [
             "b2d4"
           ],
@@ -1353,18 +1353,18 @@
         {
           "id": "save-5",
           "type": "capture",
-          "fen": "7k/8/8/8/4q3/8/4N3/6K1 w - - 0 1",
+          "fen": "7k/8/8/8/8/8/1rN5/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Your knight is attacked! Hop to safety!",
+          "instruction": "Save your knight! Hop to safety!",
           "solution": [
-            "e2c3"
+            "c2d4"
           ],
           "savePiece": true,
           "previewPiece": "n",
           "altSolutions": [
-            "e2c3",
-            "e2g3",
-            "e2c1"
+            "c2a3",
+            "c2d4",
+            "c2e3"
           ]
         },
         {
@@ -1404,45 +1404,45 @@
         {
           "id": "save-8",
           "type": "capture",
-          "fen": "7k/8/8/8/q7/8/2B5/6K1 w - - 0 1",
+          "fen": "7k/8/8/8/8/8/r1B5/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Your bishop is attacked! Slide safe!",
+          "instruction": "Save your bishop! Move it safe or take the attacker!",
           "solution": [
             "c2d3"
           ],
           "savePiece": true,
           "previewPiece": "b",
           "altSolutions": [
-            "c2a4",
+            "c2b3",
             "c2d3",
+            "c2e4",
             "c2f5",
-            "c2g6",
-            "c2b1"
+            "c2g6"
           ]
         },
         {
           "id": "save-9",
           "type": "capture",
-          "fen": "7k/8/8/8/4q3/8/2B5/6K1 w - - 0 1",
+          "fen": "7k/8/8/8/8/8/2rN4/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Your bishop is attacked! Move safe!",
+          "instruction": "Save your knight! The rook is after you — jump away!",
           "solution": [
-            "c2b3"
+            "d2f3"
           ],
           "savePiece": true,
-          "previewPiece": "b",
+          "previewPiece": "n",
           "altSolutions": [
-            "c2b3",
-            "c2e4",
-            "c2d1"
+            "d2b3",
+            "d2e4",
+            "d2f3"
           ]
         },
         {
           "id": "save-10",
           "type": "capture",
-          "fen": "7k/8/8/8/2q5/8/4B3/6K1 w - - 0 1",
+          "fen": "7k/8/8/8/8/4r3/4B3/6K1 w - - 0 1",
           "hero": "w",
-          "instruction": "Your bishop is attacked! Escape!",
+          "instruction": "Save your bishop! Slide away from the rook!",
           "solution": [
             "e2c4"
           ],
@@ -1450,9 +1450,9 @@
           "previewPiece": "b",
           "altSolutions": [
             "e2c4",
-            "e2f3",
-            "e2h5",
-            "e2d1"
+            "e2b5",
+            "e2a6",
+            "e2h5"
           ]
         }
       ]

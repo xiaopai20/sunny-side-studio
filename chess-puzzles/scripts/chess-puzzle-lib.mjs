@@ -136,22 +136,63 @@ export function isHeroPositionSafe(chess, hero) {
   return true;
 }
 
-/** All one-move saves: no hanging hero pieces after the move. */
+function saveOutcomeOk(chess, hero, minMaterial) {
+  if (chess.turn() === hero && chess.isCheckmate()) return false;
+  if (!isHeroPositionSafe(chess, hero)) return false;
+  if (materialSide(chess, hero) < minMaterial) return false;
+  return true;
+}
+
+/**
+ * One-move save survives 2 plies: after hero move M, for every enemy reply R,
+ * some hero answer H leaves all hero pieces safe (no unjustified hangs).
+ */
 export function safeSaveMoveUcis(fen, hero) {
-  const chess = new Chess(fen);
-  if (chess.turn() !== hero) return [];
+  const start = new Chess(fen);
+  if (start.turn() !== hero) return [];
+  const minMaterial = materialSide(start, hero);
   const out = [];
-  for (const m of chess.moves({ verbose: true })) {
-    const t = new Chess(fen);
-    const mv = t.move({ from: m.from, to: m.to, promotion: m.promotion });
+  for (const m of start.moves({ verbose: true })) {
+    const uci = m.from + m.to + (m.promotion ?? '');
+    const c1 = new Chess(fen);
+    const mv = c1.move({ from: m.from, to: m.to, promotion: m.promotion });
     if (!mv) continue;
-    if (t.turn() === hero && t.isCheckmate()) continue;
-    if (isHeroPositionSafe(t, hero)) out.push(m.from + m.to + (m.promotion ?? ''));
+    if (c1.turn() === hero) {
+      if (c1.isCheckmate()) continue;
+      if (saveOutcomeOk(c1, hero, minMaterial)) out.push(uci);
+      continue;
+    }
+    const enemyMoves = c1.moves({ verbose: true });
+    let ok = true;
+    for (const em of enemyMoves) {
+      const c2 = new Chess(c1.fen());
+      c2.move({ from: em.from, to: em.to, promotion: em.promotion });
+      if (c2.turn() === hero && c2.isCheckmate()) {
+        ok = false;
+        break;
+      }
+      const answers = c2.moves({ verbose: true });
+      let answered = false;
+      for (const hm of answers) {
+        const c3 = new Chess(c2.fen());
+        const hmv = c3.move({ from: hm.from, to: hm.to, promotion: hm.promotion });
+        if (!hmv) continue;
+        if (saveOutcomeOk(c3, hero, minMaterial)) {
+          answered = true;
+          break;
+        }
+      }
+      if (!answered) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) out.push(uci);
   }
   return out;
 }
 
-export function validateSaveSemantics(fen, hero, { maxAlts = 6 } = {}) {
+export function validateSaveSemantics(fen, hero, { maxAlts = 8 } = {}) {
   const chess = new Chess(fen);
   assertLegalStart(chess);
   if (chess.turn() !== hero) throw new Error('hero must be to move');
