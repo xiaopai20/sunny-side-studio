@@ -46,6 +46,20 @@ export function flatIndexForPuzzleId(id: string): number {
   return allPuzzles().findIndex((x) => x.puzzle.id === id);
 }
 
+export function nextUpLabel(player: PlayerId, progress: Record<string, { solved?: boolean }>): {
+  puzzleId: string;
+  label: string;
+} | null {
+  const puzzleId = nextUpPuzzleId(player, progress);
+  if (!puzzleId) return null;
+  const found = findPuzzle(puzzleId);
+  if (!found) return null;
+  return {
+    puzzleId,
+    label: `${found.world.title} #${found.index + 1}`,
+  };
+}
+
 export function neighborPuzzleIds(id: string): { prev: string | null; next: string | null } {
   const flat = allPuzzles();
   const i = flat.findIndex((x) => x.puzzle.id === id);
