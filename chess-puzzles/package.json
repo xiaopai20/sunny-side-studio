@@ -1,0 +1,22 @@
+{
+  "name": "chess-puzzles",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "generate-puzzles": "node scripts/generate-puzzles.mjs",
+    "validate-puzzles": "node scripts/validate-puzzles.mjs",
+    "qa": "node scripts/qa-playwright.mjs"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.7"
+  }
+}

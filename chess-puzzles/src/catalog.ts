@@ -1,0 +1,56 @@
+import data from './puzzles.json';
+import type { PlayerId, Puzzle, World } from './types';
+
+export const catalog = data;
+export const worlds: World[] = data.worlds as World[];
+
+export function allPuzzles(): { world: World; puzzle: Puzzle; index: number }[] {
+  const list: { world: World; puzzle: Puzzle; index: number }[] = [];
+  for (const world of worlds) {
+    world.puzzles.forEach((puzzle, index) => list.push({ world, puzzle, index }));
+  }
+  return list;
+}
+
+export function findPuzzle(id: string): { world: World; puzzle: Puzzle; index: number } | null {
+  for (const world of worlds) {
+    const index = world.puzzles.findIndex((p) => p.id === id);
+    if (index >= 0) return { world, puzzle: world.puzzles[index]!, index };
+  }
+  return null;
+}
+
+export function defaultWorldIndex(player: PlayerId): number {
+  return catalog.meta.defaultWorldIndex[player];
+}
+
+/** First unsolved puzzle from player's default world onward. */
+export function nextUpPuzzleId(player: PlayerId, progress: Record<string, { solved?: boolean }>): string | null {
+  const start = defaultWorldIndex(player);
+  const flat = allPuzzles();
+  let started = false;
+  for (const { world, puzzle } of flat) {
+    if (!started) {
+      if (worlds.indexOf(world) < start) continue;
+      started = true;
+    }
+    if (!progress[puzzle.id]?.solved) return puzzle.id;
+  }
+  for (const { puzzle } of flat) {
+    if (!progress[puzzle.id]?.solved) return puzzle.id;
+  }
+  return flat[0]?.puzzle.id ?? null;
+}
+
+export function flatIndexForPuzzleId(id: string): number {
+  return allPuzzles().findIndex((x) => x.puzzle.id === id);
+}
+
+export function neighborPuzzleIds(id: string): { prev: string | null; next: string | null } {
+  const flat = allPuzzles();
+  const i = flat.findIndex((x) => x.puzzle.id === id);
+  return {
+    prev: i > 0 ? flat[i - 1]!.puzzle.id : null,
+    next: i >= 0 && i < flat.length - 1 ? flat[i + 1]!.puzzle.id : null,
+  };
+}
