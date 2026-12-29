@@ -328,6 +328,118 @@ export function safeSaveMoveUcis(fen, hero) {
   return out;
 }
 
+const PIECE_KID = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+
+function attackerPieceName(chess, square, enemy) {
+  const att = attackersOnSquare(chess, square, enemy);
+  if (!att.length) return null;
+  const probe = fenWithTurn(chess.fen(), enemy);
+  const p = probe.get(att[0].from);
+  return PIECE_KID[p?.type] ?? 'piece';
+}
+
+function victimSquareAfterEnemy(c2, hero, heroTo) {
+  if (heroPieceHanging(c2, heroTo, hero)) return heroTo;
+  const b = c2.board();
+  for (let r = 0; r < 8; r++) {
+    for (let f = 0; f < 8; f++) {
+      const p = b[r][f];
+      if (!p || p.color !== hero || p.type === 'k') continue;
+      const sq = `${'abcdefgh'[f]}${8 - r}`;
+      if (heroPieceHanging(c2, sq, hero)) return sq;
+    }
+  }
+  return heroTo;
+}
+
+function immediateSaveThreatMessage(chess, hero, movedTo) {
+  const enemy = hero === 'w' ? 'b' : 'w';
+  const onMoved = chess.get(movedTo);
+  if (onMoved && onMoved.color === hero && onMoved.type !== 'k') {
+    const att = attackerPieceName(chess, movedTo, enemy);
+    if (att) {
+      const victim = PIECE_KID[onMoved.type] ?? 'piece';
+      return `The ${att} can still take your ${victim}!`;
+    }
+  }
+  const b = chess.board();
+  for (let r = 0; r < 8; r++) {
+    for (let f = 0; f < 8; f++) {
+      const p = b[r][f];
+      if (!p || p.color !== hero || p.type === 'k') continue;
+      const sq = `${'abcdefgh'[f]}${8 - r}`;
+      if (!heroPieceHanging(chess, sq, hero)) continue;
+      const att = attackerPieceName(chess, sq, enemy);
+      if (!att) continue;
+      const victim = PIECE_KID[p.type] ?? 'piece';
+      return `The ${att} can still take your ${victim}!`;
+    }
+  }
+  return null;
+}
+
+/** Kid copy when a save move fails the same 2-ply rules as safeSaveMoveUcis. */
+export function saveRejectReason(fen, hero, uci) {
+  if (safeSaveMoveUcis(fen, hero).includes(uci)) return null;
+  const from = uci.slice(0, 2);
+  const to = uci.slice(2, 4);
+  const promotion = uci.length > 4 ? uci[4] : undefined;
+  const start0 = new Chess(fen);
+  const startHeroMat = materialSide(start0, hero);
+  const enemy = hero === 'w' ? 'b' : 'w';
+  const startEnemyMat = materialSide(start0, enemy);
+  const promoPlies = enemyHasPawns(start0, enemy) ? 4 : 0;
+
+  const c1 = new Chess(fen);
+  const mv = c1.move({ from, to, promotion });
+  if (!mv) return null;
+
+  const imm = immediateSaveThreatMessage(c1, hero, to);
+  if (imm) return imm;
+
+  if (c1.turn() === hero) {
+    if (!saveOutcomeOk(c1, hero, startHeroMat, startEnemyMat)) {
+      return immediateSaveThreatMessage(c1, hero, to) ?? null;
+    }
+    if (enemyCanGainMaterial(c1, hero, startEnemyMat, promoPlies)) return null;
+    return null;
+  }
+
+  const enemyReplies1 = c1.moves({ verbose: true }).filter((em) =>
+    enemyReplyMustBeAnswered(c1, em, hero, promoPlies),
+  );
+
+  for (const em1 of enemyReplies1) {
+    const c2 = new Chess(c1.fen());
+    c2.move({ from: em1.from, to: em1.to, promotion: em1.promotion });
+    if (c2.turn() === hero && c2.isCheckmate()) {
+      continue;
+    }
+    let foundH = false;
+    for (const hm of c2.moves({ verbose: true })) {
+      const c3 = new Chess(c2.fen());
+      c3.move({ from: hm.from, to: hm.to, promotion: hm.promotion });
+      if (!saveOutcomeOk(c3, hero, startHeroMat, startEnemyMat)) continue;
+      if (enemyCanGainMaterial(c3, hero, startEnemyMat, promoPlies)) continue;
+      foundH = true;
+      break;
+    }
+    if (foundH) continue;
+
+    const attacker = PIECE_KID[em1.piece] ?? 'piece';
+    const victimSq = victimSquareAfterEnemy(c2, hero, to);
+    const victimP = c2.get(victimSq);
+    const victim = PIECE_KID[victimP?.type] ?? 'piece';
+    if (em1.captured) {
+      return `The ${attacker} can still take your ${victim}!`;
+    }
+    return `The ${attacker} can still trap your ${victim}!`;
+  }
+
+  if (enemyCanGainMaterial(c1, hero, startEnemyMat, promoPlies)) return null;
+  return null;
+}
+
 export function validateSaveSemantics(fen, hero, { maxAlts = 24 } = {}) {
   const chess = new Chess(fen);
   assertLegalStart(chess);

@@ -41,7 +41,7 @@ import { WORLD_EXPLAINERS, coachSeen, markCoachSeen } from './coaches';
 
 type Screen = 'pick' | 'worlds' | 'grid' | 'play' | 'celebrate';
 
-const BUILD_VERSION = 'v2026-12-29h';
+const BUILD_VERSION = 'v2026-12-29i';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
 let screen: Screen = 'pick';
@@ -58,19 +58,13 @@ let showConceptDemo: ConceptId | null = null;
 let roundQueue: string[] = [];
 let roundRemaining = 0;
 let feedbackText: string | null = null;
-let feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 let opponentHighlight: { from: string; to: string } | null = null;
 let boardInputLocked = false;
 let yourTurnBanner = false;
 
 function showFeedback(message: string) {
   feedbackText = message;
-  if (feedbackTimer) clearTimeout(feedbackTimer);
   if (screen === 'play') render();
-  feedbackTimer = setTimeout(() => {
-    feedbackText = null;
-    if (screen === 'play') render();
-  }, 2500);
 }
 
 function versionFooterHtml(): string {
@@ -297,7 +291,6 @@ function startPuzzle(id: string) {
   if (!found) return;
   clearConfetti();
   feedbackText = null;
-  if (feedbackTimer) clearTimeout(feedbackTimer);
   opponentHighlight = null;
   boardInputLocked = false;
   yourTurnBanner = false;
@@ -564,7 +557,6 @@ function renderPlay() {
   app.querySelector('[data-action="hint"]')?.addEventListener('click', () => {
     unlockAudioFromTap();
     feedbackText = null;
-    if (feedbackTimer) clearTimeout(feedbackTimer);
     session!.bumpHint();
     playHintPing();
     const lvl = session!.hintLevel >= 2 ? 2 : 1;
@@ -664,6 +656,7 @@ function bindBoard() {
       return;
     }
     const from = selectedSq;
+    feedbackText = null;
     const legal = session.legalTargets(from);
     const huntType = session.starHunt?.type;
     if (!legal.includes(sq)) {

@@ -8,6 +8,7 @@ import { Chess } from 'chess.js';
 import {
   isSaveCandidateMove,
   safeSaveMoveUcis,
+  saveRejectReason,
   threatenedHeroSquares,
   validateSaveSemantics,
 } from './chess-puzzle-lib.mjs';
@@ -97,6 +98,11 @@ if (failed === 0) {
   for (const bad of ['c2b1', 'c2d1']) {
     if (safe8.includes(bad) || save8.altSolutions.includes(bad)) {
       console.error(`save-8 must reject ${bad}`);
+      failed++;
+    }
+    const msg = saveRejectReason(save8.fen, save8.hero, bad);
+    if (!msg || !/trap your bishop/i.test(msg)) {
+      console.error(`save-8 ${bad} should explain rook traps bishop, got: ${msg}`);
       failed++;
     }
   }

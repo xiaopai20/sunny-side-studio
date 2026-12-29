@@ -18,5 +18,5 @@
     "noUncheckedSideEffectImports": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "src/vite-env.d.ts"]
+  "include": ["src", "src/vite-env.d.ts", "scripts/chess-puzzle-lib.mjs.d.ts"]
 }
